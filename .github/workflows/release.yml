@@ -1,15 +1,15 @@
 name: Release
 
-# Pushing a tag such as beta-2026-12-12a, or pressing "Run workflow" on this workflow in the Actions tab, builds the
+# Pressing "Run workflow" on this workflow in the Actions tab builds the
 # download from dist/, checks it, and opens a DRAFT release with the zip, SHA256SUMS.txt and a build attestation.
 # Nothing is public until the maker presses Publish on the draft; when the run was started by hand, publishing the
 # draft creates the tag (the VERSION file's) on the commit that was built.
 # dist/ and this repository are written by EchoGuide's release script (tools/release/make_stoplight.py); the tag must
 # match the VERSION file.
 
+# Started by hand only: publishing the draft creates the tag, and a tag trigger would build and upload the assets a
+# second time (it did for beta-2026-12-12a: same files, new zip and attestation).
 on:
-  push:
-    tags: ["beta-*", "v*"]
   workflow_dispatch:
 
 permissions:

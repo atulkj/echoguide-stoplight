@@ -121,13 +121,28 @@
       return g ? g.items.find(i => i.id === id) : null;
     };
     const graded = it => it && it.status === 'graded' && it.grades && it.grades.length;
+    // Atul (Dec 12): "borderline" in the text agrees when the measurement is above the upper limit of normal by no more than 5%
+    // (EchoGuide's own band; ASE's tables have no borderline grade). The upper limit is the one the engine graded against.
+    const BAND = 0.05;
+    const ulnOf = it => {
+      if (!it) return null;
+      if (it.uln != null && isFinite(Number(it.uln))) return Number(it.uln);
+      const u = /(?:–|<)\s*([\d.]+)/.exec(it.normal || '');
+      return u ? Number(u[1]) : null;
+    };
+    const inBand = it => {
+      const u = ulnOf(it);
+      return u && typeof it.value === 'number'
+        ? { uln: u, unit: it.unit || '', ok: it.value > u - 1e-9 && it.value <= u * (1 + BAND) + 1e-9 }
+        : null;
+    };
     const fromRow = (k, extra) => {
       const x = row(k);
       if (!x || x.tone === 'na') return null;
       const o = { word: x.word, detail: x.detail, group: x.group, k };
       if (x.tone === 'warn') return Object.assign(o, { unclear: true }, extra ? extra(x) : {});
       if (x.tone === 'flag' && /^(Dilated LV$|Reduced RV function)/.test(x.word)) return Object.assign(o, { any: true }); // contrast cut-off: dilated, no grade
-      return Object.assign(o, { ord: RANK[x.tone] !== undefined ? RANK[x.tone] : 1 }, extra ? extra(x) : {});
+      return Object.assign(o, { ord: RANK[x.tone] !== undefined ? RANK[x.tone] : 1, band: inBand(x.src) }, extra ? extra(x) : {});
     };
     const M = {};
     M.lv_size = (() => {
@@ -213,6 +228,7 @@
             word: it.message,
             detail: `${it.shown} ${it.unit}${it.uln ? ` (ULN ${it.uln} cm)` : ''}`,
             value: it.value,
+            band: inBand(it),
             group: 'aorta',
             k: 'aorta:' + lv
           }
@@ -516,6 +532,20 @@
     return { c: 'yellow', why, m: { word: 'Not in the measurements', detail: '', group }, nocorr: true };
   }
 
+  // Atul (Dec 12): "borderline" against the measurements. Agrees at the aorta's own borderline (exactly the upper limit) and when the
+  // measurement is above the upper limit by no more than 5% (EchoGuide's band); one grade beyond, or normal, is yellow; moderate or
+  // severe is red.
+  function borderline(m) {
+    if (!m || m.unclear || m.notEnough || m.any || m.ord === undefined || m.ord < 0) return null;
+    const pct = m.band
+      ? ` (upper limit ${m.band.uln}${m.band.unit ? ' ' + m.band.unit : ''}; EchoGuide’s borderline band is up to 5% above it)`
+      : '';
+    if (m.ord === 0.5) return { c: 'green', why: 'Agrees.' };
+    if (m.ord === 0) return { c: 'yellow', why: 'The text says borderline; the measurement is within the normal range.' };
+    if (m.ord === 1 && m.band && m.band.ok) return { c: 'green', why: `Agrees: within 5% above the upper limit${pct}.` };
+    if (m.ord === 1) return { c: 'yellow', why: `The text says borderline; the measurement is more than 5% above the upper limit${pct}.` };
+    return { c: 'red', why: `The text says borderline; the measurement is ${String(m.word || '').toLowerCase()}.` };
+  }
   function compareOne(st, M) {
     const v = st.v;
     if (NOCORR[st.d] && st.d !== 'rvsp' && !M[st.d]) return noCorr(st, M, st.d);
@@ -539,6 +569,8 @@
               : 'Agrees: no diastolic measurements to assess it.',
             m: M.lv_dd
           };
+        const bl = v === 'borderline' && /_size$/.test(st.d) ? borderline(M[st.d]) : null;
+        if (bl) return Object.assign(bl, { m: M[st.d] });
         const res = ordinal(v === 'indeterminate' ? 'abnormal' : v, M[st.d]);
         // Atul (Nov 30): LV size one grade apart is red (e.g. "mildly dilated" vs moderately enlarged LVEDV/BSA)
         if (st.d === 'lv_size' && res.c === 'yellow' && /one grade apart/i.test(res.why)) res.c = 'red';
@@ -585,7 +617,7 @@
         if (!cands.length)
           return { c: 'grey', why: lv === 'arch' ? 'The calculator has no aortic arch measurement.' : 'Nothing measured to compare with.' };
         const m = cands.filter(x => !x.unclear).sort((a, b) => b.ord - a.ord)[0] || cands[0];
-        let res = ordinal(v, m, {});
+        let res = (v === 'borderline' && borderline(m)) || ordinal(v, m, {});
         // Atul (Nov 24): diameters agree when both round to the same whole millimetre (41.4 and 41.3 agree; 41.1 and 41.8 don't)
         if (st.n && typeof m.value === 'number') {
           const mm = st.n.map(x => Math.round(x > 10 ? x : x * 10)),
@@ -713,7 +745,7 @@
       if (!byKey.has(k)) byKey.set(k, []);
       byKey.get(k).push(st);
     }
-    const ref = st => ({ q: st.q, start: st.start, end: st.end, v: st.v, n: st.n, section: st.section, by: st.by });
+    const ref = st => ({ q: st.q, start: st.start, end: st.end, v: st.v, n: st.n, section: st.section, by: st.by, skip: st.skip });
     const mref = m => (m ? Object.assign({ word: m.word, detail: m.detail || '', group: m.group }, m.plain ? { plain: true } : {}) : null);
     const INFO = new Set(['comparison', 'limitation', 'quality', 'rhythm', 'other']);
 

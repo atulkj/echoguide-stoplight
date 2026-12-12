@@ -222,6 +222,8 @@
     'jet',
     'wall[- ]impinging'
   );
+  // Atul, Dec 12 (decision card): "with multiple jets" describes how the regurgitation looks and changes no reading (EchoGuide's own)
+  add('F', 'EG', {}, 'multiple jets', 'jets');
   add(
     'F',
     ['VA-EE', 'ASE2025'],
@@ -251,6 +253,9 @@
   add('V', ['ASE2002', 'ASE2025'], { v: 'sev', sev: 'severe' }, 'severe', 'severely');
   add('V', ['ASE2002', 'ASE2025'], { v: 'sev', sev: 'mild_moderate' }, 'mild(?:ly)?[- ]to[- ]moderate(?:ly)?');
   add('V', ['ASE2002', 'ASE2025'], { v: 'sev', sev: 'moderate_severe' }, 'moderate(?:ly)?[- ]to[- ]severe(?:ly)?');
+  // Atul, Dec 12: "mild-moderate" and "moderate-severe" written with a hyphen or dash and no "to" (EchoGuide's reading of the same ranges)
+  add('V', 'EG', { v: 'sev', sev: 'mild_moderate' }, 'mild(?:ly)? (?:[-–] )?moderate(?:ly)?');
+  add('V', 'EG', { v: 'sev', sev: 'moderate_severe' }, 'moderate(?:ly)? (?:[-–] )?severe(?:ly)?');
   add('V', ['ASE2002', 'ASE2025'], { v: 'sev', sev: 'trace' }, 'trace');
   // ASE 2025 names these as the older words for less-than-mild regurgitation and recommends "trace" in their place
   add('V', 'ASE2025', { v: 'sev', sev: 'trace', older: true }, 'trivial', 'physiologic', 'minimal', 'insignificant');
@@ -990,7 +995,15 @@
   add('M', 'ASE2025', {}, 'vti', 'vmax');
   // Atul, Dec 10 (decision card): "borderline mild" = mild, read only for a stenosis ("borderline mild aortic stenosis" = mild AS).
   // "Borderline" alone, and before any other finding (RAP, LV mass, regurgitation), stays a hedge.
-  add('V', 'EG', { v: 'sev', sev: 'mild', stenosis: true }, 'borderline mild');
+  add('V', 'EG', { v: 'sev', sev: 'mild' }, 'borderline mild'); // Dec 12: for every graded finding, no longer stenosis only
+  // Atul, Dec 12: "borderline dilated" / "borderline enlarged": for the aortic root and ascending aorta = the calculator's own
+  // "Borderline dilated" (exactly at the upper limit, Atul's Nov 19 rule; ASE Table 14 prints only the upper limit); for the LV, RV,
+  // LA and RA = mildly dilated (ASE's chamber tables have no borderline band). EchoGuide's reading; anywhere else a hedge.
+  add('V', 'EG', { v: 'bdil' }, 'borderline dilated', 'borderline enlarged');
+  // Atul, Dec 12: "treat borderline as mild when no established borderline": "borderline" alone is read as mild wherever the
+  // finding takes a grade (borderline LV hypertrophy = mild LVH, borderline aortic regurgitation = mild AR). The aorta's borderline
+  // (above) is the one established borderline. EchoGuide's reading; where the finding takes no grade the sentence stays unread.
+  add('V', 'EG', { v: 'sev', sev: 'mild', bl: true }, 'borderline'); // a chamber's or the aorta's size: borderline (reader.js)
   // whole-study and all-valves statements: the wording quoted in the shared vocabulary's own notes (calc/reporttext.js)
   add(
     'A',

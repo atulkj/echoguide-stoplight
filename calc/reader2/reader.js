@@ -342,6 +342,8 @@
           v = 'normal'; // Atul, Dec 7: "not dilated" = normal size
         else if ((f.dil || f.inc) && only('dil', 'inc', 'sev') && !(f.dil && f.inc)) v = graded ? worse(sev) : sev ? null : 'dilated';
         else if (only('small') || only('dec')) v = 'small';
+        else if (only('bdil')) v = s === 'aorta' || CHAMBER[s] ? 'borderline' : null; // Atul, Dec 12: chamber and aorta size (5% band)
+        if (v === 'mild' && f.sev && f.sev.bl && (s === 'aorta' || CHAMBER[s])) v = 'borderline'; // "borderline LA enlargement"
         if (s === 'ivc') return v === 'normal' ? { ivc: 'size', v: 'normal' } : v === 'dilated' ? { ivc: 'size', v: 'dilated' } : null;
         if (s === 'pa') return v === 'normal' ? { quiet: true } : v && v !== 'small' ? st('other', 'stated') : null; // no domain for the pulmonary artery
         if (CHAMBER[s]) return st(s + '_size', v);
@@ -572,7 +574,7 @@
             ? f.sev
             : f.sev
               ? { dup: true }
-              : { sev: t.data.sev, word: t.word, tr: t.data.tr, atria: t.data.atria, stenosis: t.data.stenosis };
+              : { sev: t.data.sev, word: t.word, tr: t.data.tr, atria: t.data.atria, stenosis: t.data.stenosis, bl: t.data.bl };
       } else if (k === 'grade') {
         if (f.grade) return null;
         f.grade = t.data;
@@ -715,7 +717,7 @@
         if (!As.length) {
           // a value word that names its own attribute
           if (g.G && f.kin) As = [{ a: 'kin' }];
-          else if (f.dil || f.notdil) As = [{ a: 'size' }];
+          else if (f.dil || f.notdil || f.bdil) As = [{ a: 'size' }];
           else if (f.prosth || ((f.normfn || f.abnfn) && Sd && Sd.it)) As = [{ a: 'prosthesis' }];
           else if (f.sclerotic) As = [{ a: 'sclerosis' }];
           else if (f.hyper && Object.keys(f).length === 1) As = [{ a: 'sysfn' }];

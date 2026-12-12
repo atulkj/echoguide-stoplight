@@ -10,7 +10,7 @@
    Works in the browser (window.EchoReportText) and Node (module.exports). */
 (function (root) {
   'use strict';
-  const SIZE = ['normal', 'small', 'dilated', 'mild', 'moderate', 'severe'];
+  const SIZE = ['normal', 'small', 'borderline', 'dilated', 'mild', 'moderate', 'severe']; // borderline: Atul, Dec 12 (EchoGuide's 5% band)
   const SEV = ['none', 'trace', 'mild', 'mild_moderate', 'moderate', 'moderate_severe', 'severe'];
   // d: domain id → allowed values (v) and extra fields
   // Valve cause (Atul, Nov 26): recorded only when the text states it; each cause's words must appear in the quote.
@@ -58,8 +58,8 @@
     lap: { label: 'LV filling pressure', v: ['normal', 'elevated', 'indeterminate'], note: 'LA pressure or LV filling pressure' },
     rv_size: { label: 'RV size', v: SIZE },
     rv_fn: { label: 'RV systolic function', v: ['hyperdynamic', 'normal', 'reduced', 'mild', 'moderate', 'severe'] },
-    la_size: { label: 'LA size', v: ['normal', 'dilated', 'mild', 'moderate', 'severe'], note: 'enlarged = dilated' },
-    ra_size: { label: 'RA size', v: ['normal', 'dilated', 'mild', 'moderate', 'severe'], note: 'enlarged = dilated' },
+    la_size: { label: 'LA size', v: ['normal', 'borderline', 'dilated', 'mild', 'moderate', 'severe'], note: 'enlarged = dilated' },
+    ra_size: { label: 'RA size', v: ['normal', 'borderline', 'dilated', 'mild', 'moderate', 'severe'], note: 'enlarged = dilated' },
     valve: {
       label: 'Valve',
       v: SEV.concat(['present', 'normal', 'abnormal']),

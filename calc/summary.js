@@ -52,7 +52,8 @@
         return row(key, label, p.k, {
           tone: p.it.grades[0],
           word: word(p.it, kind),
-          detail: `${p.name} ${val(p.it)}${p.it.hyper ? ' (above the normal range; EchoGuide’s own word, counted as normal function)' : p.it.grades[0] !== 'normal' ? ` (${p.it.message.toLowerCase()})` : ''}`
+          detail: `${p.name} ${val(p.it)}${p.it.hyper ? ' (above the normal range; EchoGuide’s own word, counted as normal function)' : p.it.grades[0] !== 'normal' ? ` (${p.it.message.toLowerCase()})` : ''}`,
+          src: { id: p.it.id, value: p.it.value, unit: p.it.unit, normal: p.it.normal || '', uln: p.it.uln } // the measurement that decides the row (Dec 12: borderline band)
         });
       // Atul (Nov 26): LVEDV/BSA below the reference range with a normal LV diastolic diameter → normal LV size; the low index is a flag only
       if (key === 'lv_size' && p.it.id === 'lvedv_i' && p.it.status === 'below') {

@@ -57,7 +57,7 @@ t('build() quotes the whole sentence, marks it as the user\'s, and keeps only nu
 t('a passed-over "not", "non", "no longer" or hedge word stops the suggestion', () => {
   for (const s of ['LV systolic function is not reduced.', 'There is not severe aortic stenosis.', 'The left ventricle is not severely dilated.', 'The mitral valve is not stenotic.',
     'Probably moderate mitral regurgitation.', 'Possibly moderate mitral regurgitation.', 'Moderate mitral regurgitation is no longer present.', 'The left ventricle isn\'t severely dilated.',
-    'Borderline qqq dilated left atrium.', 'Suspected moderate aortic stenosis.', 'Mildly non-dilated left ventricle.', 'Left ventricular systolic function is never reduced.']) {
+    'Possibly qqq dilated left atrium.', 'Suspected moderate aortic stenosis.', 'Mildly non-dilated left ventricle.', 'Left ventricular systolic function is never reduced.']) {
     const g = M.suggest(s, '');
     assert.deepStrictEqual(g.statements, [], 'no suggestion for: ' + s + ' → ' + JSON.stringify(g.statements));
   }

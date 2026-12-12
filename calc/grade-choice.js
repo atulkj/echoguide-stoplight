@@ -6,10 +6,11 @@
                               categories the reference tables print: normal / mild / moderate / severe for chamber size and systolic
                               function (ASE chamber quantification), Grade I–III for diastolic function (ASE 2025 chart), none to
                               severe for valve lesions (the in-between grades for regurgitation only), plus the word without a grade
-                              ("Dilated", "Reduced"). The aorta's mild / moderate / severe bands are EchoGuide's own; its "borderline"
-                              is not offered: the built-in reader has no borderline wording for the aorta yet.
+                              ("Dilated", "Reduced"). The aorta's borderline / mild / moderate / severe bands are EchoGuide's own
+                              ("borderline dilated" read by the built-in reader since Dec 12, 2026).
                               match marks the grade(s) that agree with the measurements; cur is what the text says now.
-   regrade(row, text, v)    → { edits, sentences, how } or null: the wording for the chosen grade. In order: the author's own clause
+   regrade(row, text, v)    → { edits, sentences, how } or null: the wording for the chosen grade. A finding the text doesn't
+                              mention gets the standard sentence added at the end of its section ('add'; Atul, Dec 12). In order: the author's own clause
                               with only the grade word changed ('swap'), a standard sentence in place of the quoted words ('standard'),
                               or the sentence rebuilt from standard sentences when it carries another finding too ('rebuild').
                               A wording is offered only if the built-in reader reads every sentence touched, reads the chosen grade
@@ -43,6 +44,7 @@
 
   const SIZE = [
     ['normal', 'Normal'],
+    ['borderline', 'Borderline dilated'],
     ['mild', 'Mildly dilated'],
     ['moderate', 'Moderately dilated'],
     ['severe', 'Severely dilated'],
@@ -103,6 +105,7 @@
   };
   const AORTA = [
     ['normal', 'Normal'],
+    ['borderline', 'Borderline dilated'],
     ['mild', 'Mildly dilated'],
     ['moderate', 'Moderately dilated'],
     ['severe', 'Severely dilated'],
@@ -126,10 +129,11 @@
   }
   const words = x => (x.said || []).filter(s => s.v !== 'number');
   function options(row, M) {
-    const L = row && row.key && !row.missing && !row.self ? list(row.key) : null,
+    const L = row && row.key && !row.self ? list(row.key) : null,
       said = L ? words(row) : [];
-    if (!L || !said.length) return null;
-    const cur = said.every(s => s.v === said[0].v) ? said[0].v : null;
+    // a finding the text doesn't mention (Add statement) has grades to choose from too (Atul, Dec 12): nothing is in the text now
+    if (!L || (!said.length && !row.missing)) return null;
+    const cur = said.length && said.every(s => s.v === said[0].v) ? said[0].v : null;
     return {
       title: L[0],
       own: row.key.startsWith('aorta:'), // the aorta's bands are EchoGuide's own convention
@@ -153,11 +157,13 @@
       const [noun, adj] = CH[sz[1]];
       return v === 'normal'
         ? `Normal ${adj} size.`
-        : ADV[v]
-          ? `${cap(ADV[v])} dilated ${noun}.`
-          : v === 'dilated'
-            ? `Dilated ${noun}.`
-            : null;
+        : v === 'borderline'
+          ? `Borderline dilated ${noun}.`
+          : ADV[v]
+            ? `${cap(ADV[v])} dilated ${noun}.`
+            : v === 'dilated'
+              ? `Dilated ${noun}.`
+              : null;
     }
     if (k === 'lv_fn' || k === 'rv_fn') {
       const adj = CH[k.slice(0, 2)][1];
@@ -198,11 +204,13 @@
       if (!noun) return null;
       return v === 'normal'
         ? `Normal ${noun} size.`
-        : ADV[v]
-          ? `${cap(ADV[v])} dilated ${noun}.`
-          : v === 'dilated'
-            ? `Dilated ${noun}.`
-            : null;
+        : v === 'borderline'
+          ? `Borderline dilated ${noun}.`
+          : ADV[v]
+            ? `${cap(ADV[v])} dilated ${noun}.`
+            : v === 'dilated'
+              ? `Dilated ${noun}.`
+              : null;
     }
     const m = /^valve:(\w+):(regurgitation|stenosis)$/.exec(k);
     if (m)
@@ -245,13 +253,21 @@
     const k = row.key,
       said = words(row),
       t = sentence(k, v);
-    if (!said.length || !list(k)) return null;
-    const sents = RT.sentences(text);
+    if (!list(k)) return null;
     const tryIt = (edits, how) => {
       if (!edits || !edits.length) return null;
       const ok = verify(text, edits, k, v);
       return ok ? { edits, how, sentences: ok.sentences } : null;
     };
+    // not in the text (Add statement): the standard sentence at the end of the matching section, where Add statement puts it
+    if (!said.length) {
+      if (!row.missing || !t) return null;
+      const pl = CO.place(text, k);
+      if (!pl) return null;
+      const got = tryIt([{ start: pl.at, end: pl.at, text: pl.lead + t }], 'add');
+      return got && Object.assign(got, { section: pl.section });
+    }
+    const sents = RT.sentences(text);
     // 1) the author's own words with only the grade word changed
     const o = ORD[v] || (DD[v] ? Number(v.slice(5)) : 0);
     if (o >= 1 && CO.swap) {

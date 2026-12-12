@@ -17,7 +17,7 @@ window.EchoCalcPop = (function () {
     linkLabel: 'Open the ASE diastolic function chart',
     onLink: () => open('lv-diastology', 0, true),
     footer:
-      '<div class="ocfull"><p class="ocsmall">To grade a full set of measurements against the ASE tables and flowcharts, or check a report, use Echo Stoplight.</p><a class="vbtn" href="https://github.com/atulkj/echoguide-stoplight/releases/latest" target="_blank" rel="noopener">Download Echo Stoplight</a></div>',
+      '<div class="ocfull"><p class="ocsmall">To grade a full set of measurements against the ASE tables and flowcharts, or check a report, use Echo Stoplight.</p><a class="vbtn" href="/stoplight/">Download Echo Stoplight</a></div>',
     onCalc: () => {
       if (window.EchoCount) EchoCount.hit('main', 'calc');
     }, // counts the click only, never the numbers

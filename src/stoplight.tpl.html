@@ -76,7 +76,7 @@ main{max-width:1500px;margin:0 auto;padding:18px 24px 28px;display:grid;grid-tem
   .sssteps li figure{grid-row:1/span 3}.sssteps li::before{width:24px;height:24px;font-size:13px;top:6px;left:6px}.sssteps li>b{font-size:15.5px;margin:0}.ssbm{font-size:13px;padding:6px 12px}.sssteps li::before{z-index:1}.ssready{font-size:21px;min-height:60px}}
 /* One big Paste button (Atul, Dec 4, 2026): the bookmark copies, this pastes */
 .bigpaste{display:flex;align-items:center;justify-content:center;gap:14px;width:100%;min-height:72px;padding:12px 18px;border-radius:12px;border:1px solid var(--hi);background:var(--hi);color:var(--on-hi);cursor:pointer;text-align:left}
-.bigpaste:hover{background:var(--hi-h)}.bigpaste span{display:flex;flex-direction:column;line-height:1.2}.bigpaste b{font-size:22px;font-weight:800}.bigpaste small{font-size:13px;font-weight:600;color:var(--on-hi-2);margin-top:2px}
+.bigpaste:hover{background:var(--hi-h)}.bigpaste.got,.bigpaste.got:hover{background:var(--green);border-color:var(--green);color:var(--on-hi)}.bigpaste.got small{color:var(--on-hi)}.bigpaste span{display:flex;flex-direction:column;line-height:1.2}.bigpaste b{font-size:22px;font-weight:800}.bigpaste small{font-size:13px;font-weight:600;color:var(--on-hi-2);margin-top:2px}
 .step1links{margin:10px 0 0;font-size:13.5px;color:var(--faint);text-align:center}
 .lab{display:flex;align-items:baseline;justify-content:space-between;font-size:13.5px;color:var(--muted);margin:12px 0 5px}
 .lab b{color:var(--ink);font-weight:600}
@@ -247,6 +247,8 @@ textarea::placeholder{color:var(--faint)}
 .mchip{background:var(--well);border:1px solid var(--line-2);color:var(--ink);border-radius:7px;font-size:13px;padding:4px 9px;cursor:pointer}
 .mchip:hover{border-color:var(--accent)}
 .q .by-you{border:1px solid var(--accent);color:var(--accent);border-radius:999px;padding:0 6px;margin-left:4px}
+/* Atul (Dec 12): a sentence read in part (unknown words passed over): dotted outline in the text, tag and the words passed over in the row */
+.q .by-part{border:1px dashed var(--yellow);color:var(--yellow-t);border-radius:999px;padding:0 6px;margin-left:4px}.q .skipw{display:block;font-size:12.5px;color:var(--muted);margin-top:2px}.rtext mark.part{outline:1.5px dotted var(--yellow);outline-offset:1px}
 .mrow.cflash{outline:2px solid var(--accent);outline-offset:1px}
 .rtext .ind{color:var(--faint)}
 .lgd{font-size:12px;color:var(--faint);margin:6px 0 0;display:flex;flex-wrap:wrap;gap:12px}

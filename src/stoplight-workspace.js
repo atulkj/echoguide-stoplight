@@ -139,7 +139,10 @@
       ((x.said || []).some(s => s.by === 'user') ? '<span class="wsmk">Matched by you</span>' : '');
     function rowLine(x, open) {
       const said = (x.said || []).length
-        ? [...new Set(x.said.map(s => s.q))].map(q => `<span class="wsq">${esc(q)}</span>`).join('')
+        ? [...new Set(x.said.map(s => s.q))].map(q => `<span class="wsq">${esc(q)}</span>`).join('') +
+          (x.said.some(s => s.by === 'part')
+            ? ` <span class="wspart" title="Words passed over: ${esc(x.said.find(s => s.by === 'part').skip || '')}">Read in part</span>`
+            : '')
         : x.missing
           ? '<span class="wsno">Not mentioned</span>'
           : x.core

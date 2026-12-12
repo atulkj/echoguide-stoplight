@@ -384,6 +384,27 @@
     changed(true);
     leftOut(nr.left);
   }
+  // Atul (Dec 12): the Paste button turns green with "✓ Received" for a moment once a paste is in, then goes back to how it was
+  let pastedT = 0;
+  function pasted() {
+    const b = $('#slPaste');
+    if (!b) return;
+    const bb = b.querySelector('b'),
+      sm = b.querySelector('small');
+    if (!b.dataset.b) {
+      b.dataset.b = bb ? bb.textContent : '';
+      b.dataset.s = sm ? sm.textContent : '';
+    }
+    b.classList.add('got');
+    if (bb) bb.textContent = '✓ Received';
+    if (sm) sm.textContent = 'The report is in the boxes below';
+    clearTimeout(pastedT);
+    pastedT = setTimeout(() => {
+      b.classList.remove('got');
+      if (bb) bb.textContent = b.dataset.b;
+      if (sm) sm.textContent = b.dataset.s;
+    }, 2500);
+  }
   $('#slPaste').addEventListener('click', async () => {
     let t = '';
     try {
@@ -404,6 +425,7 @@
     text.value = '';
     newReport();
     place(t); // a new report: both boxes and the analysis start fresh (Atul, Nov 27)
+    pasted();
     // Dec 9, 2026: the report is now in the page, so it is taken off the clipboard (a shared workstation's next user, or a
     // paste into another patient's report, can't get it from there). Windows' own clipboard history is outside the page's reach.
     // ChatGPT security review S18 (Dec 10, 2026): say so when the browser refuses
@@ -674,7 +696,12 @@
     const r = EchoEngine.compute({ sex: S.sex, values: S.values, contrast: !!S.contrast, methods }, REF, INPUTS);
     const rows = EchoSummary.summarize(r, S.values);
     const ck = SL.check(allSt(), r, rows, S.values);
-    S.res = { r, rows, ck, unread: S.textRead ? RT.unread(S.textRead, allSt().concat(S.noneSpans || [], S.U.none)) : [] };
+    S.res = {
+      r,
+      rows,
+      ck,
+      unread: S.textRead ? RT.unread(S.textRead, allSt().concat(S.noneSpans || [], S.doneSpans || [], S.U.none)) : []
+    };
     S.res.ch = S.base != null && S.textRead ? CO.changes(S.base, S.textRead) : { sections: [], marks: [], removed: [], n: 0 };
     if (PX) PX.recomputed(ck);
     render();
@@ -685,10 +712,46 @@
       lv = RT.validate(lib.reply, t),
       sents = RT.sentences(t);
     const noneSpans = sents.filter(x => lib.none.includes(x.start)).map(x => ({ start: x.start, end: x.end }));
+    // a sentence the reader read whole: every word is known, so frame words outside the quotes ("There are multiple jets and …")
+    // are not listed as unread (Dec 12)
+    const doneSpans = sents.filter(x => lib.done.includes(x.start)).map(x => ({ start: x.start, end: x.end }));
     lv.statements.forEach(x => {
       x.by = 'library';
     });
-    return { lv, noneSpans };
+    // Atul (Dec 12): "if it reads a partial phrase and then sentences go on to describe more, read the phrase". A sentence the
+    // built-in reader left unread is read in part: the words it knows (structure + grade) are read and the unknown ones passed
+    // over, through the same loose reading as Match unread sentences (calc/matching.js). Guard words (possible, history of…) and a
+    // passed-over negation, hedge or history word (TURN) still stop it. Marked "Read in part", with the words passed over.
+    if (MT && MT.suggest)
+      for (const s of sents) {
+        if (s.indication || s.quality || !lib.rest.some(r => r.start === s.start)) continue;
+        const g = MT.suggest(s.text, s.section);
+        if (!g.statements.length) continue;
+        const core = s.text.replace(/[.;:\s]+$/, ''),
+          known = g.words.map(([a, b]) => [a, b]),
+          skip = core
+            .split(/\s+/)
+            .reduce(
+              (acc, w) => {
+                const a = core.indexOf(w, acc.at);
+                acc.at = a + w.length;
+                if (/[a-z]/i.test(w) && !known.some(([x, y]) => a >= x && a < y)) acc.list.push(w.replace(/[^\w'\-\/]/g, ''));
+                return acc;
+              },
+              { at: 0, list: [] }
+            )
+            .list.filter(Boolean);
+        for (const x of MT.build(s.text, g.statements, t).statements) {
+          x.start = s.start;
+          x.end = s.start + x.q.length;
+          x.section = s.section;
+          x.conclusion = RT.CONCLUSION.test(s.section || '');
+          x.by = 'part';
+          x.skip = skip.join(' ');
+          lv.statements.push(x);
+        }
+      }
+    return { lv, noneSpans, doneSpans };
   }
   async function go() {
     const m = missing();
@@ -715,6 +778,7 @@
         S.fix = null;
         S.textRead = t;
         S.noneSpans = L.noneSpans;
+        S.doneSpans = L.doneSpans;
       } else if (!t.trim()) {
         S.statements = [];
         S.textRead = '';
@@ -747,6 +811,7 @@
     text.value = nt;
     S.textRead = nt;
     S.noneSpans = L.noneSpans;
+    S.doneSpans = L.doneSpans;
     S.statements = L.lv.statements.slice().sort((a, b) => a.start - b.start);
     S.stale = false;
     if (PX) PX.reset();
@@ -1241,7 +1306,7 @@
         ? x.said
             .map(
               s =>
-                `<div class="q"><span class="k">Report text:</span>“<i>${esc(s.q)}</i>”${s.section ? ` <span class="in">in section</span> <span class="k">${esc(s.section)}</span>` : ''}${s.by === 'user' ? ' <span class="k by-you" title="The built-in reader didn’t read this sentence; you matched it">Matched by you</span>' : ''}</div>`
+                `<div class="q"><span class="k">Report text:</span>“<i>${esc(s.q)}</i>”${s.section ? ` <span class="in">in section</span> <span class="k">${esc(s.section)}</span>` : ''}${s.by === 'user' ? ' <span class="k by-you" title="The built-in reader didn’t read this sentence; you matched it">Matched by you</span>' : s.by === 'part' ? ` <span class="k by-part" title="Words passed over: ${esc(s.skip || '')}">Read in part</span><span class="skipw">passed over: ${esc(s.skip || '')}</span>` : ''}</div>`
             )
             .join('')
         : x.missing
@@ -1322,7 +1387,7 @@
       rg = picked ? GC().regrade(x, t, picked.v) : null;
     const gopt = picked
       ? rg
-        ? `<div class="fopt"><div>${rg.sentences.map((sn, j) => `<div class="fk">${rg.how === 'swap' ? 'Your sentence, with the grade you chose' : j ? '' : `Replaces “${esc(sens.map(q => q.text).join(' ”, “'))}”`}</div><div class="fs gy">“${rg.how === 'swap' && sens[j] ? diff(sens[j].text, sn) : esc(sn)}”</div>`).join('')}${picked.match ? '' : `<div class="gwarn">Your grade, not the calculator’s.${x.measured ? ` Measurements: ${esc(x.measured.word)}${x.measured.detail ? ` · ${esc(mmText(x.measured.detail))}` : ''}.` : ''} It will be marked “Graded by you”.</div>`}</div><div class="gside">${gsel}<button type="button" class="vbtn go" data-fixuse="grade">Use this</button></div></div>`
+        ? `<div class="fopt"><div>${rg.sentences.map((sn, j) => `<div class="fk">${rg.how === 'swap' ? 'Your sentence, with the grade you chose' : j ? '' : rg.how === 'add' ? `Added at the end of ${rg.section ? 'section ' + esc(rg.section) : 'the text'}` : `Replaces “${esc(sens.map(q => q.text).join(' ”, “'))}”`}</div><div class="fs gy">“${rg.how === 'swap' && sens[j] ? diff(sens[j].text, sn) : esc(sn)}”</div>`).join('')}${picked.match ? '' : `<div class="gwarn">Your grade, not the calculator’s.${x.measured ? ` Measurements: ${esc(x.measured.word)}${x.measured.detail ? ` · ${esc(mmText(x.measured.detail))}` : ''}.` : ''} It will be marked “Graded by you”.</div>`}</div><div class="gside">${gsel}<button type="button" class="vbtn go" data-fixuse="grade">Use this</button></div></div>`
         : `<div class="fopt"><div><div class="fwhy">No wording could be built for “${esc(picked.label)}” in this sentence: type your own below.</div></div><div class="gside">${gsel}</div></div>`
       : '';
     const opts =
@@ -1493,6 +1558,9 @@
             ref[i] = id;
           }
         }
+    const part = new Uint8Array(t.length);
+    for (const [x] of all)
+      for (const s of x.said || []) if (s.by === 'part') for (let i = s.start; i < s.end && i < t.length; i++) part[i] = 1;
     for (const s of S.res.unread)
       for (const [a, b] of s.spans) for (let i = a; i < b; i++) if (/\S/.test(t.slice(a, b))) un[i] = s.start + 1;
     const secs = RT.sections(t),
@@ -1527,6 +1595,7 @@
         head[j] === head[i] &&
         ind[j] === ind[i] &&
         ed[j] === ed[i] &&
+        part[j] === part[i] &&
         si[j] === si[i]
       )
         j++;
@@ -1539,7 +1608,8 @@
         else h += `<span class="sec">${ttl}</span>`;
         if (t[j] === '\n') j++;
       } // the title is a block; drop its line break
-      else if (col[i] >= 0) h += `<mark class="h-${NAME[col[i]]}" data-row="${ref[i]}"${ds}>${seg}</mark>`;
+      else if (col[i] >= 0)
+        h += `<mark class="h-${NAME[col[i]]}${part[i] ? ' part' : ''}" data-row="${ref[i]}"${ds}${part[i] ? ' title="Read in part: some words were passed over"' : ''}>${seg}</mark>`;
       else if (un[i]) h += `<span class="unread"${ds} title="Not read: click to see it or edit it">${seg}</span>`;
       else if (ind[i]) h += `<span class="ind">${seg}</span>`;
       else h += ds && /\S/.test(t.slice(i, j)) ? `<span class="snt"${ds}>${seg}</span>` : seg;
@@ -2594,8 +2664,25 @@
       }
       S.nextAsk = true;
       S.fixGrade = null;
-      if (S.spop && fb.closest('#slSp')) S.spop.after = true; // changed from the sentence box: it stays open with the new colour
-      setText(CO.apply(t, edits).text);
+      if (S.spop && fb.closest('#slSp'))
+        S.spop.after = true; // changed from the sentence box: it stays open with the new colour
+      // Findings (Atul, Dec 12): Use this or Use my wording folds the finding's open row; the review bar's Next goes on from there
+      else if (WS && fb.closest('.wsx')) S.wsOpen = null;
+      const done = CO.apply(t, edits);
+      setText(done.text);
+      // Use my wording (Atul, Dec 12): "if i click use my wording it should mark as reviewed". The reader's own words stand: the
+      // finding is marked as reviewed even when its new sentence still differs from the measurements or the built-in reader can't
+      // read it (then the finding stays "not mentioned" and the sentence is listed as unread).
+      if (!use && S.res && !S.stale) {
+        const hit = q => done.ranges.some(([a, b]) => q.start < Math.max(b, a + 1) && q.end > a);
+        const left = view(S.res.ck).rows.filter(
+          x => (x.c === 'red' || x.c === 'yellow') && ((x.missing && x.key === row.key) || (x.said || []).some(hit))
+        );
+        if (left.length) {
+          left.forEach(x => S.resolved.add(x.sig));
+          render();
+        }
+      }
       return;
     }
     const uf = e.target.closest('[data-unfix]');

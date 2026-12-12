@@ -143,9 +143,30 @@ ok(none.length === 0, 'sample: every grade of every row gets a wording');
     );
   }
 }
-// 5) no list for findings without grades to choose (RVSP number, whole study, rows not in the text)
-for (const row of ck.rows.filter(x => /^(rvsp|global|valves_all|peri_eff)/.test(x.key) || x.missing))
+// 5) no list for findings without grades to choose (RVSP number, whole study)
+for (const row of ck.rows.filter(x => /^(rvsp|global|valves_all|peri_eff)/.test(x.key)))
   ok(!GC.options(row, ck.M), `${row.label}: no grade list`);
+// 6) a finding the text doesn't mention (Add statement; Atul, Dec 12): a grade list, and the chosen grade's standard sentence is
+//    added at the end of its section, read by the built-in reader as that grade
+{
+  const V2 = Object.assign({}, V, { ao_asc: 4.2 }),
+    tt = '[LEFT VENTRICLE]\nNormal left ventricular size.\n\n[AORTA AND AV]\nTrileaflet aortic valve. No aortic stenosis.',
+    c = run(V2, tt),
+    row = c.rows.find(x => x.key === 'aorta:ascending' && x.missing);
+  ok(row, 'ascending aorta not in the text: an Add statement row');
+  const go = row && GC.options(row, c.M);
+  ok(go && go.cur === null && go.list.length === 6, 'Add statement: the aorta grade list is offered');
+  ok(go && go.list.some(g => g.match), 'Add statement: a grade is marked as matching the measurements');
+  for (const g of go ? go.list : []) {
+    const r = GC.regrade(row, tt, g.v);
+    ok(r && r.how === 'add' && r.section === 'AORTA AND AV', `Add statement → ${g.label}: added to AORTA AND AV`);
+    if (!r) continue;
+    const nt = CO.apply(tt, r.edits).text,
+      st = lib(nt).filter(s => SL.key(s) === row.key);
+    ok(st.length === 1 && st[0].v === g.v, `Add statement → ${g.label}: read back as ${g.v}: ${r.sentences[0]}`);
+    ok(nt.startsWith(tt.slice(0, r.edits[0].start)), `Add statement → ${g.label}: the rest of the text is unchanged`);
+  }
+}
 
 console.log(fail ? `${fail} of ${n} grade-choice checks FAILED` : `all ${n} grade-choice checks passed`);
 process.exit(fail ? 1 : 0);

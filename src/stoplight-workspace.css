@@ -154,3 +154,6 @@ body.ws .wstext{top:calc(var(--wsbar-h,60px) + 12px)}
 body.ws .dres .djump{top:var(--wsbar-h,60px)}
 }
 @media (max-width:700px){.wstabs{flex-wrap:wrap}.wstabs button{padding:8px 9px 9px;font-size:14px}}
+
+/* Atul (Dec 12): a sentence read in part */
+body.ws .wspart{display:inline-block;margin-left:6px;border:1px dashed var(--yellow);color:var(--yellow-t);border-radius:999px;padding:0 6px;font-size:12px;vertical-align:middle}
