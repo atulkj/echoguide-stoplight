@@ -1,0 +1,151 @@
+// Echo Stoplight, physician page: "Change grade" (Atul, Dec 8, 2026). The reader chooses the grade; fixed code writes the wording. No AI.
+const fs = require('fs'),
+  path = require('path');
+const RT = require('./reporttext.js'),
+  SL = require('./stoplight.js'),
+  PH = require('./reader2/reader.js'),
+  CO = require('./corrections.js'),
+  GC = require('./grade-choice.js');
+const P = require('./structured.js'),
+  SAN = require('./sanitize.js'),
+  INPUTS = require('./inputs.json');
+const E = require('./engine.js'),
+  S = require('./summary.js'),
+  REF = require('./reference.json');
+let n = 0,
+  fail = 0;
+const ok = (c, m) => {
+  n++;
+  if (!c) {
+    fail++;
+    console.log('FAIL', m);
+  }
+};
+const T = f => fs.readFileSync(path.join(__dirname, '..', 'tests', f), 'utf8').trim();
+const values = f => {
+  const r = P.parse(T(f));
+  return Object.fromEntries(
+    SAN.sanitize({ values: r.used.map(b => ({ id: b.id, value: b.value, unit: b.unit })) }, INPUTS).values.map(v => [v.id, v.value])
+  );
+};
+const lib = t => RT.validate(PH.read(t).reply, t).statements;
+const run = (V, t, sex = 'M') => {
+  const r = E.compute({ sex, values: V }, REF, INPUTS);
+  return SL.check(lib(t), r, S.summarize(r, V), V);
+};
+const VERBOSE = process.argv.includes('-v');
+const V = values('stoplight/sample-meas.txt'),
+  t = T('stoplight/sample-text.txt'),
+  ck = run(V, t);
+
+// 1) every standard sentence is read by the built-in reader as the finding and grade it was written for
+const KEYS = [
+  'lv_size',
+  'rv_size',
+  'la_size',
+  'ra_size',
+  'lv_fn',
+  'rv_fn',
+  'lv_dd',
+  'lv_wall',
+  'aorta:root',
+  'aorta:ascending',
+  ...['aortic', 'mitral', 'tricuspid', 'pulmonic'].map(v => `valve:${v}:regurgitation`),
+  ...['aortic', 'mitral', 'tricuspid'].map(v => `valve:${v}:stenosis`)
+];
+for (const k of KEYS) {
+  const L = GC.list(k);
+  ok(L && L[1].length >= 4, `${k}: a grade list`);
+  for (const [v, label] of L[1]) {
+    const s = GC.sentence(k, v),
+      st = s ? lib(s) : [];
+    if (VERBOSE) console.log(k, v, '=>', s, JSON.stringify(st.map(x => [SL.key(x), x.v])));
+    ok(
+      s && PH.read(s).rest.length === 0 && st.length === 1 && SL.key(st[0]) === k && st[0].v === v,
+      `${k} / ${label}: "${s}" is read as ${k} = ${v}`
+    );
+    const D = RT.DOMAINS[k.startsWith('valve:') ? 'valve' : k.startsWith('aorta:') ? 'aorta' : k];
+    ok(D.v.includes(v), `${k} / ${v} is in the report vocabulary`);
+  }
+}
+
+// 2) the sample: every row with a grade list offers its grades (green rows too); each grade that gives a wording reads back as chosen,
+//    and nothing else in the text changes its reading
+let rowsWith = 0,
+  built = 0,
+  none = [];
+for (const row of ck.rows) {
+  const o = GC.options(row, ck.M);
+  if (!o) continue;
+  rowsWith++;
+  ok(o.cur && o.list.some(x => x.v === o.cur), `sample ${row.label}: the text's own grade (${o.cur}) is in the list`);
+  if (row.c === 'green')
+    ok(o.list.find(x => x.v === o.cur).match, `sample ${row.label}: green, so the text's grade is marked as matching the measurements`);
+  for (const g of o.list) {
+    if (g.v === o.cur) continue;
+    const r = GC.regrade(row, t, g.v);
+    if (!r) {
+      none.push(row.label + ' → ' + g.label);
+      continue;
+    }
+    built++;
+    const nt = CO.apply(t, r.edits).text,
+      a = lib(t),
+      b = lib(nt);
+    if (VERBOSE) console.log(row.label, '→', g.label, '|', r.how, '|', r.sentences.join(' / '));
+    ok(PH.read(nt).rest.length === 0, `sample ${row.label} → ${g.label}: every sentence is still read`);
+    ok(
+      b.filter(s => SL.key(s) === row.key && s.v !== 'number').every(s => s.v === g.v),
+      `sample ${row.label} → ${g.label}: the finding reads ${g.v} everywhere it is stated`
+    );
+    const other = L =>
+      L.filter(s => SL.key(s) !== row.key)
+        .map(s => SL.key(s) + '=' + s.v)
+        .sort()
+        .join('|');
+    ok(other(a) === other(b), `sample ${row.label} → ${g.label}: the other findings read as before`);
+    // the measurements never change: the same M, and the comparison follows the chosen grade
+    const c2 = run(V, nt),
+      r2 = c2.rows.filter(x => x.key === row.key && (x.said || []).some(s => s.v !== 'number'));
+    ok(
+      r2.length && r2.every(x => (x.c === 'green') === g.match || x.c === 'grey'),
+      `sample ${row.label} → ${g.label}: ${g.match ? 'agrees with' : 'differs from'} the measurements, as the list said`
+    );
+  }
+}
+ok(rowsWith >= 9, 'sample: at least 9 rows can have their grade changed, got ' + rowsWith);
+if (VERBOSE || none.length) console.log(`no wording for ${none.length} of ${none.length + built}:`, none.join('; '));
+ok(none.length === 0, 'sample: every grade of every row gets a wording');
+
+// 3) the author's own words are kept when only the grade word changes
+{
+  const tt = '[ATRIA]\nThe left atrium is mildly dilated.',
+    c = run(V, tt),
+    row = c.rows.find(x => x.key === 'la_size');
+  const r = row && GC.regrade(row, tt, 'severe');
+  ok(
+    r && r.how === 'swap' && r.sentences[0] === 'The left atrium is severely dilated.',
+    'own words kept: ' + (r ? r.sentences[0] : 'none')
+  );
+}
+// 4) a sentence carrying two findings: the other finding is kept as it was
+{
+  const tt = '[RIGHT VENTRICLE]\nNormal right ventricular size and systolic function.',
+    c = run(V, tt),
+    row = c.rows.find(x => x.key === 'rv_size');
+  const r = row && GC.regrade(row, tt, 'moderate');
+  ok(r, 'two findings in one sentence: a wording is built');
+  if (r) {
+    const b = lib(CO.apply(tt, r.edits).text);
+    ok(
+      b.some(s => s.d === 'rv_size' && s.v === 'moderate') && b.some(s => s.d === 'rv_fn' && s.v === 'normal') && b.length === 2,
+      'two findings: size moderate, function still normal: ' + r.sentences.join(' / ')
+    );
+  }
+}
+// 5) no list for findings without grades to choose (RVSP number, whole study, rows not in the text)
+for (const row of ck.rows.filter(x => /^(rvsp|global|valves_all|peri_eff)/.test(x.key) || x.missing))
+  ok(!GC.options(row, ck.M), `${row.label}: no grade list`);
+
+console.log(fail ? `${fail} of ${n} grade-choice checks FAILED` : `all ${n} grade-choice checks passed`);
+process.exit(fail ? 1 : 0);

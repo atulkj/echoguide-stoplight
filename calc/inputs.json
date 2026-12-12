@@ -1,0 +1,3356 @@
+[
+ {
+  "id": "age",
+  "label": "Age",
+  "unit": "y",
+  "units": {
+   "y": 1,
+   "yr": 1,
+   "years": 1,
+   "yo": 1
+  },
+  "group": "body",
+  "plaus": [
+   1,
+   110
+  ],
+  "alias": "years"
+ },
+ {
+  "id": "height",
+  "label": "Height",
+  "unit": "cm",
+  "units": {
+   "cm": 1,
+   "m": 100,
+   "in": 2.54,
+   "inches": 2.54
+  },
+  "group": "body",
+  "plaus": [
+   100,
+   230
+  ],
+  "alias": "cm, m or inches; for feet+inches give total inches"
+ },
+ {
+  "id": "weight",
+  "label": "Weight",
+  "unit": "kg",
+  "units": {
+   "kg": 1,
+   "lb": 0.45359237,
+   "lbs": 0.45359237
+  },
+  "group": "body",
+  "plaus": [
+   25,
+   300
+  ],
+  "alias": "kg or lb"
+ },
+ {
+  "id": "bsa",
+  "label": "BSA",
+  "unit": "m²",
+  "units": {
+   "m2": 1
+  },
+  "group": "body",
+  "plaus": [
+   0.8,
+   3.2
+  ],
+  "alias": "body surface area"
+ },
+ {
+  "id": "hr",
+  "label": "Heart rate",
+  "unit": "bpm",
+  "units": {
+   "bpm": 1,
+   "/min": 1
+  },
+  "group": "body",
+  "plaus": [
+   20,
+   250
+  ],
+  "alias": "HR"
+ },
+ {
+  "id": "lav",
+  "label": "LA volume (biplane)",
+  "unit": "mL",
+  "units": {
+   "ml": 1,
+   "cc": 1
+  },
+  "group": "la",
+  "plaus": [
+   10,
+   400
+  ],
+  "alias": "LA volume not indexed, LAV"
+ },
+ {
+  "id": "rav",
+  "label": "RA volume",
+  "unit": "mL",
+  "units": {
+   "ml": 1,
+   "cc": 1
+  },
+  "group": "ra",
+  "plaus": [
+   5,
+   400
+  ],
+  "alias": "RA volume not indexed, RAV"
+ },
+ {
+  "id": "ivc",
+  "label": "IVC diameter",
+  "unit": "cm",
+  "units": {
+   "cm": 1,
+   "mm": 0.1,
+   "m": 100
+  },
+  "group": "ivc",
+  "plaus": [
+   0.5,
+   4.5
+  ],
+  "alias": "IVC size"
+ },
+ {
+  "id": "ivc_collapse",
+  "label": "IVC collapse with sniff",
+  "unit": "%",
+  "units": {
+   "%": 1,
+   "percent": 1
+  },
+  "group": "ivc",
+  "plaus": [
+   0,
+   100
+  ],
+  "alias": "collapsibility; '>50%' -> 60, '<50%' -> 30 only if no number is given"
+ },
+ {
+  "id": "ao_sinus",
+  "label": "Aortic root (sinuses of Valsalva)",
+  "unit": "cm",
+  "units": {
+   "cm": 1,
+   "mm": 0.1,
+   "m": 100
+  },
+  "group": "aorta",
+  "plaus": [
+   1.5,
+   8
+  ],
+  "alias": "aortic root, sinus, SoV"
+ },
+ {
+  "id": "ao_asc",
+  "label": "Ascending aorta",
+  "unit": "cm",
+  "units": {
+   "cm": 1,
+   "mm": 0.1,
+   "m": 100
+  },
+  "group": "aorta",
+  "plaus": [
+   1.5,
+   9
+  ],
+  "alias": "tubular/proximal ascending aorta"
+ },
+ {
+  "id": "lvot_d",
+  "label": "LVOT diameter",
+  "unit": "cm",
+  "units": {
+   "cm": 1,
+   "mm": 0.1,
+   "m": 100
+  },
+  "group": "flow",
+  "plaus": [
+   1.2,
+   3.5
+  ],
+  "alias": "LVOT d"
+ },
+ {
+  "id": "lvot_vti",
+  "label": "LVOT VTI",
+  "unit": "cm",
+  "units": {
+   "cm": 1,
+   "mm": 0.1,
+   "m": 100
+  },
+  "group": "flow",
+  "plaus": [
+   5,
+   50
+  ],
+  "alias": "LVOT VTI"
+ },
+ {
+  "id": "lvot_vmax",
+  "label": "LVOT peak velocity",
+  "unit": "m/s",
+  "units": {
+   "m/s": 1,
+   "cm/s": 0.01
+  },
+  "group": "av",
+  "plaus": [
+   0.3,
+   3
+  ],
+  "alias": "LVOT Vmax/V1"
+ },
+ {
+  "id": "av_vmax",
+  "label": "Aortic valve peak velocity",
+  "unit": "m/s",
+  "units": {
+   "m/s": 1,
+   "cm/s": 0.01
+  },
+  "group": "av",
+  "plaus": [
+   0.5,
+   7
+  ],
+  "alias": "AV Vmax, AV peak velocity, V2"
+ },
+ {
+  "id": "av_vti",
+  "label": "Aortic valve VTI",
+  "unit": "cm",
+  "units": {
+   "cm": 1,
+   "mm": 0.1,
+   "m": 100
+  },
+  "group": "av",
+  "plaus": [
+   10,
+   200
+  ],
+  "alias": "AV VTI"
+ },
+ {
+  "id": "av_meangrad",
+  "label": "Aortic valve mean gradient",
+  "unit": "mmHg",
+  "units": {
+   "mmhg": 1
+  },
+  "group": "av",
+  "plaus": [
+   1,
+   150
+  ],
+  "alias": "AV MG"
+ },
+ {
+  "id": "mv_pht",
+  "label": "Mitral pressure half-time",
+  "unit": "ms",
+  "units": {
+   "ms": 1,
+   "msec": 1,
+   "s": 1000
+  },
+  "group": "ms",
+  "plaus": [
+   20,
+   600
+  ],
+  "alias": "PHT"
+ },
+ {
+  "id": "mv_e",
+  "label": "Mitral E velocity",
+  "unit": "cm/s",
+  "units": {
+   "cm/s": 1,
+   "m/s": 100
+  },
+  "group": "dia",
+  "plaus": [
+   20,
+   250
+  ],
+  "alias": "E wave"
+ },
+ {
+  "id": "mv_a",
+  "label": "Mitral A velocity",
+  "unit": "cm/s",
+  "units": {
+   "cm/s": 1,
+   "m/s": 100
+  },
+  "group": "dia",
+  "plaus": [
+   10,
+   200
+  ],
+  "alias": "A wave"
+ },
+ {
+  "id": "e_sept",
+  "label": "Septal e′",
+  "unit": "cm/s",
+  "units": {
+   "cm/s": 1,
+   "m/s": 100
+  },
+  "group": "dia",
+  "plaus": [
+   1,
+   25
+  ],
+  "alias": "septal e prime"
+ },
+ {
+  "id": "e_lat",
+  "label": "Lateral e′",
+  "unit": "cm/s",
+  "units": {
+   "cm/s": 1,
+   "m/s": 100
+  },
+  "group": "dia",
+  "plaus": [
+   1,
+   30
+  ],
+  "alias": "lateral e prime"
+ },
+ {
+  "id": "pisa_r",
+  "label": "PISA radius (MR)",
+  "unit": "cm",
+  "units": {
+   "cm": 1,
+   "mm": 0.1,
+   "m": 100
+  },
+  "group": "mr",
+  "plaus": [
+   0.1,
+   2
+  ],
+  "alias": "PISA radius for mitral regurgitation"
+ },
+ {
+  "id": "alias_v",
+  "label": "Aliasing velocity (PISA)",
+  "unit": "cm/s",
+  "units": {
+   "cm/s": 1,
+   "m/s": 100
+  },
+  "group": "mr",
+  "plaus": [
+   10,
+   80
+  ],
+  "alias": "Nyquist/aliasing velocity"
+ },
+ {
+  "id": "mr_vmax",
+  "label": "MR peak velocity",
+  "unit": "m/s",
+  "units": {
+   "m/s": 1,
+   "cm/s": 0.01
+  },
+  "group": "mr",
+  "plaus": [
+   2,
+   8
+  ],
+  "alias": "MR Vmax"
+ },
+ {
+  "id": "mr_vti",
+  "label": "MR VTI",
+  "unit": "cm",
+  "units": {
+   "cm": 1,
+   "mm": 0.1,
+   "m": 100
+  },
+  "group": "mr",
+  "plaus": [
+   50,
+   300
+  ],
+  "alias": "MR jet VTI"
+ },
+ {
+  "id": "e_avg",
+  "label": "Average e′",
+  "unit": "cm/s",
+  "units": {
+   "cm/s": 1,
+   "m/s": 100
+  },
+  "group": "dia",
+  "plaus": [
+   1,
+   25
+  ],
+  "alias": "only if given directly as average/mean e′"
+ },
+ {
+  "id": "ee_sept",
+  "label": "E/e′ septal",
+  "unit": "",
+  "units": {
+   "": 1
+  },
+  "group": "dia",
+  "plaus": [
+   1,
+   60
+  ],
+  "alias": "only if the ratio itself is given"
+ },
+ {
+  "id": "ee_lat",
+  "label": "E/e′ lateral",
+  "unit": "",
+  "units": {
+   "": 1
+  },
+  "group": "dia",
+  "plaus": [
+   1,
+   60
+  ],
+  "alias": "only if the ratio itself is given"
+ },
+ {
+  "id": "ee_avg",
+  "label": "E/e′ average",
+  "unit": "",
+  "units": {
+   "": 1
+  },
+  "group": "dia",
+  "plaus": [
+   1,
+   60
+  ],
+  "alias": "only if the ratio itself is given; plain 'E/e′' with no site means average"
+ },
+ {
+  "id": "mv_ea",
+  "label": "Mitral E/A ratio",
+  "unit": "",
+  "units": {
+   "": 1
+  },
+  "group": "dia",
+  "plaus": [
+   0.2,
+   6
+  ],
+  "alias": "only if the ratio itself is given"
+ },
+ {
+  "id": "lars",
+  "label": "LA reservoir strain (LARS)",
+  "unit": "%",
+  "units": {
+   "%": 1,
+   "percent": 1
+  },
+  "group": "dia",
+  "plaus": [
+   1,
+   70
+  ],
+  "alias": "LA strain, LASr; give as a positive number"
+ },
+ {
+  "id": "rhythm_af",
+  "label": "Atrial fibrillation during the study",
+  "unit": "",
+  "units": {
+   "": 1
+  },
+  "group": "dia",
+  "plaus": null,
+  "alias": "1 if the study was done in atrial fibrillation, 0 if sinus rhythm is stated",
+  "options": [
+   [
+    0,
+    "No"
+   ],
+   [
+    1,
+    "Yes"
+   ]
+  ]
+ },
+ {
+  "id": "dd_x_ms",
+  "label": "Mitral stenosis (any degree)",
+  "unit": "",
+  "units": {
+   "": 1
+  },
+  "group": "dia",
+  "plaus": null,
+  "alias": "1 if mitral stenosis of any degree is stated, 0 if stated absent",
+  "options": [
+   [
+    0,
+    "No"
+   ],
+   [
+    1,
+    "Yes"
+   ]
+  ]
+ },
+ {
+  "id": "dd_x_mr",
+  "label": "Severe primary mitral regurgitation",
+  "unit": "",
+  "units": {
+   "": 1
+  },
+  "group": "dia",
+  "plaus": null,
+  "alias": "1 only if severe primary (degenerative) MR is stated",
+  "options": [
+   [
+    0,
+    "No"
+   ],
+   [
+    1,
+    "Yes"
+   ]
+  ]
+ },
+ {
+  "id": "dd_x_mac",
+  "label": "Moderate or severe mitral annular calcification",
+  "unit": "",
+  "units": {
+   "": 1
+  },
+  "group": "dia",
+  "plaus": null,
+  "alias": "1 if moderate or severe MAC is stated (not mild)",
+  "options": [
+   [
+    0,
+    "No"
+   ],
+   [
+    1,
+    "Yes"
+   ]
+  ]
+ },
+ {
+  "id": "dd_x_mvi",
+  "label": "Mitral valve repair, replacement or TEER",
+  "unit": "",
+  "units": {
+   "": 1
+  },
+  "group": "dia",
+  "plaus": null,
+  "alias": "1 if a mitral repair, annuloplasty, mitral prosthesis or mitral TEER (MitraClip) is stated",
+  "options": [
+   [
+    0,
+    "No"
+   ],
+   [
+    1,
+    "Yes"
+   ]
+  ]
+ },
+ {
+  "id": "dd_x_htx",
+  "label": "Heart transplant",
+  "unit": "",
+  "units": {
+   "": 1
+  },
+  "group": "dia",
+  "plaus": null,
+  "alias": "1 if the patient is a heart transplant recipient",
+  "options": [
+   [
+    0,
+    "No"
+   ],
+   [
+    1,
+    "Yes"
+   ]
+  ]
+ },
+ {
+  "id": "dd_x_ph",
+  "label": "Noncardiac pulmonary hypertension",
+  "unit": "",
+  "units": {
+   "": 1
+  },
+  "group": "dia",
+  "plaus": null,
+  "alias": "1 if pulmonary hypertension of a noncardiac (precapillary) cause is stated",
+  "options": [
+   [
+    0,
+    "No"
+   ],
+   [
+    1,
+    "Yes"
+   ]
+  ]
+ },
+ {
+  "id": "dd_x_cp",
+  "label": "Pericardial constriction",
+  "unit": "",
+  "units": {
+   "": 1
+  },
+  "group": "dia",
+  "plaus": null,
+  "alias": "1 if pericardial constriction is stated",
+  "options": [
+   [
+    0,
+    "No"
+   ],
+   [
+    1,
+    "Yes"
+   ]
+  ]
+ },
+ {
+  "id": "dd_x_lvad",
+  "label": "LV assist device",
+  "unit": "",
+  "units": {
+   "": 1
+  },
+  "group": "dia",
+  "plaus": null,
+  "alias": "1 if an LV assist device is present",
+  "options": [
+   [
+    0,
+    "No"
+   ],
+   [
+    1,
+    "Yes"
+   ]
+  ]
+ },
+ {
+  "id": "pv_sd",
+  "label": "Pulmonary vein S/D ratio",
+  "unit": "",
+  "units": {
+   "": 1
+  },
+  "group": "dia",
+  "plaus": [
+   0.1,
+   5
+  ],
+  "alias": "PV S/D"
+ },
+ {
+  "id": "rwt",
+  "label": "Relative wall thickness",
+  "unit": "",
+  "units": {
+   "": 1
+  },
+  "group": "lv",
+  "plaus": [
+   0.1,
+   1.5
+  ],
+  "alias": "RWT; only if the value itself is given"
+ },
+ {
+  "id": "fs",
+  "label": "Fractional shortening",
+  "unit": "%",
+  "units": {
+   "%": 1,
+   "percent": 1
+  },
+  "group": "lv",
+  "plaus": [
+   3,
+   70
+  ],
+  "alias": "FS; only if the value itself is given"
+ },
+ {
+  "id": "av_pg",
+  "label": "Aortic valve peak gradient",
+  "unit": "mmHg",
+  "units": {
+   "mmhg": 1
+  },
+  "group": "av",
+  "plaus": [
+   1,
+   250
+  ],
+  "alias": "AV peak gradient, AV PG max; only if given"
+ },
+ {
+  "id": "tr_pg",
+  "label": "TR peak gradient",
+  "unit": "mmHg",
+  "units": {
+   "mmhg": 1
+  },
+  "group": "rv_function",
+  "plaus": [
+   1,
+   150
+  ],
+  "alias": "TR PG, TV PG, TR peak gradient; only if given"
+ },
+ {
+  "id": "sv",
+  "label": "Stroke volume",
+  "unit": "mL",
+  "units": {
+   "ml": 1,
+   "cc": 1
+  },
+  "group": "flow",
+  "plaus": [
+   5,
+   250
+  ],
+  "alias": "SV, stroke volume (LVOT or unspecified); not Simpson's single-plane SV"
+ },
+ {
+  "id": "svi",
+  "label": "Stroke volume index",
+  "unit": "mL/m²",
+  "units": {
+   "ml/m2": 1
+  },
+  "group": "flow",
+  "plaus": [
+   3,
+   150
+  ],
+  "alias": "SVi, stroke index (LVOT or unspecified)"
+ },
+ {
+  "id": "ivrt",
+  "label": "IVRT",
+  "unit": "ms",
+  "units": {
+   "ms": 1,
+   "msec": 1,
+   "s": 1000
+  },
+  "group": "dia",
+  "plaus": [
+   20,
+   200
+  ],
+  "alias": "isovolumic relaxation time"
+ },
+ {
+  "id": "bmi",
+  "label": "BMI",
+  "unit": "kg/m²",
+  "units": {
+   "kg/m2": 1
+  },
+  "group": "body",
+  "plaus": [
+   10,
+   80
+  ],
+  "alias": "only if BMI is stated"
+ },
+ {
+  "id": "ava",
+  "label": "Aortic valve area",
+  "unit": "cm²",
+  "units": {
+   "cm2": 1,
+   "mm2": 0.01
+  },
+  "group": "v_as",
+  "plaus": [
+   0.2,
+   6
+  ],
+  "alias": "AVA stated directly (any method); not prosthetic"
+ },
+ {
+  "id": "avai",
+  "label": "Indexed AVA",
+  "unit": "cm²/m²",
+  "units": {
+   "cm2/m2": 1
+  },
+  "group": "v_as",
+  "plaus": [
+   0.1,
+   3
+  ],
+  "alias": "AVA index stated directly"
+ },
+ {
+  "id": "av_vr",
+  "label": "AV velocity ratio / DVI",
+  "unit": "",
+  "units": {
+   "": 1
+  },
+  "group": "v_as",
+  "plaus": [
+   0.05,
+   1.2
+  ],
+  "alias": "native AV velocity ratio or DVI stated directly"
+ },
+ {
+  "id": "ar_vcw",
+  "label": "AR vena contracta width",
+  "unit": "cm",
+  "units": {
+   "cm": 1,
+   "mm": 0.1,
+   "m": 100
+  },
+  "group": "v_ar",
+  "plaus": [
+   0.05,
+   2
+  ],
+  "alias": "AR VC"
+ },
+ {
+  "id": "ar_jet_lvot",
+  "label": "AR jet width/LVOT width",
+  "unit": "%",
+  "units": {
+   "%": 1,
+   "percent": 1
+  },
+  "group": "v_ar",
+  "plaus": [
+   1,
+   100
+  ],
+  "alias": ""
+ },
+ {
+  "id": "ar_jet_csa",
+  "label": "AR jet CSA/LVOT CSA",
+  "unit": "%",
+  "units": {
+   "%": 1,
+   "percent": 1
+  },
+  "group": "v_ar",
+  "plaus": [
+   1,
+   100
+  ],
+  "alias": ""
+ },
+ {
+  "id": "ar_pht",
+  "label": "AR pressure half-time",
+  "unit": "ms",
+  "units": {
+   "ms": 1,
+   "msec": 1,
+   "s": 1000
+  },
+  "group": "v_ar",
+  "plaus": [
+   50,
+   1500
+  ],
+  "alias": "AR PHT"
+ },
+ {
+  "id": "ar_rvol",
+  "label": "AR regurgitant volume",
+  "unit": "mL",
+  "units": {
+   "ml": 1,
+   "cc": 1
+  },
+  "group": "v_ar",
+  "plaus": [
+   1,
+   300
+  ],
+  "alias": ""
+ },
+ {
+  "id": "ar_rf",
+  "label": "AR regurgitant fraction",
+  "unit": "%",
+  "units": {
+   "%": 1,
+   "percent": 1
+  },
+  "group": "v_ar",
+  "plaus": [
+   1,
+   90
+  ],
+  "alias": ""
+ },
+ {
+  "id": "ar_eroa",
+  "label": "AR EROA",
+  "unit": "cm²",
+  "units": {
+   "cm2": 1,
+   "mm2": 0.01
+  },
+  "group": "v_ar",
+  "plaus": [
+   0.01,
+   1.5
+  ],
+  "alias": ""
+ },
+ {
+  "id": "ar_flail",
+  "label": "AR: flail aortic valve",
+  "unit": "",
+  "units": {
+   "": 1
+  },
+  "group": "v_ar",
+  "plaus": null,
+  "alias": "1 if a flail aortic leaflet is stated, 0 if stated absent",
+  "options": [
+   [
+    0,
+    "No"
+   ],
+   [
+    1,
+    "Yes"
+   ]
+  ]
+ },
+ {
+  "id": "peri_eff",
+  "label": "Pericardial effusion (as described)",
+  "unit": "",
+  "units": {
+   "": 1
+  },
+  "group": "peri",
+  "plaus": null,
+  "alias": "size exactly as described in the report, never inferred from a measurement: 1 none, 2 trivial, 3 small, 4 moderate, 5 large (\"small to moderate\" → 4 only if it says moderate; use the larger size stated)",
+  "options": [
+   [
+    1,
+    "None"
+   ],
+   [
+    2,
+    "Trivial"
+   ],
+   [
+    3,
+    "Small"
+   ],
+   [
+    4,
+    "Moderate"
+   ],
+   [
+    5,
+    "Large"
+   ]
+  ]
+ },
+ {
+  "id": "ar_conv",
+  "label": "AR flow convergence",
+  "unit": "",
+  "units": {
+   "": 1
+  },
+  "group": "v_ar",
+  "plaus": null,
+  "alias": "1 none or very small, 2 intermediate, 3 large",
+  "options": [
+   [
+    1,
+    "None or very small"
+   ],
+   [
+    2,
+    "Intermediate"
+   ],
+   [
+    3,
+    "Large"
+   ]
+  ]
+ },
+ {
+  "id": "ar_cw",
+  "label": "AR CW jet density",
+  "unit": "",
+  "units": {
+   "": 1
+  },
+  "group": "v_ar",
+  "plaus": null,
+  "alias": "1 soft/incomplete/faint, 2 dense",
+  "options": [
+   [
+    1,
+    "Soft, incomplete or faint"
+   ],
+   [
+    2,
+    "Dense"
+   ]
+  ]
+ },
+ {
+  "id": "ar_reversal",
+  "label": "Descending aorta diastolic flow reversal",
+  "unit": "",
+  "units": {
+   "": 1
+  },
+  "group": "v_ar",
+  "plaus": null,
+  "alias": "1 brief early diastolic, 2 intermediate, 3 prominent holodiastolic",
+  "options": [
+   [
+    1,
+    "Brief, early diastolic"
+   ],
+   [
+    2,
+    "Intermediate"
+   ],
+   [
+    3,
+    "Prominent holodiastolic"
+   ]
+  ]
+ },
+ {
+  "id": "mr_vcw",
+  "label": "MR vena contracta width",
+  "unit": "cm",
+  "units": {
+   "cm": 1,
+   "mm": 0.1,
+   "m": 100
+  },
+  "group": "v_mr",
+  "plaus": [
+   0.05,
+   2
+  ],
+  "alias": "MR VC"
+ },
+ {
+  "id": "mr_eroa",
+  "label": "MR EROA",
+  "unit": "cm²",
+  "units": {
+   "cm2": 1,
+   "mm2": 0.01
+  },
+  "group": "v_mr",
+  "plaus": [
+   0.01,
+   2
+  ],
+  "alias": "stated directly"
+ },
+ {
+  "id": "mr_rvol",
+  "label": "MR regurgitant volume",
+  "unit": "mL",
+  "units": {
+   "ml": 1,
+   "cc": 1
+  },
+  "group": "v_mr",
+  "plaus": [
+   1,
+   300
+  ],
+  "alias": "stated directly"
+ },
+ {
+  "id": "mr_rf",
+  "label": "MR regurgitant fraction",
+  "unit": "%",
+  "units": {
+   "%": 1,
+   "percent": 1
+  },
+  "group": "v_mr",
+  "plaus": [
+   1,
+   90
+  ],
+  "alias": ""
+ },
+ {
+  "id": "mr_flail",
+  "label": "MR: flail leaflet / ruptured papillary muscle",
+  "unit": "",
+  "units": {
+   "": 1
+  },
+  "group": "v_mr",
+  "plaus": null,
+  "alias": "1 if stated present, 0 if stated absent",
+  "options": [
+   [
+    0,
+    "No"
+   ],
+   [
+    1,
+    "Yes"
+   ]
+  ]
+ },
+ {
+  "id": "mr_jet",
+  "label": "MR colour jet",
+  "unit": "",
+  "units": {
+   "": 1
+  },
+  "group": "v_mr",
+  "plaus": null,
+  "alias": "1 small narrow central, 2 intermediate/variable, 3 large central >50% of LA, 4 eccentric wall-impinging",
+  "options": [
+   [
+    1,
+    "Small, narrow, central"
+   ],
+   [
+    2,
+    "Intermediate / variable"
+   ],
+   [
+    3,
+    "Large central (>50% of LA)"
+   ],
+   [
+    4,
+    "Eccentric, wall-impinging"
+   ]
+  ]
+ },
+ {
+  "id": "mr_cw",
+  "label": "MR CW jet",
+  "unit": "",
+  "units": {
+   "": 1
+  },
+  "group": "v_mr",
+  "plaus": null,
+  "alias": "1 soft/faint/partial, 2 dense but partial or parabolic, 3 holosystolic dense triangular",
+  "options": [
+   [
+    1,
+    "Soft, faint or partial"
+   ],
+   [
+    2,
+    "Dense, partial or parabolic"
+   ],
+   [
+    3,
+    "Holosystolic, dense, triangular"
+   ]
+  ]
+ },
+ {
+  "id": "mr_pv",
+  "label": "Pulmonary vein flow",
+  "unit": "",
+  "units": {
+   "": 1
+  },
+  "group": "v_mr",
+  "plaus": null,
+  "alias": "1 systolic dominance, 2 systolic blunting, 3 systolic flow reversal",
+  "options": [
+   [
+    1,
+    "Systolic dominance"
+   ],
+   [
+    2,
+    "Systolic blunting"
+   ],
+   [
+    3,
+    "Systolic flow reversal"
+   ]
+  ]
+ },
+ {
+  "id": "mr_elliptical",
+  "label": "MR: elliptical regurgitant orifice",
+  "unit": "",
+  "units": {
+   "": 1
+  },
+  "group": "v_mr",
+  "plaus": null,
+  "alias": "1 if stated",
+  "options": [
+   [
+    0,
+    "No"
+   ],
+   [
+    1,
+    "Yes"
+   ]
+  ]
+ },
+ {
+  "id": "tr_vcw",
+  "label": "TR vena contracta width",
+  "unit": "cm",
+  "units": {
+   "cm": 1,
+   "mm": 0.1,
+   "m": 100
+  },
+  "group": "v_tr",
+  "plaus": [
+   0.05,
+   3
+  ],
+  "alias": "TR VC"
+ },
+ {
+  "id": "tr_pisa_r",
+  "label": "TR PISA radius",
+  "unit": "cm",
+  "units": {
+   "cm": 1,
+   "mm": 0.1,
+   "m": 100
+  },
+  "group": "v_tr",
+  "plaus": [
+   0.1,
+   2.5
+  ],
+  "alias": ""
+ },
+ {
+  "id": "tr_alias_v",
+  "label": "TR aliasing velocity (PISA)",
+  "unit": "cm/s",
+  "units": {
+   "cm/s": 1,
+   "m/s": 100
+  },
+  "group": "v_tr",
+  "plaus": [
+   10,
+   80
+  ],
+  "alias": "Nyquist/aliasing velocity stated with the TR PISA"
+ },
+ {
+  "id": "tr_eroa",
+  "label": "TR EROA",
+  "unit": "cm²",
+  "units": {
+   "cm2": 1,
+   "mm2": 0.01
+  },
+  "group": "v_tr",
+  "plaus": [
+   0.01,
+   3
+  ],
+  "alias": ""
+ },
+ {
+  "id": "tr_rvol",
+  "label": "TR regurgitant volume",
+  "unit": "mL",
+  "units": {
+   "ml": 1,
+   "cc": 1
+  },
+  "group": "v_tr",
+  "plaus": [
+   1,
+   300
+  ],
+  "alias": ""
+ },
+ {
+  "id": "tr_jet_area",
+  "label": "TR colour jet area",
+  "unit": "cm²",
+  "units": {
+   "cm2": 1,
+   "mm2": 0.01
+  },
+  "group": "v_tr",
+  "plaus": [
+   0.5,
+   60
+  ],
+  "alias": ""
+ },
+ {
+  "id": "tv_e",
+  "label": "Tricuspid inflow E velocity",
+  "unit": "m/s",
+  "units": {
+   "m/s": 1,
+   "cm/s": 0.01
+  },
+  "group": "v_tr",
+  "plaus": [
+   0.2,
+   3
+  ],
+  "alias": "tricuspid E wave"
+ },
+ {
+  "id": "tr_flail",
+  "label": "TR: dilated annulus without coaptation, or flail leaflet",
+  "unit": "",
+  "units": {
+   "": 1
+  },
+  "group": "v_tr",
+  "plaus": null,
+  "alias": "1 if stated present, 0 if stated absent",
+  "options": [
+   [
+    0,
+    "No"
+   ],
+   [
+    1,
+    "Yes"
+   ]
+  ]
+ },
+ {
+  "id": "tr_jet",
+  "label": "TR colour jet",
+  "unit": "",
+  "units": {
+   "": 1
+  },
+  "group": "v_tr",
+  "plaus": null,
+  "alias": "1 thin small central, 2 moderate central, 3 large central >50% of RA, 4 eccentric wall-impinging",
+  "options": [
+   [
+    1,
+    "Thin, small, central"
+   ],
+   [
+    2,
+    "Moderate central"
+   ],
+   [
+    3,
+    "Large central (>50% of RA)"
+   ],
+   [
+    4,
+    "Eccentric, wall-impinging"
+   ]
+  ]
+ },
+ {
+  "id": "tr_cw",
+  "label": "TR CW jet",
+  "unit": "",
+  "units": {
+   "": 1
+  },
+  "group": "v_tr",
+  "plaus": null,
+  "alias": "1 faint/partial/incomplete, 2 dense parabolic, 3 dense triangular or sine wave",
+  "options": [
+   [
+    1,
+    "Faint, partial or incomplete"
+   ],
+   [
+    2,
+    "Dense, parabolic"
+   ],
+   [
+    3,
+    "Dense, triangular or sine wave"
+   ]
+  ]
+ },
+ {
+  "id": "tr_hv",
+  "label": "Hepatic vein flow",
+  "unit": "",
+  "units": {
+   "": 1
+  },
+  "group": "v_tr",
+  "plaus": null,
+  "alias": "1 systolic dominance, 2 systolic blunting, 3 systolic flow reversal",
+  "options": [
+   [
+    1,
+    "Systolic dominance"
+   ],
+   [
+    2,
+    "Systolic blunting"
+   ],
+   [
+    3,
+    "Systolic flow reversal"
+   ]
+  ]
+ },
+ {
+  "id": "tr_inflow",
+  "label": "Tricuspid inflow pattern",
+  "unit": "",
+  "units": {
+   "": 1
+  },
+  "group": "v_tr",
+  "plaus": null,
+  "alias": "1 A-wave dominant, 2 variable, 3 E-wave dominant",
+  "options": [
+   [
+    1,
+    "A-wave dominant"
+   ],
+   [
+    2,
+    "Variable"
+   ],
+   [
+    3,
+    "E-wave dominant"
+   ]
+  ]
+ },
+ {
+  "id": "pr_jet_annulus",
+  "label": "PR jet width/annulus",
+  "unit": "%",
+  "units": {
+   "%": 1,
+   "percent": 1
+  },
+  "group": "v_pr",
+  "plaus": [
+   1,
+   100
+  ],
+  "alias": ""
+ },
+ {
+  "id": "pr_pht",
+  "label": "PR pressure half-time",
+  "unit": "ms",
+  "units": {
+   "ms": 1,
+   "msec": 1,
+   "s": 1000
+  },
+  "group": "v_pr",
+  "plaus": [
+   20,
+   1000
+  ],
+  "alias": ""
+ },
+ {
+  "id": "pr_rf",
+  "label": "PR regurgitant fraction",
+  "unit": "%",
+  "units": {
+   "%": 1,
+   "percent": 1
+  },
+  "group": "v_pr",
+  "plaus": [
+   1,
+   90
+  ],
+  "alias": ""
+ },
+ {
+  "id": "pr_jet",
+  "label": "PR colour jet",
+  "unit": "",
+  "units": {
+   "": 1
+  },
+  "group": "v_pr",
+  "plaus": null,
+  "alias": "1 small with narrow width, 2 intermediate, 3 wide",
+  "options": [
+   [
+    1,
+    "Small, narrow"
+   ],
+   [
+    2,
+    "Intermediate"
+   ],
+   [
+    3,
+    "Wide"
+   ]
+  ]
+ },
+ {
+  "id": "pr_cw",
+  "label": "PR CW jet",
+  "unit": "",
+  "units": {
+   "": 1
+  },
+  "group": "v_pr",
+  "plaus": null,
+  "alias": "1 soft or faint, 2 dense",
+  "options": [
+   [
+    1,
+    "Soft or faint"
+   ],
+   [
+    2,
+    "Dense"
+   ]
+  ]
+ },
+ {
+  "id": "pr_decel",
+  "label": "PR deceleration",
+  "unit": "",
+  "units": {
+   "": 1
+  },
+  "group": "v_pr",
+  "plaus": null,
+  "alias": "1 slow deceleration, 2 steep deceleration",
+  "options": [
+   [
+    1,
+    "Slow"
+   ],
+   [
+    2,
+    "Steep"
+   ]
+  ]
+ },
+ {
+  "id": "pr_early_term",
+  "label": "PR: early termination of flow",
+  "unit": "",
+  "units": {
+   "": 1
+  },
+  "group": "v_pr",
+  "plaus": null,
+  "alias": "1 if stated",
+  "options": [
+   [
+    0,
+    "No"
+   ],
+   [
+    1,
+    "Yes"
+   ]
+  ]
+ },
+ {
+  "id": "pr_pa_reversal",
+  "label": "Diastolic flow reversal in PA branches",
+  "unit": "",
+  "units": {
+   "": 1
+  },
+  "group": "v_pr",
+  "plaus": null,
+  "alias": "1 if stated",
+  "options": [
+   [
+    0,
+    "No"
+   ],
+   [
+    1,
+    "Yes"
+   ]
+  ]
+ },
+ {
+  "id": "mva",
+  "label": "Mitral valve area",
+  "unit": "cm²",
+  "units": {
+   "cm2": 1,
+   "mm2": 0.01
+  },
+  "group": "v_ms",
+  "plaus": [
+   0.2,
+   6
+  ],
+  "alias": "MVA by planimetry or stated directly; not prosthetic"
+ },
+ {
+  "id": "ms_meangrad",
+  "label": "Mitral mean gradient (native)",
+  "unit": "mmHg",
+  "units": {
+   "mmhg": 1
+  },
+  "group": "v_ms",
+  "plaus": [
+   0.5,
+   40
+  ],
+  "alias": "MV MG, native valve"
+ },
+ {
+  "id": "ts_meangrad",
+  "label": "Tricuspid mean gradient (native)",
+  "unit": "mmHg",
+  "units": {
+   "mmhg": 1
+  },
+  "group": "v_ts",
+  "plaus": [
+   0.5,
+   30
+  ],
+  "alias": ""
+ },
+ {
+  "id": "ts_vti",
+  "label": "Tricuspid inflow VTI (native)",
+  "unit": "cm",
+  "units": {
+   "cm": 1,
+   "mm": 0.1,
+   "m": 100
+  },
+  "group": "v_ts",
+  "plaus": [
+   5,
+   200
+  ],
+  "alias": ""
+ },
+ {
+  "id": "ts_pht",
+  "label": "Tricuspid pressure half-time (native)",
+  "unit": "ms",
+  "units": {
+   "ms": 1,
+   "msec": 1,
+   "s": 1000
+  },
+  "group": "v_ts",
+  "plaus": [
+   20,
+   600
+  ],
+  "alias": ""
+ },
+ {
+  "id": "ts_area",
+  "label": "Tricuspid valve area (native)",
+  "unit": "cm²",
+  "units": {
+   "cm2": 1,
+   "mm2": 0.01
+  },
+  "group": "v_ts",
+  "plaus": [
+   0.2,
+   10
+  ],
+  "alias": ""
+ },
+ {
+  "id": "pav_vmax",
+  "label": "Prosthetic AV peak velocity",
+  "unit": "m/s",
+  "units": {
+   "m/s": 1,
+   "cm/s": 0.01
+  },
+  "group": "v_pav",
+  "plaus": [
+   0.5,
+   7
+  ],
+  "alias": "only for a prosthetic/replaced aortic valve (AVR, SAVR, TAVI/TAVR)"
+ },
+ {
+  "id": "pav_meangrad",
+  "label": "Prosthetic AV mean gradient",
+  "unit": "mmHg",
+  "units": {
+   "mmhg": 1
+  },
+  "group": "v_pav",
+  "plaus": [
+   1,
+   120
+  ],
+  "alias": "prosthetic aortic valve"
+ },
+ {
+  "id": "pav_vti",
+  "label": "Prosthetic AV VTI",
+  "unit": "cm",
+  "units": {
+   "cm": 1,
+   "mm": 0.1,
+   "m": 100
+  },
+  "group": "v_pav",
+  "plaus": [
+   5,
+   200
+  ],
+  "alias": "prosthetic aortic valve"
+ },
+ {
+  "id": "pav_dvi",
+  "label": "Prosthetic AV DVI",
+  "unit": "",
+  "units": {
+   "": 1
+  },
+  "group": "v_pav",
+  "plaus": [
+   0.05,
+   1.2
+  ],
+  "alias": "stated directly"
+ },
+ {
+  "id": "pav_at",
+  "label": "Prosthetic AV acceleration time",
+  "unit": "ms",
+  "units": {
+   "ms": 1,
+   "msec": 1,
+   "s": 1000
+  },
+  "group": "v_pav",
+  "plaus": [
+   20,
+   250
+  ],
+  "alias": "AT"
+ },
+ {
+  "id": "pav_at_et",
+  "label": "Prosthetic AV AT/ET ratio",
+  "unit": "",
+  "units": {
+   "": 1
+  },
+  "group": "v_pav",
+  "plaus": [
+   0.05,
+   0.8
+  ],
+  "alias": ""
+ },
+ {
+  "id": "pav_eoa",
+  "label": "Prosthetic AV EOA",
+  "unit": "cm²",
+  "units": {
+   "cm2": 1,
+   "mm2": 0.01
+  },
+  "group": "v_pav",
+  "plaus": [
+   0.3,
+   5
+  ],
+  "alias": ""
+ },
+ {
+  "id": "pav_eoai",
+  "label": "Prosthetic AV indexed EOA",
+  "unit": "cm²/m²",
+  "units": {
+   "cm2/m2": 1
+  },
+  "group": "v_pav",
+  "plaus": [
+   0.2,
+   3
+  ],
+  "alias": ""
+ },
+ {
+  "id": "pav_contour",
+  "label": "Prosthetic AV jet contour",
+  "unit": "",
+  "units": {
+   "": 1
+  },
+  "group": "v_pav",
+  "plaus": null,
+  "alias": "1 triangular early peaking, 2 intermediate, 3 rounded symmetric (late peaking)",
+  "options": [
+   [
+    1,
+    "Triangular, early peaking"
+   ],
+   [
+    2,
+    "Intermediate"
+   ],
+   [
+    3,
+    "Rounded, symmetric"
+   ]
+  ]
+ },
+ {
+  "id": "par_vcw",
+  "label": "Prosthetic AR vena contracta width",
+  "unit": "cm",
+  "units": {
+   "cm": 1,
+   "mm": 0.1,
+   "m": 100
+  },
+  "group": "v_par",
+  "plaus": [
+   0.05,
+   2
+  ],
+  "alias": ""
+ },
+ {
+  "id": "par_vca",
+  "label": "Prosthetic AR vena contracta area",
+  "unit": "cm²",
+  "units": {
+   "cm2": 1,
+   "mm2": 0.01
+  },
+  "group": "v_par",
+  "plaus": [
+   0.01,
+   2
+  ],
+  "alias": ""
+ },
+ {
+  "id": "par_jet_lvot",
+  "label": "Prosthetic AR jet width/LVOT",
+  "unit": "%",
+  "units": {
+   "%": 1,
+   "percent": 1
+  },
+  "group": "v_par",
+  "plaus": [
+   1,
+   100
+  ],
+  "alias": ""
+ },
+ {
+  "id": "par_circ",
+  "label": "Prosthetic AR circumferential extent",
+  "unit": "%",
+  "units": {
+   "%": 1,
+   "percent": 1
+  },
+  "group": "v_par",
+  "plaus": [
+   1,
+   100
+  ],
+  "alias": "paravalvular circumferential extent"
+ },
+ {
+  "id": "par_pht",
+  "label": "Prosthetic AR pressure half-time",
+  "unit": "ms",
+  "units": {
+   "ms": 1,
+   "msec": 1,
+   "s": 1000
+  },
+  "group": "v_par",
+  "plaus": [
+   50,
+   1500
+  ],
+  "alias": ""
+ },
+ {
+  "id": "par_rvol",
+  "label": "Prosthetic AR regurgitant volume",
+  "unit": "mL",
+  "units": {
+   "ml": 1,
+   "cc": 1
+  },
+  "group": "v_par",
+  "plaus": [
+   1,
+   300
+  ],
+  "alias": ""
+ },
+ {
+  "id": "par_rf",
+  "label": "Prosthetic AR regurgitant fraction",
+  "unit": "%",
+  "units": {
+   "%": 1,
+   "percent": 1
+  },
+  "group": "v_par",
+  "plaus": [
+   1,
+   90
+  ],
+  "alias": ""
+ },
+ {
+  "id": "par_eroa",
+  "label": "Prosthetic AR EROA",
+  "unit": "cm²",
+  "units": {
+   "cm2": 1,
+   "mm2": 0.01
+  },
+  "group": "v_par",
+  "plaus": [
+   0.01,
+   1.5
+  ],
+  "alias": ""
+ },
+ {
+  "id": "par_conv",
+  "label": "Prosthetic AR flow convergence",
+  "unit": "",
+  "units": {
+   "": 1
+  },
+  "group": "v_par",
+  "plaus": null,
+  "alias": "1 small or none, 2 intermediate, 3 large",
+  "options": [
+   [
+    1,
+    "Small or none"
+   ],
+   [
+    2,
+    "Intermediate"
+   ],
+   [
+    3,
+    "Large"
+   ]
+  ]
+ },
+ {
+  "id": "par_reversal",
+  "label": "Descending aorta flow reversal (prosthetic AR)",
+  "unit": "",
+  "units": {
+   "": 1
+  },
+  "group": "v_par",
+  "plaus": null,
+  "alias": "1 none or brief, 2 intermediate, 3 prominent holodiastolic",
+  "options": [
+   [
+    1,
+    "None or brief"
+   ],
+   [
+    2,
+    "Intermediate"
+   ],
+   [
+    3,
+    "Prominent holodiastolic"
+   ]
+  ]
+ },
+ {
+  "id": "pmv_vmax",
+  "label": "Prosthetic MV peak velocity",
+  "unit": "m/s",
+  "units": {
+   "m/s": 1,
+   "cm/s": 0.01
+  },
+  "group": "v_pmv",
+  "plaus": [
+   0.5,
+   4
+  ],
+  "alias": "prosthetic/replaced mitral valve"
+ },
+ {
+  "id": "pmv_meangrad",
+  "label": "Prosthetic MV mean gradient",
+  "unit": "mmHg",
+  "units": {
+   "mmhg": 1
+  },
+  "group": "v_pmv",
+  "plaus": [
+   0.5,
+   40
+  ],
+  "alias": ""
+ },
+ {
+  "id": "pmv_vti",
+  "label": "Prosthetic MV VTI",
+  "unit": "cm",
+  "units": {
+   "cm": 1,
+   "mm": 0.1,
+   "m": 100
+  },
+  "group": "v_pmv",
+  "plaus": [
+   5,
+   120
+  ],
+  "alias": ""
+ },
+ {
+  "id": "pmv_vti_ratio",
+  "label": "VTI PrMV/VTI LVOT",
+  "unit": "",
+  "units": {
+   "": 1
+  },
+  "group": "v_pmv",
+  "plaus": [
+   0.5,
+   6
+  ],
+  "alias": "stated directly"
+ },
+ {
+  "id": "pmv_eoa",
+  "label": "Prosthetic MV EOA",
+  "unit": "cm²",
+  "units": {
+   "cm2": 1,
+   "mm2": 0.01
+  },
+  "group": "v_pmv",
+  "plaus": [
+   0.3,
+   6
+  ],
+  "alias": ""
+ },
+ {
+  "id": "pmv_eoai",
+  "label": "Prosthetic MV indexed EOA",
+  "unit": "cm²/m²",
+  "units": {
+   "cm2/m2": 1
+  },
+  "group": "v_pmv",
+  "plaus": [
+   0.2,
+   4
+  ],
+  "alias": ""
+ },
+ {
+  "id": "pmv_pht",
+  "label": "Prosthetic MV pressure half-time",
+  "unit": "ms",
+  "units": {
+   "ms": 1,
+   "msec": 1,
+   "s": 1000
+  },
+  "group": "v_pmv",
+  "plaus": [
+   20,
+   600
+  ],
+  "alias": ""
+ },
+ {
+  "id": "pmr_vcw",
+  "label": "Prosthetic MR vena contracta width",
+  "unit": "cm",
+  "units": {
+   "cm": 1,
+   "mm": 0.1,
+   "m": 100
+  },
+  "group": "v_pmr",
+  "plaus": [
+   0.05,
+   2
+  ],
+  "alias": ""
+ },
+ {
+  "id": "pmr_vca",
+  "label": "Prosthetic MR vena contracta area",
+  "unit": "cm²",
+  "units": {
+   "cm2": 1,
+   "mm2": 0.01
+  },
+  "group": "v_pmr",
+  "plaus": [
+   0.01,
+   2
+  ],
+  "alias": ""
+ },
+ {
+  "id": "pmr_pisa_r",
+  "label": "Prosthetic MR PISA radius",
+  "unit": "cm",
+  "units": {
+   "cm": 1,
+   "mm": 0.1,
+   "m": 100
+  },
+  "group": "v_pmr",
+  "plaus": [
+   0.1,
+   2
+  ],
+  "alias": ""
+ },
+ {
+  "id": "pmr_alias_v",
+  "label": "Prosthetic MR aliasing velocity (PISA)",
+  "unit": "cm/s",
+  "units": {
+   "cm/s": 1,
+   "m/s": 100
+  },
+  "group": "v_pmr",
+  "plaus": [
+   10,
+   80
+  ],
+  "alias": "Nyquist/aliasing velocity stated with the prosthetic MR PISA"
+ },
+ {
+  "id": "pmr_rvol",
+  "label": "Prosthetic MR regurgitant volume",
+  "unit": "mL",
+  "units": {
+   "ml": 1,
+   "cc": 1
+  },
+  "group": "v_pmr",
+  "plaus": [
+   1,
+   300
+  ],
+  "alias": ""
+ },
+ {
+  "id": "pmr_rf",
+  "label": "Prosthetic MR regurgitant fraction",
+  "unit": "%",
+  "units": {
+   "%": 1,
+   "percent": 1
+  },
+  "group": "v_pmr",
+  "plaus": [
+   1,
+   90
+  ],
+  "alias": ""
+ },
+ {
+  "id": "pmr_eroa",
+  "label": "Prosthetic MR EROA",
+  "unit": "cm²",
+  "units": {
+   "cm2": 1,
+   "mm2": 0.01
+  },
+  "group": "v_pmr",
+  "plaus": [
+   0.01,
+   2
+  ],
+  "alias": ""
+ },
+ {
+  "id": "pmr_dehiscence",
+  "label": "Prosthetic MR: dehiscence, incomplete occluder closure or flail",
+  "unit": "",
+  "units": {
+   "": 1
+  },
+  "group": "v_pmr",
+  "plaus": null,
+  "alias": "1 if stated",
+  "options": [
+   [
+    0,
+    "No"
+   ],
+   [
+    1,
+    "Yes"
+   ]
+  ]
+ },
+ {
+  "id": "pmr_multi",
+  "label": "Prosthetic MR: ≥2 moderate jets",
+  "unit": "",
+  "units": {
+   "": 1
+  },
+  "group": "v_pmr",
+  "plaus": null,
+  "alias": "1 if stated",
+  "options": [
+   [
+    0,
+    "No"
+   ],
+   [
+    1,
+    "Yes"
+   ]
+  ]
+ },
+ {
+  "id": "pmr_jet",
+  "label": "Prosthetic MR colour jet",
+  "unit": "",
+  "units": {
+   "": 1
+  },
+  "group": "v_pmr",
+  "plaus": null,
+  "alias": "1 small narrow central, 2 intermediate, 3 large central >50% of LA",
+  "options": [
+   [
+    1,
+    "Small, narrow, central"
+   ],
+   [
+    2,
+    "Intermediate"
+   ],
+   [
+    3,
+    "Large central (>50% of LA)"
+   ]
+  ]
+ },
+ {
+  "id": "pmr_cw",
+  "label": "Prosthetic MR CW jet",
+  "unit": "",
+  "units": {
+   "": 1
+  },
+  "group": "v_pmr",
+  "plaus": null,
+  "alias": "1 soft or incomplete, 2 dense",
+  "options": [
+   [
+    1,
+    "Soft or incomplete"
+   ],
+   [
+    2,
+    "Dense"
+   ]
+  ]
+ },
+ {
+  "id": "pmr_pv",
+  "label": "Pulmonary vein flow (prosthetic MR)",
+  "unit": "",
+  "units": {
+   "": 1
+  },
+  "group": "v_pmr",
+  "plaus": null,
+  "alias": "1 systolic dominance, 2 blunting, 3 systolic reversal",
+  "options": [
+   [
+    1,
+    "Systolic dominance"
+   ],
+   [
+    2,
+    "Systolic blunting"
+   ],
+   [
+    3,
+    "Systolic flow reversal"
+   ]
+  ]
+ },
+ {
+  "id": "ptv_vmax",
+  "label": "Prosthetic TV peak velocity",
+  "unit": "m/s",
+  "units": {
+   "m/s": 1,
+   "cm/s": 0.01
+  },
+  "group": "v_ptv",
+  "plaus": [
+   0.3,
+   4
+  ],
+  "alias": "prosthetic tricuspid valve"
+ },
+ {
+  "id": "ptv_meangrad",
+  "label": "Prosthetic TV mean gradient",
+  "unit": "mmHg",
+  "units": {
+   "mmhg": 1
+  },
+  "group": "v_ptv",
+  "plaus": [
+   0.5,
+   30
+  ],
+  "alias": ""
+ },
+ {
+  "id": "ptv_pht",
+  "label": "Prosthetic TV pressure half-time",
+  "unit": "ms",
+  "units": {
+   "ms": 1,
+   "msec": 1,
+   "s": 1000
+  },
+  "group": "v_ptv",
+  "plaus": [
+   20,
+   800
+  ],
+  "alias": ""
+ },
+ {
+  "id": "pv_annulus_d",
+  "label": "RVOT/pulmonic annulus diameter (for Qp)",
+  "unit": "cm",
+  "units": {
+   "cm": 1,
+   "mm": 0.1,
+   "m": 100
+  },
+  "group": "flow",
+  "plaus": [
+   1,
+   4
+  ],
+  "alias": "only when used for Qp/Qs"
+ },
+ {
+  "id": "rvot_vti",
+  "label": "RVOT VTI",
+  "unit": "cm",
+  "units": {
+   "cm": 1,
+   "mm": 0.1,
+   "m": 100
+  },
+  "group": "flow",
+  "plaus": [
+   5,
+   40
+  ],
+  "alias": "RVOT VTI"
+ },
+ {
+  "id": "lvidd",
+  "label": "LV diastolic diameter",
+  "unit": "cm",
+  "units": {
+   "cm": 1,
+   "mm": 0.1,
+   "m": 100
+  },
+  "group": "lv",
+  "plaus": [
+   2,
+   10
+  ],
+  "alias": "LVIDd, LVEDD",
+  "ref": true
+ },
+ {
+  "id": "lvidd_i",
+  "label": "LV diastolic diameter/BSA",
+  "unit": "cm/m²",
+  "units": {
+   "cm/m2": 1,
+   "mm/m2": 0.1
+  },
+  "group": "lv",
+  "plaus": [
+   1,
+   6
+  ],
+  "alias": "",
+  "ref": true
+ },
+ {
+  "id": "lvids",
+  "label": "LV systolic diameter",
+  "unit": "cm",
+  "units": {
+   "cm": 1,
+   "mm": 0.1,
+   "m": 100
+  },
+  "group": "lv",
+  "plaus": [
+   1,
+   9
+  ],
+  "alias": "LVIDs, LVESD",
+  "ref": true
+ },
+ {
+  "id": "lvids_i",
+  "label": "LV systolic diameter/BSA",
+  "unit": "cm/m²",
+  "units": {
+   "cm/m2": 1,
+   "mm/m2": 0.1
+  },
+  "group": "lv",
+  "plaus": [
+   0.5,
+   5
+  ],
+  "alias": "",
+  "ref": true
+ },
+ {
+  "id": "lvedv",
+  "label": "LV diastolic volume",
+  "unit": "mL",
+  "units": {
+   "ml": 1,
+   "cc": 1
+  },
+  "group": "lv",
+  "plaus": [
+   20,
+   500
+  ],
+  "alias": "LVEDV, EDV, LVEDV (Simp., Biplane), MOD biplane EDV; biplane if both biplane and single-plane are given",
+  "ref": true
+ },
+ {
+  "id": "lvedv_i",
+  "label": "LV diastolic volume/BSA",
+  "unit": "mL/m²",
+  "units": {
+   "ml/m2": 1
+  },
+  "group": "lv",
+  "plaus": [
+   10,
+   250
+  ],
+  "alias": "",
+  "ref": true
+ },
+ {
+  "id": "lvesv",
+  "label": "LV systolic volume",
+  "unit": "mL",
+  "units": {
+   "ml": 1,
+   "cc": 1
+  },
+  "group": "lv",
+  "plaus": [
+   5,
+   450
+  ],
+  "alias": "LVESV, ESV, LVESV biplane (Simp.); biplane if both are given",
+  "ref": true
+ },
+ {
+  "id": "lvesv_i",
+  "label": "LV systolic volume/BSA",
+  "unit": "mL/m²",
+  "units": {
+   "ml/m2": 1
+  },
+  "group": "lv",
+  "plaus": [
+   3,
+   220
+  ],
+  "alias": "",
+  "ref": true
+ },
+ {
+  "id": "lvef",
+  "label": "LV EF",
+  "unit": "%",
+  "units": {
+   "%": 1,
+   "percent": 1
+  },
+  "group": "lv",
+  "plaus": [
+   5,
+   90
+  ],
+  "alias": "",
+  "ref": true
+ },
+ {
+  "id": "ivsd",
+  "label": "Septal wall thickness",
+  "unit": "cm",
+  "units": {
+   "cm": 1,
+   "mm": 0.1,
+   "m": 100
+  },
+  "group": "lv",
+  "plaus": [
+   0.3,
+   3.5
+  ],
+  "alias": "IVSd, septum",
+  "ref": true
+ },
+ {
+  "id": "lvpwd",
+  "label": "Posterior wall thickness",
+  "unit": "cm",
+  "units": {
+   "cm": 1,
+   "mm": 0.1,
+   "m": 100
+  },
+  "group": "lv",
+  "plaus": [
+   0.3,
+   3.5
+  ],
+  "alias": "LVPWd, posterior wall",
+  "ref": true
+ },
+ {
+  "id": "lvmass_lin",
+  "label": "LV mass (linear)",
+  "unit": "g",
+  "units": {
+   "g": 1,
+   "gm": 1,
+   "grams": 1
+  },
+  "group": "lv",
+  "plaus": [
+   40,
+   700
+  ],
+  "alias": "LV mass by linear/M-mode/cube formula (default when the method isn't stated)",
+  "ref": true
+ },
+ {
+  "id": "lvmass_lin_i",
+  "label": "LV mass/BSA (linear)",
+  "unit": "g/m²",
+  "units": {
+   "g/m2": 1,
+   "gm/m2": 1
+  },
+  "group": "lv",
+  "plaus": [
+   20,
+   350
+  ],
+  "alias": "LV mass index, linear method (default when the method isn't stated)",
+  "ref": true
+ },
+ {
+  "id": "lvmass_2d",
+  "label": "LV mass (2D)",
+  "unit": "g",
+  "units": {
+   "g": 1,
+   "gm": 1,
+   "grams": 1
+  },
+  "group": "lv",
+  "plaus": [
+   40,
+   700
+  ],
+  "alias": "only when 2D/area-length/truncated ellipsoid is stated",
+  "ref": true
+ },
+ {
+  "id": "lvmass_2d_i",
+  "label": "LV mass/BSA (2D)",
+  "unit": "g/m²",
+  "units": {
+   "g/m2": 1,
+   "gm/m2": 1
+  },
+  "group": "lv",
+  "plaus": [
+   20,
+   350
+  ],
+  "alias": "only when 2D/area-length/truncated ellipsoid is stated",
+  "ref": true
+ },
+ {
+  "id": "lavi",
+  "label": "Maximum LA volume/BSA",
+  "unit": "mL/m²",
+  "units": {
+   "ml/m2": 1
+  },
+  "group": "la",
+  "plaus": [
+   5,
+   200
+  ],
+  "alias": "LAVI",
+  "ref": true
+ },
+ {
+  "id": "rv_basal",
+  "label": "RV diameter basal",
+  "unit": "cm",
+  "units": {
+   "cm": 1,
+   "mm": 0.1,
+   "m": 100
+  },
+  "group": "rv_size",
+  "plaus": [
+   1.5,
+   8
+  ],
+  "alias": "RVD1, RV basal, RV base, RVIDD / RV end-diastolic diameter (basal unless another level or M-mode is stated)",
+  "ref": true
+ },
+ {
+  "id": "rv_basal_i",
+  "label": "RV diameter basal index",
+  "unit": "cm/m²",
+  "units": {
+   "cm/m2": 1,
+   "mm/m2": 0.1
+  },
+  "group": "rv_size",
+  "plaus": [
+   0.05,
+   8
+  ],
+  "alias": "",
+  "ref": true
+ },
+ {
+  "id": "rv_mid",
+  "label": "RV diameter midventricular",
+  "unit": "cm",
+  "units": {
+   "cm": 1,
+   "mm": 0.1,
+   "m": 100
+  },
+  "group": "rv_size",
+  "plaus": [
+   1.2,
+   7
+  ],
+  "alias": "RVD2",
+  "ref": true
+ },
+ {
+  "id": "rv_long",
+  "label": "RV diameter longitudinal",
+  "unit": "cm",
+  "units": {
+   "cm": 1,
+   "mm": 0.1,
+   "m": 100
+  },
+  "group": "rv_size",
+  "plaus": [
+   4,
+   12
+  ],
+  "alias": "RVD3",
+  "ref": true
+ },
+ {
+  "id": "rvot_plax",
+  "label": "RVOT PLAX diameter",
+  "unit": "cm",
+  "units": {
+   "cm": 1,
+   "mm": 0.1,
+   "m": 100
+  },
+  "group": "rv_size",
+  "plaus": [
+   1.2,
+   6
+  ],
+  "alias": "",
+  "ref": true
+ },
+ {
+  "id": "rvot_prox",
+  "label": "RVOT PSAX proximal diameter",
+  "unit": "cm",
+  "units": {
+   "cm": 1,
+   "mm": 0.1,
+   "m": 100
+  },
+  "group": "rv_size",
+  "plaus": [
+   1.2,
+   6
+  ],
+  "alias": "",
+  "ref": true
+ },
+ {
+  "id": "rvot_distal",
+  "label": "RVOT PSAX distal diameter",
+  "unit": "cm",
+  "units": {
+   "cm": 1,
+   "mm": 0.1,
+   "m": 100
+  },
+  "group": "rv_size",
+  "plaus": [
+   1,
+   5
+  ],
+  "alias": "",
+  "ref": true
+ },
+ {
+  "id": "rvwt",
+  "label": "RV wall thickness (RVWT)",
+  "unit": "cm",
+  "units": {
+   "cm": 1,
+   "mm": 0.1,
+   "m": 100
+  },
+  "group": "rv_size",
+  "plaus": [
+   0.1,
+   2
+  ],
+  "alias": "",
+  "ref": true
+ },
+ {
+  "id": "rv_esa",
+  "label": "RV end-systolic area",
+  "unit": "cm²",
+  "units": {
+   "cm2": 1,
+   "mm2": 0.01
+  },
+  "group": "rv_size",
+  "plaus": [
+   2,
+   80
+  ],
+  "alias": "",
+  "ref": true
+ },
+ {
+  "id": "rv_esa_i",
+  "label": "RV end-systolic area index",
+  "unit": "cm²/m²",
+  "units": {
+   "cm2/m2": 1
+  },
+  "group": "rv_size",
+  "plaus": [
+   1,
+   40
+  ],
+  "alias": "",
+  "ref": true
+ },
+ {
+  "id": "rv_eda",
+  "label": "RV end-diastolic area",
+  "unit": "cm²",
+  "units": {
+   "cm2": 1,
+   "mm2": 0.01
+  },
+  "group": "rv_size",
+  "plaus": [
+   2,
+   80
+  ],
+  "alias": "",
+  "ref": true
+ },
+ {
+  "id": "rv_eda_i",
+  "label": "RV end-diastolic area index",
+  "unit": "cm²/m²",
+  "units": {
+   "cm2/m2": 1
+  },
+  "group": "rv_size",
+  "plaus": [
+   1,
+   40
+  ],
+  "alias": "",
+  "ref": true
+ },
+ {
+  "id": "rv_3d_esv",
+  "label": "3D end-systolic volume",
+  "unit": "mL",
+  "units": {
+   "ml": 1,
+   "cc": 1
+  },
+  "group": "rv_size",
+  "plaus": [
+   3,
+   600
+  ],
+  "alias": "",
+  "ref": true
+ },
+ {
+  "id": "rv_3d_esv_i",
+  "label": "3D end-systolic volume index",
+  "unit": "mL/m²",
+  "units": {
+   "ml/m2": 1
+  },
+  "group": "rv_size",
+  "plaus": [
+   2,
+   300
+  ],
+  "alias": "",
+  "ref": true
+ },
+ {
+  "id": "rv_3d_edv",
+  "label": "3D end-diastolic volume",
+  "unit": "mL",
+  "units": {
+   "ml": 1,
+   "cc": 1
+  },
+  "group": "rv_size",
+  "plaus": [
+   3,
+   600
+  ],
+  "alias": "",
+  "ref": true
+ },
+ {
+  "id": "rv_3d_edv_i",
+  "label": "3D end-diastolic volume index",
+  "unit": "mL/m²",
+  "units": {
+   "ml/m2": 1
+  },
+  "group": "rv_size",
+  "plaus": [
+   2,
+   300
+  ],
+  "alias": "",
+  "ref": true
+ },
+ {
+  "id": "pa",
+  "label": "PA diameter",
+  "unit": "cm",
+  "units": {
+   "cm": 1,
+   "mm": 0.1,
+   "m": 100
+  },
+  "group": "rv_size",
+  "plaus": [
+   1,
+   6
+  ],
+  "alias": "",
+  "ref": true
+ },
+ {
+  "id": "tapse",
+  "label": "TAPSE",
+  "unit": "cm",
+  "units": {
+   "cm": 1,
+   "mm": 0.1,
+   "m": 100
+  },
+  "group": "rv_function",
+  "plaus": [
+   0.3,
+   4
+  ],
+  "alias": "TAPSE",
+  "ref": true
+ },
+ {
+  "id": "rv_s",
+  "label": "Tissue Doppler S′ velocity",
+  "unit": "cm/s",
+  "units": {
+   "cm/s": 1,
+   "m/s": 100
+  },
+  "group": "rv_function",
+  "plaus": [
+   2,
+   25
+  ],
+  "alias": "RV S′, S prime",
+  "ref": true
+ },
+ {
+  "id": "rv_mpi_tdi",
+  "label": "Tissue Doppler RV MPI",
+  "unit": "",
+  "units": {
+   "": 1
+  },
+  "group": "rv_function",
+  "plaus": [
+   0,
+   20
+  ],
+  "alias": "",
+  "ref": true
+ },
+ {
+  "id": "rv_mpi_pw",
+  "label": "Pulsed Doppler RV MPI",
+  "unit": "",
+  "units": {
+   "": 1
+  },
+  "group": "rv_function",
+  "plaus": [
+   0,
+   20
+  ],
+  "alias": "",
+  "ref": true
+ },
+ {
+  "id": "rv_fac",
+  "label": "FAC",
+  "unit": "%",
+  "units": {
+   "%": 1,
+   "percent": 1
+  },
+  "group": "rv_function",
+  "plaus": [
+   5,
+   80
+  ],
+  "alias": "FAC",
+  "ref": true
+ },
+ {
+  "id": "rv_3d_ef",
+  "label": "3D RVEF",
+  "unit": "%",
+  "units": {
+   "%": 1,
+   "percent": 1
+  },
+  "group": "rv_function",
+  "plaus": [
+   5,
+   85
+  ],
+  "alias": "",
+  "ref": true
+ },
+ {
+  "id": "rv_fws",
+  "label": "RV longitudinal free wall strain (three segment)",
+  "unit": "%",
+  "units": {
+   "%": 1,
+   "percent": 1
+  },
+  "group": "rv_function",
+  "plaus": [
+   1,
+   95
+  ],
+  "alias": "",
+  "ref": true
+ },
+ {
+  "id": "rv_gls",
+  "label": "RV longitudinal global strain (six segment)",
+  "unit": "%",
+  "units": {
+   "%": 1,
+   "percent": 1
+  },
+  "group": "rv_function",
+  "plaus": [
+   1,
+   95
+  ],
+  "alias": "",
+  "ref": true
+ },
+ {
+  "id": "rv_ea",
+  "label": "RV E/A ratio",
+  "unit": "",
+  "units": {
+   "": 1
+  },
+  "group": "rv_function",
+  "plaus": [
+   0,
+   20
+  ],
+  "alias": "",
+  "ref": true
+ },
+ {
+  "id": "rv_ea_tdi",
+  "label": "RV e′/a′ ratio",
+  "unit": "",
+  "units": {
+   "": 1
+  },
+  "group": "rv_function",
+  "plaus": [
+   0,
+   20
+  ],
+  "alias": "",
+  "ref": true
+ },
+ {
+  "id": "rv_e_e",
+  "label": "RV E/e′ ratio",
+  "unit": "",
+  "units": {
+   "": 1
+  },
+  "group": "rv_function",
+  "plaus": [
+   0,
+   20
+  ],
+  "alias": "",
+  "ref": true
+ },
+ {
+  "id": "rv_dt",
+  "label": "Deceleration time",
+  "unit": "ms",
+  "units": {
+   "ms": 1,
+   "msec": 1,
+   "s": 1000
+  },
+  "group": "rv_function",
+  "plaus": [
+   40,
+   500
+  ],
+  "alias": "",
+  "ref": true
+ },
+ {
+  "id": "trv",
+  "label": "TRV maximum",
+  "unit": "m/s",
+  "units": {
+   "m/s": 1,
+   "cm/s": 0.01
+  },
+  "group": "rv_function",
+  "plaus": [
+   0.5,
+   6.5
+  ],
+  "alias": "TR Vmax, TR velocity",
+  "ref": true
+ },
+ {
+  "id": "rvsp",
+  "label": "RVSP",
+  "unit": "mmHg",
+  "units": {
+   "mmhg": 1
+  },
+  "group": "rv_function",
+  "plaus": [
+   10,
+   150
+  ],
+  "alias": "RVSP, PASP, PA systolic pressure",
+  "ref": true
+ },
+ {
+  "id": "rap",
+  "label": "RAP",
+  "unit": "mmHg",
+  "units": {
+   "mmhg": 1
+  },
+  "group": "rv_function",
+  "plaus": [
+   0,
+   30
+  ],
+  "alias": "RAP, RA pressure (only if stated as a number)",
+  "ref": true
+ },
+ {
+  "id": "rvot_acct",
+  "label": "RVOT AccT",
+  "unit": "ms",
+  "units": {
+   "ms": 1,
+   "msec": 1,
+   "s": 1000
+  },
+  "group": "rv_function",
+  "plaus": [
+   30,
+   250
+  ],
+  "alias": "",
+  "ref": true
+ },
+ {
+  "id": "ra_major",
+  "label": "RA major dimension",
+  "unit": "cm",
+  "units": {
+   "cm": 1,
+   "mm": 0.1,
+   "m": 100
+  },
+  "group": "ra",
+  "plaus": [
+   2,
+   10
+  ],
+  "alias": "",
+  "ref": true
+ },
+ {
+  "id": "ra_minor",
+  "label": "RA minor dimension",
+  "unit": "cm",
+  "units": {
+   "cm": 1,
+   "mm": 0.1,
+   "m": 100
+  },
+  "group": "ra",
+  "plaus": [
+   1.5,
+   9
+  ],
+  "alias": "",
+  "ref": true
+ },
+ {
+  "id": "ra_area",
+  "label": "RA area",
+  "unit": "cm²",
+  "units": {
+   "cm2": 1,
+   "mm2": 0.01
+  },
+  "group": "ra",
+  "plaus": [
+   5,
+   60
+  ],
+  "alias": "",
+  "ref": true
+ },
+ {
+  "id": "ravi_disks",
+  "label": "RAV index (method of disks)",
+  "unit": "mL/m²",
+  "units": {
+   "ml/m2": 1
+  },
+  "group": "ra",
+  "plaus": [
+   5,
+   150
+  ],
+  "alias": "RA volume index (default when the method isn't stated)",
+  "ref": true
+ },
+ {
+  "id": "ravi_al",
+  "label": "RAV index (area-length method)",
+  "unit": "mL/m²",
+  "units": {
+   "ml/m2": 1
+  },
+  "group": "ra",
+  "plaus": [
+   5,
+   150
+  ],
+  "alias": "only when area-length is stated",
+  "ref": true
+ },
+ {
+  "id": "ra_3d_esvi",
+  "label": "RA end-systolic volume index (3D)",
+  "unit": "mL/m²",
+  "units": {
+   "ml/m2": 1
+  },
+  "group": "ra",
+  "plaus": [
+   2,
+   300
+  ],
+  "alias": "",
+  "ref": true
+ },
+ {
+  "id": "ra_3d_edvi",
+  "label": "RA end-diastolic volume index (3D)",
+  "unit": "mL/m²",
+  "units": {
+   "ml/m2": 1
+  },
+  "group": "ra",
+  "plaus": [
+   2,
+   300
+  ],
+  "alias": "",
+  "ref": true
+ }
+]

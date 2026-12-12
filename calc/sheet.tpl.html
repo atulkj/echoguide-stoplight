@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>EchoGuide calculator: reference data check</title>
+<style>
+:root{--bg:#0b1017;--card:#121a25;--card-h:#172231;--line:#222e3e;--line-2:#34465e;--ink:#e6ebf1;--muted:#95a2b4;--faint:#6c7a8d;--navy:#16294a;--accent:#8db4e6;--amber:#e7b556;--amber-bg:rgba(231,181,86,.12);--ok:#4fc3a1}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;font-size:15px;line-height:1.45;color:var(--ink);background:var(--bg)}
+header{background:var(--navy);padding:16px 24px;border-bottom:1px solid #22385c}
+header h1{margin:0;font-size:20px}
+header p{margin:3px 0 0;font-size:13.5px;opacity:.85}
+main{max-width:1400px;margin:0 auto;padding:18px 24px 40px}
+h2{font-size:18px;margin:30px 0 4px}
+h3{font-size:13px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);margin:0 0 8px}
+.lead{color:var(--muted);margin:0 0 12px;max-width:900px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+.decisions{border-color:rgba(231,181,86,.45);background:linear-gradient(var(--amber-bg),var(--amber-bg)),var(--card)}
+.decisions ol{margin:6px 0 0;padding-left:22px}
+.decisions li{margin:7px 0}
+.decisions li b{color:#fff}
+.decisions .def{display:block;color:var(--muted);font-size:13.5px}
+.decisions a{color:var(--amber)}
+.tester{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.tester select,.tester input{background:#0d141e;color:var(--ink);border:1px solid var(--line-2);border-radius:7px;padding:7px 9px;font:inherit;font-size:14px}
+.tester input{width:110px}
+#tout{margin-top:10px;font-size:15px;min-height:44px}
+#tout .g{font-weight:700}
+#tout small{display:block;color:var(--muted);font-size:13px;margin-top:2px}
+.pair{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:16px;align-items:start;margin-top:10px}
+@media (max-width:1100px){.pair{grid-template-columns:minmax(0,1fr)}}
+.img{background:#fff;border-radius:8px;overflow:hidden;cursor:zoom-in;position:sticky;top:12px}
+.img img{display:block;width:100%}
+.src{font-size:12.5px;color:var(--faint);margin-top:6px}
+table{border-collapse:collapse;width:100%;font-size:13.5px;font-variant-numeric:tabular-nums}
+th,td{border-bottom:1px solid var(--line);padding:5px 7px;text-align:left;vertical-align:top}
+th{color:var(--muted);font-weight:600;font-size:12.5px;white-space:nowrap}
+td.v{white-space:nowrap}
+tr.grp td{color:var(--muted);font-weight:700;font-size:12.5px;letter-spacing:.04em;text-transform:uppercase;padding-top:10px}
+tr.flag td:first-child::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--amber);margin-right:6px;vertical-align:1px}
+td.ro{background:var(--amber-bg);color:#fff}
+td.ro small{display:block;color:var(--amber);font-size:11.5px}
+.sexhead th{text-align:center;color:var(--ink);border-bottom:1px solid var(--line-2)}
+.unit{color:var(--faint);font-size:12px}
+.notes{margin:10px 0 0;padding:0;list-style:none}
+.notes li{font-size:13.5px;margin:6px 0;padding-left:16px;position:relative}
+.notes li::before{content:"";position:absolute;left:0;top:7px;width:8px;height:8px;border-radius:50%;background:var(--amber)}
+.notes li.info::before{background:var(--line-2)}
+.logic{font-size:13.5px;margin:10px 0 0;color:var(--ink)}
+.logic b{color:var(--muted);font-weight:600}
+.ahi td{text-align:center;color:#111;font-weight:600;padding:4px 2px;border:1px solid rgba(0,0,0,.15)}
+.ahi th{text-align:center}
+.z-g{background:#d3f7cf}.z-y{background:#f5f33a}.z-o{background:#d1873d}.z-r{background:#d7262a}
+.lb{position:fixed;inset:0;background:rgba(5,8,12,.94);display:none;align-items:center;justify-content:center;padding:20px;z-index:9;cursor:zoom-out;overflow:auto}
+.lb.on{display:flex}
+.lb img{max-width:100%;max-height:100%;background:#fff;border-radius:6px}
+footer{color:var(--faint);font-size:12.5px;margin-top:30px}
+</style>
+</head>
+<body>
+<header>
+  <h1>EchoGuide calculator · reference data check (chambers, aorta, diastolic function &amp; valves)</h1>
+  <p>Typed copies of the ASE images, for the calculator only. The EchoGuide page itself keeps showing the original images.</p>
+</header>
+<main>
+  <p class="lead">Each typed table sits next to the original image. Please compare the numbers. Items marked in amber need a decision; the proposed default is shown under each one. You can also try any value in the tester to see exactly what the calculator would say.</p>
+
+  <div class="box decisions">
+    <h3>Decisions needed</h3>
+    <ol id="decisions"></ol>
+  </div>
+
+  <h2>Try a value</h2>
+  <p class="lead">This uses the same code the calculator will use.</p>
+  <div class="box">
+    <div class="tester">
+      <select id="tm"></select>
+      <select id="ts"><option value="M">Male</option><option value="F">Female</option></select>
+      <input id="tv" type="number" step="any" placeholder="Value" aria-label="Value">
+      <span id="tu" class="unit"></span>
+    </div>
+    <div id="tout"></div>
+  </div>
+
+  <div id="tables"></div>
+  <footer>Built from reference.json · <span id="count"></span></footer>
+</main>
+<div class="lb" id="lb"><img alt=""></div>
+<script>__CLASSIFY__</script>
+<script>
+const D = __DATA__;
+const IMGEXT = __IMGEXT__;
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const G = ['normal','mild','moderate','severe'], GL = ['Normal','Mild','Moderate','Severe'];
+const rows = D.tables.flatMap(t => t.rows.filter(r => r.id).map(r => ({...r, table: t})));
+
+/* decisions list */
+const PROPOSE = {
+  boundary: 'Proposed: say “on the printed boundary between the two grades” rather than pick one.',
+  gap: 'Proposed: treat 39 as mild (we suspect “>39” was meant to be “>38”).'
+};
+const dec = [];
+for (const r of rows){
+  if (r.issue) dec.push({id:r.id, html:`<b>${esc(r.table.title)} · ${esc(r.label)}:</b> ${esc(r.issue)}`});
+  for (const f of RefCalc.audit(r)) dec.push({id:r.id, html:`<b>${esc(r.table.title)} · ${esc(r.label)}:</b> ${esc(f.message)} <span class="def">${PROPOSE[f.status]}</span>`});
+}
+for (const x of D.rules) if (x.issue) dec.push({id:x.id, html:`<b>${esc(x.title)}:</b> ${esc(x.issue)}`});
+for (const v of (D.valves || [])){
+  if (v.issue) dec.push({id:'v-' + v.id, html:`<b>Valve · ${esc(v.title)}:</b> ${esc(v.issue)}`});
+  for (const r of v.rows || []) for (const f of RefCalc.audit(r)) dec.push({id:'v-' + v.id, html:`<b>Valve · ${esc(v.title)} · ${esc(r.label)}:</b> ${esc(f.message)} <span class="def">${f.status === 'gap' ? 'Proposed: report as a gap.' : 'Proposed: report as on the printed boundary.'}</span>`});
+}
+dec.push({id:'rounding', html:`<b>Rounding:</b> values are rounded to the table's precision before grading, e.g. LV EDV 150.4 mL → 150 (normal), 150.5 → 151 (mild); RV e′/a′ 2.45 → 2.5 (severe), which closes the printed 2.4–2.5 gap. <span class="def">Proposed: keep this rule.</span>`});
+$('#decisions').innerHTML = dec.map(d => `<li>${d.html} <a href="#${d.id}">See table</a></li>`).join('');
+
+/* tester */
+$('#tm').innerHTML = D.tables.map(t => `<optgroup label="${esc(t.title)}">${t.rows.filter(r => r.id).map(r => `<option value="${r.id}">${esc(r.label)}${r.unit?` (${esc(r.unit)})`:''}</option>`).join('')}</optgroup>`).join('');
+function test(){
+  const r = rows.find(x => x.id === $('#tm').value), v = $('#tv').value;
+  $('#ts').disabled = !r.sex; $('#tu').textContent = r.unit || '';
+  if (v === ''){ $('#tout').innerHTML = '<small>Enter a value.</small>'; return; }
+  const res = RefCalc.classify(r, r.sex ? $('#ts').value : undefined, v);
+  const col = {graded: res.grades[0]==='normal' ? 'var(--ok)' : 'var(--amber)', boundary:'var(--amber)', gap:'var(--amber)'}[res.status] || 'var(--ink)';
+  const bands = r.bands[r.sex ? $('#ts').value : '*'];
+  $('#tout').innerHTML = `<span class="g" style="color:${col}">${esc(res.message)}</span>
+    <small>Value used: ${esc(res.used ?? res.value)}${res.used !== res.value && res.used !== undefined ? ` (rounded from ${esc(res.value)})` : ''} · Printed: ${bands.map((b,i) => `${GL[i]} ${esc(b.printed)}`).join(' · ')}</small>
+    <small>Source: ${esc(r.table.src.guideline)}</small>`;
+}
+['tm','ts','tv'].forEach(id => $('#'+id).addEventListener('input', test)); test();
+
+/* tables */
+const flagged = new Set(dec.map(d => d.id));
+function cell(b){
+  if (b.read_as) return `<td class="v ro">${esc(b.read_as)}<small>printed “${esc(b.printed)}”</small></td>`;
+  return `<td class="v">${esc(b.printed)}</td>`;
+}
+function img(src){ return `<div><div class="img" data-src="images/${esc(src.img)}"><img src="images/${esc(src.img)}" alt="Original ASE image"></div><div class="src">Original image on EchoGuide · ${esc(src.guideline)}</div></div>`; }
+let h = '';
+for (const t of D.tables){
+  const sexed = t.rows.some(r => r.sex);
+  h += `<h2 id="t-${t.id}">${esc(t.title)}</h2><p class="lead">${esc(t.src.guideline)}${t.note ? ' · ' + esc(t.note) : ''}</p><div class="pair"><div class="box"><table>`;
+  if (sexed) h += `<tr class="sexhead"><th></th><th colspan="4">Male</th><th colspan="4">Female</th></tr><tr><th>Measurement</th>${GL.concat(GL).map(g => `<th>${g}</th>`).join('')}</tr>`;
+  else h += `<tr><th>Measurement</th>${GL.map(g => `<th>${g}</th>`).join('')}</tr>`;
+  for (const r of t.rows){
+    if (r.group){ h += `<tr class="grp"><td colspan="9">${esc(r.group)}</td></tr>`; continue; }
+    const name = `<td id="${r.id}">${esc(r.label)} <span class="unit">${esc(r.unit)}</span></td>`;
+    const cells = r.sex ? r.bands.M.map(cell).join('') + r.bands.F.map(cell).join('')
+      : r.pattern ? r.bands['*'].map((b,i) => `<td class="v">${esc(b.printed)}<br><span class="unit">${esc(r.pattern[i])}</span></td>`).join('')
+      : r.bands['*'].map((b,i) => `<td class="v">${esc(b.printed)}${r.extra && r.extra[i] ? `<br><span class="unit">${esc(r.extra[i])}</span>` : ''}</td>`).join('');
+    h += `<tr class="${flagged.has(r.id) ? 'flag' : ''}">${name}${cells}</tr>`;
+  }
+  h += `</table>`;
+  const notes = t.rows.filter(r => r.id && (r.issue || RefCalc.audit(r).length));
+  if (notes.length) h += `<ul class="notes">${notes.map(r => `<li><b>${esc(r.label)}:</b> ${esc(r.issue || RefCalc.audit(r).map(f => f.message).join(' '))}</li>`).join('')}</ul>`;
+  h += `</div>${img(t.src)}</div>`;
+}
+for (const x of D.rules){
+  h += `<h2 id="${x.id}">${esc(x.title)}</h2><p class="lead">${esc(x.src.guideline)}</p><div class="pair"><div class="box">`;
+  if (x.id === 'diastology_2025') h += `<table><tr><th>Printed on the chart</th><th></th></tr>${x.printed.map(p => `<tr><td>${esc(p[0])}</td><td>${esc(p[1])}</td></tr>`).join('')}</table>`;
+  if (x.id === 'ivc_rap') h += `<table><tr><th>Printed</th><th>RAP</th></tr>${x.printed.map(p => `<tr><td>${esc(p[0])}</td><td class="v">${esc(p[1])}</td></tr>`).join('')}</table>`;
+  if (x.id === 'aortic_root_age') h += `<table><tr><th></th>${x.ages.map(a => `<th>${esc(a)}</th>`).join('')}</tr>
+    <tr class="grp"><td colspan="7">Men, BSA ${x.male.bsa} m²</td></tr><tr><td>Mean normal (cm)</td>${x.male.mean.map(v => `<td class="v">${v.toFixed(1)}</td>`).join('')}</tr><tr><td>Upper limit of normal (cm)</td>${x.male.uln.map(v => `<td class="v">${v.toFixed(1)}</td>`).join('')}</tr>
+    <tr class="grp"><td colspan="7">Women, BSA ${x.female.bsa} m²</td></tr><tr><td>Mean normal (cm)</td>${x.female.mean.map(v => `<td class="v">${v.toFixed(1)}</td>`).join('')}</tr><tr><td>Upper limit of normal (cm)</td>${x.female.uln.map(v => `<td class="v">${v.toFixed(1)}</td>`).join('')}</tr></table>`;
+  if (x.id === 'aortic_root_mean') h += `<table><tr><th></th>${x.cols.map(c => `<th>${esc(c)}</th>`).join('')}</tr>${x.rows.map(r => `<tr>${r.map((c,i) => `<td class="${i?'v':''}">${esc(c)}</td>`).join('')}</tr>`).join('')}</table>`;
+  if (x.id === 'aortic_height_index') h += `<table class="ahi"><tr><th>in</th><th>m</th>${x.sizes.map(s => `<th>${s.toFixed(1)}</th>`).join('')}</tr>${x.heights.map((ht,i) => `<tr><th>${ht[0]}</th><th>${ht[1].toFixed(2)}</th>${x.grid[i].map(c => `<td class="z-${c.slice(-1)}">${c.slice(0,-1)}</td>`).join('')}</tr>`).join('')}</table>
+    <p class="logic">${Object.entries(x.zones).map(([k,v]) => `<span class="z-${k}" style="display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px"></span> ${esc(v)}`).join(' &nbsp; ')}</p>`;
+  h += `<p class="logic"><b>How the calculator reads it:</b> ${esc(x.logic)}</p>`;
+  if (x.issue) h += `<ul class="notes"><li>${esc(x.issue)}</li></ul>`;
+  h += `</div>${img(x.src)}</div>`;
+}
+// ---- valves (batch 2) ----
+const VL = D.valves || [];
+if (VL.length) h += `<h2 id="valves" style="margin-top:44px">Valves (batch 2)</h2><p class="lead">Each parameter is graded on its own; then the flowchart (or, where there is none, a “favours” summary or the listed rule) combines them. Where the calculator reads a cell differently from how it is printed, it is shown in amber.</p>`;
+const NUM = t => String(t).replace(/–/g, '-').replace(/[^0-9.<>≤≥-]/g, '');
+const realRead = b => b.read_as && NUM(b.read_as) !== NUM(b.printed);
+const crits = (title, list) => list && list.length ? `<p class="logic"><b>${esc(title)}:</b></p><ul class="notes" style="margin-top:2px">${list.map(c => `<li class="info">${esc(c.t)}${c.derived ? ' <span class="unit">(from the chamber results)</span>' : ''}</li>`).join('')}</ul>` : '';
+const METHOD = { zoghbi: 'Flowchart: ≥4 specific criteria → definitive mild or severe; otherwise the quantitative grade (Grade III + 3 severe criteria → severe, as drawn). No grade if criteria for both mild and severe are met (≥2 each), if criteria and quantitation are on opposite sides, or if quantitative values disagree. 2+ criteria one way without quantitation → “favours” (not graded). “Probably moderate” only with ≥3 criteria assessed.',
+  most: 'Flowchart: “meets most specific criteria” (more than half) → mild or severe; otherwise the quantitative grade; same no-grade rules as AR/MR.', favour: 'No flowchart: an overall grade only when at least two parameters agree; otherwise “parameters disagree” or “not enough information”, with the findings summarised.',
+  pav: 'Peak velocity >3 m/s → jet-contour + DVI flowchart; otherwise Table 5, where significant stenosis needs at least one flow-dependent and one flow-independent parameter.',
+  findings: 'Each finding present or absent; any one present gives the listed verdict.', ppm: 'Indexed EOA graded with the row for the patient’s BMI.' };
+for (const v of VL){
+  h += `<h2 id="v-${v.id}">${esc(v.title)}</h2><p class="lead">${esc(v.src_title)} · ${esc(v.guideline)}</p><div class="pair"><div class="box">`;
+  if (v.rows && v.rows.length){
+    const keys = Object.keys(v.rows[0].bands);
+    for (const key of [...new Set(v.rows.flatMap(r => Object.keys(r.bands)))]){
+      if (key !== '*') h += `<p class="logic"><b>${key === 'B0' ? 'BMI <30 kg/m²' : 'BMI ≥30 kg/m²'}</b></p>`;
+      h += `<table><tr><th>Parameter</th><th>Grades as printed</th></tr>${v.rows.filter(r => r.bands[key]).map(r => `<tr id="${v.id}-${r.id}"><td>${esc(r.label)} <span class="unit">${esc(r.unit)}</span>${r.context ? ' <span class="unit">(context)</span>' : ''}</td><td>${r.bands[key].map(b => `<span style="white-space:nowrap${realRead(b) ? ';background:var(--amber-bg);color:#fff' : ''}"><b>${esc(v.labels[b.grade] || b.grade)}</b> ${esc(b.printed)}${realRead(b) ? ` → read as ${esc(b.read_as)}` : ''}</span>`).join(' · ')}</td></tr>`).join('')}</table>`;
+    }
+  }
+  h += crits('Specific criteria for mild', v.mild) + crits('Specific criteria for severe', v.severe) + crits('Findings', v.findings) + crits('Supportive findings', v.supportive) + crits('Table 12 findings', v.table12);
+  h += `<p class="logic"><b>How the calculator combines them:</b> ${esc(METHOD[v.method] || '')}</p>`;
+  if (v.issue) h += `<ul class="notes"><li>${esc(v.issue)}</li></ul>`;
+  h += `</div><div>${[v.img, v.img_table].filter((x, i, a) => x !== undefined && a.indexOf(x) === i).map(i => `<div class="img" data-src="images/${v.topic}-${i + 1}.${IMGEXT[v.topic + '-' + (i + 1)]}" style="margin-bottom:10px"><img src="images/${v.topic}-${i + 1}.${IMGEXT[v.topic + '-' + (i + 1)]}" alt="Original ASE image"></div>`).join('')}<div class="src">Original image(s) on EchoGuide</div></div></div>`;
+}
+$('#tables').innerHTML = h;
+document.querySelectorAll('.decisions a').forEach(a => { const id = a.getAttribute('href').slice(1); if (!document.getElementById(id)) a.remove(); });
+$('#count').textContent = `${D.tables.length} tables, ${rows.length} measurements, ${D.rules.length} rule-based references`;
+
+/* enlarge images */
+const lb = $('#lb');
+document.addEventListener('click', e => { const i = e.target.closest('.img'); if (i){ lb.querySelector('img').src = i.dataset.src; lb.classList.add('on'); } else if (e.target.closest('#lb')) lb.classList.remove('on'); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') lb.classList.remove('on'); });
+</script>
+</body>
+</html>

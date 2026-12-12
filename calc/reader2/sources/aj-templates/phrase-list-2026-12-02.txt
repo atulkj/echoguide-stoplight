@@ -1,0 +1,493 @@
+LV size and function
+Normal left ventricular size and systolic function. Biplane EF XX %.   No LVH.
+LV chamber size is normal. There is no LV hypertrophy. LV systolic function is normal. There are no wall motion abnormalities observed. The calculated LV ejection fraction (MOD, Biplane) is %.
+Normal left ventricular wall thickness and cavity size. Normal left ventricular contractility and regional wall motion. Normal EF. 
+Normal left ventricular size and systolic function. Biplane EF XX %. No wall motion abnormalities.  No LVH.
+Unable to accurately assess diastolic filling due to atrial fibrillation.
+Reversed E/A ratio. May be an age related finding.
+Borderline diastolic dysfunction.
+Unable to accurately assess diastolic filling due to relatively fast heart rate.
+Cannot assess diastolic function
+Diastolic dysfunction.
+Elevated E/E' suggestive of .
+Diastolic dysfunction consistent with HTN.
+Mitral inflow compatible with impaired relaxation.
+Moderate LV diastolic dysfunction with elevated filling pressures
+Diastolic function parameters are non interpretable due to frequent PVC's.
+Diastolic function parameters are non interpretable due to pacing.
+Mitral flow compatible with restrictive filling
+Reversed E/A ratio c/w early diastolic dysfunction.
+Could not reliably assess left ventricular diastolic function.
+Elevated E/e' suggestive of elevated LA pressure.
+Left ventricular diastolic function is normal.
+Mild left ventricular diastolic dysfunction with impaired relaxation pattern.
+Moderate left ventricular diastolic dysfunction with pseudonormal filling pattern and increased left ventricular filling pressure.
+No evidence of diastolic dysfunction.
+Severe left ventricular diastolic dysfunction with restrictive physiology and marked increase in left ventricular filling pressure.
+Mildly enlarged left ventricle.
+Moderately enlarged left ventricle.
+Severely enlarged left ventricle.
+Grade I diastolic dysfunction, which is a normal finding for age.
+Baseline global left ventricular systolic dysfunction with regional variability.
+Mild global left ventricular systolic dysfunction with regional variability.
+Moderate global left ventricular systolic dysfunction with regional variability.
+Severe global left ventricular systolic dysfunction with regional variability.
+Grade 1 LV function.
+Grade 1-2 LV function.
+Grade 2 LV function.
+Grade 2-3 LV function.
+Grade3 LV function.
+Grade 3-4 LV function.
+Grade 4 LV function.
+hyperdynamic LV.
+LVEF greater than 55%
+Normal LV systolic function.
+There is evidence of a ventricular false aneurysm
+There is evidence of a ventricular true aneurysm
+Cardiac output(l/min)
+Ejection fraction(%)
+(Ejection fraction estimated visually)
+(Ejection fraction calculated by Simpsons rule using the endocardial trace of 2ch view)
+(Ejection fraction calculated by Simpsons rule using the endocardial trace of 4ch view)
+We had noticed mildly
+Dilated LV.
+Left ventricular dimension at the upper limit of normal.
+Moderately dilated LV.
+Normal LV cavity size and wall thickness.
+Severely dilated LV cavity.
+Small ?underfilled LV cavity
+Left ventricular cavity size indexed to body surface area is normal.
+Left ventricular cavity size is normal.
+Left ventricular ejection fraction by Simpson's Method is estimated at XX%.
+Left ventricular ejection fraction by visual assessment is estimated at XX%.
+Unable to reliably assess the left ventricular ejection fraction by Simpson's method.
+Apical gradient seen
+LVOT gradient measured
+Midventricular gradient measured
+Mitral valve anterior leaflet SAM
+No LVOT gradient seen.
+No midventricular gradient detected.
+No change with Valsalva manuever
+There is an increase in LVOT/midventricular gradient with Valsalva.
+
+
+
+
+
+
+
+Asymmetric septal hypertrophy.
+Normal left ventricular wall thickness.  
+Upper septal hypertrophy (sigmoid septum).
+Evidence of a sigmoid septum.
+Basal septal hypertrophy
+Basal septal hypertrophy.
+Normal left ventricular wall thickness and cavity size. Normal left ventricular contractility and regional wall motion. EF . Normal diastolic function.
+Diastolic filling pattern normal for age.
+Normal LV cavity size and systolic function.
+O&N
+Obliteration
+Left ventricle is compressed with flat septum in systole and diastole c/w pressure and volume overload.
+Paradoxical septal motion due to left bundle branch block conduction abnormality.
+Paradoxical septal motion due to right ventricular pacing.
+Paradoxical septal motion due to right ventricular pressure and/or volume overload and/or elevated right ventricular end-diastolic pressure.
+Paradoxical septal motion post cardiac surgery.
+The pericardial effusion is echo dense
+Large pericardial effusion.
+Medium pericardial effusion.
+moderate-large PE
+No pericardial effusion.
+Does/does not appear to be amenable to pericardiocentesis from the apical/subcostal view.
+Physiologic Pericardial Effusion
+RA?RV insertion
+there is evidence of significant respiratory variation across the AV valves
+Septal bounce
+Small pericardial effusion.
+Small-moderate PE
+Tiny pericardial effusion.
+Evidence of ventricular interdependance
+See diagram attached.
+Situs Solitus
+Normal left ventricular size.
+Global left ventricular hypokinesis.
+Left ventricle is hyperdynamic with a left ventricular ejection fraction greater than 75%.
+Overall left ventricular systolic function is low normal with a left ventricular ejection fraction 50- 55%
+Overall left ventricular systolic function is low normal.
+Overall left ventricular systolic function is mild to moderately depressed.
+Overall left ventricular systolic function is mildly depressed.
+Overall left ventricular systolic function is moderate to severely depressed.
+Overall left ventricular systolic function is moderately depressed.
+Overall left ventricular systolic function is normal with a left ventricular ejection fraction greater than 55%.
+Overall left ventricular systolic function is severely depressed.
+Normal left ventricular regional wall motion.
+Regional left ventricular wall motion abnormalities as described below.
+Technically difficult study. Suggest Contrast ECHO to optimize endocardial visualization.
+Trabeculation
+There appears to be an aneurysm at the apex.
+Wall motion is consistent with global hypokinesis
+Involves basal/mid/distal segments
+Wall motion is consistent with a segmental wall motion abnormality involving..
+
+RV,PA,PV
+Normal right ventricular size and function. 
+The estimated right ventricular systolic pressure is XX mmHg. 
+No significant pulmonary valvular stenosis. Trace pulmonic regurgitation.
+Normal right ventricular size and function. 
+Insufficient tricuspid regurgitation to determine pulmonary pressure. 
+No significant pulmonary valvular stenosis. Trace pulmonic regurgitation.
+    
+The estimated right ventricular systolic pressure is XX mmHg.
+No significant pulmonary valvular stenosis. Trace pulmonic regurgitation.
+Normal RV size and systolic function. RV S' greater than 10 cm. TAPSE greater than 1.7 cm. Normal PA and pulmonic valve. No significant pulmonic insufficiency. No evidence of pulmonary hypertension.
+Normal right ventricular size and systolic function. 
+Resting AV gradient
+Dilated pulmonary artery.
+Mildly thickened pulmonary valve
+Normal pulmonary artery and pulmonary valve.
+Normal pulmonary artery.
+Pulmonic valve appears normal.
+Unable to measure PA.
+PV gradient
+The pulmonic valve is not well visualized.
+Mild pulmonary insufficiency.
+Mild to moderate PI.
+Moderate pulmonary insufficiency.
+Trace pulmonic insufficiency.
+Normal pulmonic valve structure and function with trivial/mild (physiologic) pulmonic regurgitation.  Normal pulmonary artery.
+Flattening of the interventricular septum in diastole consistent with right ventricular volume overload.
+Flattening of the interventricular septum in systole and diastole consistent with right ventricular pressure and volume overload.
+Flattening of the interventricular septum in systole consistent with right ventricular pressure overload.
+Right ventricle is mildly enlarged.
+Right ventricle is moderately enlarged.
+Right ventricle is SEVERELY enlarged.
+Right ventricular global systolic function is mildly reduced.
+Right ventricular global systolic function is moderately reduced.
+Right ventricular global systolic function is SEVERELY reduced.
+Right ventricle was not well visualized on this study.
+Mild pulmonary hypertension.
+Moderate pulmonary hypertension.
+Normal RVSP.  No findings to suggest the presence of significant pulmonary hypertension.
+SEVERE pulmonary hypertension.
+The presence of significant pulmonary hypertension cannot be ruled out in this patient.
+Tricuspid regurgitation jet signal is inadequate to reliably assess the right ventricular systolic pressure (RVSP), but there are no secondary signs to suggest the presence of significant pulmonary hypertension.
+Borderline RV function.
+dyskinesia
+Hypokinetic right ventricle.
+Normal RV function.
+Pressure and volume overload RV.
+Septal flattening c/w  RV pressure overload.
+Hyperdynamic RV.
+Septal flattening c/w  RV volume overload.
+Dilated right ventricle.
+Dysplasia
+Right ventricular hypertrophy.
+Normal right ventricular size.
+RV apical
+RV not well seen.
+RV upper limit normal size.
+
+LA,RA
+Biatrial enlargement
+IVC collapses normally with inspiration.
+Dilated LA
+The left atrium was enlarged in the AP diameter but normal in its cross section diameter.
+Interatrial septal aneurysm, no flow seen.
+Interatrial septal aneurysm, left to right flow seen.
+LA dilated based on LA Vol Index.
+Massive LA enlargement based on
+Mild LA enlargement based on
+Moderate LA enlargement based on
+Normal left atrial size.
+Left atrial size at the upper limits of normal.
+Mild biatrial enlargement.
+Moderate biatrial enlargement.
+Severe biatrial enlargement.
+Mild left atrial enlargement.
+Moderate left atrial enlargement.
+Severe left atrial enlargement.
+Left atrium is normal.
+LAV Index(ml/m2)
+Mobile interatrial septum.
+No color Doppler evidence of an interatrial shunt.
+Normal left atrium. Normal right atrium. No doppler evidence of inter-atrial shunt to suggest ASD.
+Normal left atrial size. 
+ASD dimention
+Dilated right atrium.
+The right atrium was enlarged in the AP diameter but normal in its cross section diameter
+Massively dilated right atrium
+Mildly dilated RA.
+Right atrial size at the upper limits of normal.
+Mild right atrial enlargement.
+Moderate right atrial enlargement.
+Severe right atrial enlargement.
+Right atrium is normal.
+
+Aorta and AV
+AB prophylaxis not recommended.
+AB prophylaxis recommended.
+Normal size aortic root, ascending aorta and aortic arch.    
+Aortic valve is tricuspid. No hemodynamically significant aortic stenosis. 
+Aortic root is normal size. Ascending aorta is normal size.
+Aortic valve is tricuspid. No hemodynamically significant aortic stenosis. No significant aortic regurgitation.
+Aortic annular calcification
+Aortic arch dilated
+Arch
+sparing the arch
+Ascending Aorta Replacement
+Aortic atheroma
+Coarctation of the aorta present.
+extending to involve the arch.
+DILATED SINUS VALSALVA
+Dilated aorta at the level of the sinus of Valsalva.
+Dilated ascending aorta
+Mildly dilated aorta.
+No coarctation present
+Normal aortic root and proximal ascending aorta dimensions.
+repaired ascending aorta
+Aortic root is normal in size.
+Mild enlargement of the aortic root.
+SEVERE enlargement of the aortic root.
+Ascending aorta and aortic arch are normal in size.
+Mild enlargement of the ascending aorta.
+Mild/Moderate/SEVERE enlargement of the aortic arch.
+Moderate enlargement of the ascending aorta.
+No coarctation of the aorta.
+Normal aortic arch.
+SEVERE enlargement (fusiform aneurysm) of the ascending aorta.
+Normal aortic root, ascending aorta and aortic arch.  No coarctation of the aorta.
+Aortic valve not well visualized but appears tricuspid.
+Centrally directed AI jet
+Eccentric jet with/without impingement on the anterior mitral leaflet
+Holodiastolic flow reversal in proximal descending aorta
+Holodiastolic flow reversal in the descending thoraco-abdominal aorta
+Mild aortic regurgitation.
+Moderate to severe aortic regurgitation with no flow reversal in the arch.
+Moderate to severe aortic regurgitation with flow reversal in the arch.
+Severe aortic regurgitation with no flow reversal in the arch.
+Severe aortic regurgitation with flow reversal in the arch.
+Trace to mild aortic regurgitation.
+Trace aortic regurgitation.
+AV PG/MG= mmHg.
+AVA= cm2.
+Continuity equation for AV
+Continuity equation for AV
+AV mean gradient
+Critical aortic stenosis.
+Low gradient AS
+LVOT
+Mild to moderate aortic stenosis.
+Moderate to severe aortic stenosis.
+No aortic stenosis.
+SAM Gradient
+Aortic sclerosis but no stenosis.
+Severe aortic stenosis.
+Bicuspid aortic valve (1 -7 o'clock orientation).
+Bicuspid  aortic valve (10-4 o'clock orientation).
+Bicuspid aortic valve (9 -3 o'clock orientation).
+A functional raphe noted
+AAC
+Aortic valve trileaflet and mildly thickened.
+Bioprosthetic aortic valve with normal function.
+Mechanical aortic valve with normal function.
+Nodular thickening of the aortic leaflets.
+Poor visualization of the AV.
+The aortic valve is quadricuspid.
+Arotic valve is trileaflet and slightly calcified, though opens well.
+The aortic valve opens well
+The left/right/non-coronary cusp(s) is/are mildly/moderately/severely restricted
+The aortic valve is tricuspid and opens well.
+Mild aortic regurgitation.
+Mild to moderate aortic regurgitation.
+Moderate aortic regurgitation.
+Moderate to severe aortic regurgitation.
+No aortic regurgitation.
+SEVERE aortic regurgitation.
+Trivial (physiologic) aortic regurgitation.
+An increased velocity in the left ventricular outflow tract is noted (XX m/s).
+Mild aortic stenosis.
+Moderate aortic stenosis.
+Poor Doppler signal across the aortic valve - suspect gradients are underestimated.
+SEVERE aortic stenosis.
+Normal aortic valve structure and function.  No aortic stenosis or regurgitation.
+Aortic valve is a mechanical prosthesis (type XXX, size ##).  It is well seated and is functioning normally.  The calculated effective orifice area and gradients are within normal limits for this type and size of prosthesis.
+Aortic valve is bioprosthetic (type XXX, size ##).  It is well seated and is functioning normally. The calculated effective orifice area and gradients are within normal limits for this type and size of bioprosthesis.
+High Gradients
+Small physiologic regurgitant jet.
+Aortic valve is slightly calcified trileaflet and opens well.
+Aortic valve is bicuspid with commissures located at XX and XX o'clock.
+Mild thickening of the aortic valve leaflets with no significant stenosis.
+Aortic valve is trileaflet and opens well
+The aortic valve was not well seen.
+Normal trileaflet aortic valve. No aortic stenosis. No significant aortic insufficiency. Normal aortic root and proximal ascending aorta.
+Aortic valve has 3 cusps and is structurally normal.
+
+MV and TV
+Normal appearance of mitral valve. . 
+Normal appearance of tricuspid valve. Trace tricuspid regurgitation.
+Normal appearance of mitral valve. Trivial mitral regurgitation. 
+Normal appearance of tricuspid valve. Trivial tricuspid regurgitation.
+Normal mitral valve. .  Normal tricuspid valve. No significant tricuspid regurgitation.
+Suggest AB prophylaxis if clinical evidence of a murmur
+Suggest antibiotic prophylaxis
+No echocardiographic indication for antibiotic prophylaxis
+Based on AHA guidelines of April 2007, endocarditis prophylaxis is no longer recommended
+Direction of MR.
+Functional Mitral Regurgitation
+MR Size.
+No mitral regurgitation.
+P Veins.
+Trace mitral regurgitation
+MV MG/PG=  mmHg
+MVA= cm2
+Mild mitral stenosis
+MV mean gradient
+No mitral stenosis
+Severe mitral stenosis.
+Bioprosthetic
+Flail MV
+Loose cords are present on MV.
+Low output mitral valve configuration
+MV leaflets thickened with annular calcification.
+Mitral annular calcification.
+Mitral annular calcification. The MR may be underestimated due to the .
+There was malcoaptation of the mitral leaflets.
+Normally functioning mechanical mitral valve.
+Mildly thickened mitral valve.
+MV Repaired
+MV thickened and myxomatous.
+vidence of myxomatous degeneration of the mitral leaflets.
+Normal mitral valve. No evidence of myxomatous degeneration.
+The mitral valve is normal with no stenosis or regurgitation.
+Poor visualization of the MV
+MV leaflets are thickened. The anterior leaflet is tethered but not restricted; ?rheumatic.
+Repaired mitral valve.
+MV thickened and rheumatic.
+Thickened mitral valve leaflets.
+Anterior mitral leaflet prolapse
+Bileaflet mitral valve prolapse
+Borderline mitral valve prolapse
+Bowing of the mitral leaflets but with no prolapse
+Malcoaptation of the mitral leaflets
+Normal mitral valve morphology with no evidence of myxomatous degeneration. No 
+No mitral valve prolapse.
+Posterior mitral leaflet prolapse
+Normal mitral valve structure and function.  Trivial (physiologic) mitral regurgitation.
+Mitral inflow A/E by Doppler.
+Abnormal mitral valve inflow absent A wave.
+Cannot reliably assess the degree of mitral regurgitation on this transthoracic echocardiogram.
+Jet direction
+Mild to moderate mitral regurgitation.
+Moderate mitral regurgitation.
+Moderate to severe mitral regurgitation.
+SEVERE mitral regurgitation.
+The mechanism/cause for the mitral regurgitation was not clearly apparent.
+Trivial to mild (physiologic) mitral regurgitation.
+Mild mitral stenosis.
+SEVERE mitral stenosis.
+Moderate mitral stenosis.
+MVP
+SAM
+Tethering and apical tenting of the mitral valve leaflets during systole.
+Focal thickening of the mitral valve leaflets.
+MAC
+Mild mitral annular calcification.
+Mitral valve structure is normal.
+Myxomatous thickening of the mitral valve leaflets.
+Prosthetic MV
+Rheumatic mitral valve
+MV leaflets are slightly calcified.
+Normal RVSP
+Borderline pulmonary hypertension
+Mild pulmonary hypertension
+Moderate pulmonary hypertension.
+Unable to assess RVSP due to absent TR jet.
+No pulmonary hypertension
+Normal PAT.
+Normal PAT - no TR jet for assessment of RVSP
+Normal resting pulmonary pressure.
+Normal estimated RVSP
+PATmore than 100msec c/w normal PA  pressures
+PAT more than 100msec c/w normal PA  pressures. No ASD, VSD, or PDA
+Severe pulmonary hypertension
+There is a D shaped septum
+RVSP(mmHg)
+TR Jet direction
+TR Jet size
+Loose cords are seen on TV leafles.
+Malcoaptation of the leaflets of the TV seen.
+Mildly thickened tricuspid valve.
+Myxomatous TV leaflets.
+The tricuspid valve is normal.
+Poor visualization of the TV.
+Repaired tricuspid valve.
+Replaced TV.
+Thickened tricuspid valve.
+TV Prolapse.
+Normal tricuspid valve structure and function.  
+Tricuspid valve annuloplasty ring is present.  Normally functioning tricuspid valve post repair.
+Tricuspid valve is bioprosthetic (type XXX, size ##).   It is well seated and is functioning normally. The gradients are within normal limits.
+Mild to moderate tricuspid regurgitation.
+Mild tricuspid regurgitation.
+Moderate to severe tricuspid regurgitation.
+Moderate tricuspid regurgitation.
+SEVERE tricuspid regurgitation.
+Trivial (physiologic) tricuspid regurgitation.
+Malcoaptation of tricuspid valve leaflets due to annular dilatation.
+Myxomatous thickening of tricuspid valve leaflets with tricuspid valve prolapse.
+Normal tricuspid valve structure.
+
+Miscellaneous
+Atrial septum not adequately assessed for atrial shunt given lack of subcostal views.
+Inferior vena cava is normal size and collapses more than 50% - RAP 3mmHg.
+No significant pericardial effusion.
+The patient was in atrial fibrillation during the study.
+Patient was in atrial fibrillation with a rapid ventricular response rate during the study.
+No inter-atrial shunt visualized by colour Doppler. No significant pericardial effusion.
+Atrial septal defect.
+Coarctation of aorta.
+Dextrocardia
+No ASD, VSD.
+No PFO/ASD, VSD, PDA, PA Stenosis seen.
+High velocity systolo-diastolic flow seen in PA, proximity to the bifurcation consistent with PDA.
+Left to right flow seen across interatrial septum consistent with PFO/ASD
+Repaired ASD/PFO
+Repaired VSD
+High velocity left to right flow across interventricular septum consistent with VSD.
+Central venous catheter is present.
+Pacemaker/ICD wire is present.
+Well seated atrial septal occluder device without evidence of a residual shunt on colour flow Doppler.  A bubble study was not performed.
+Mild/moderate/severe dynamic outflow tract obstruction at rest/provocation consistent with obstructuve hypertrophic cardiomyopathy
+Systolic anteerior motion of the mitral valve is present with a gradient of ** mmHg at rest, rising to ** mmHG post valsalva maneuvre
+Mobile intra atrial septum, no flow.
+IVC is dilated with less than a 50% collpase with a RAP of 11mmHg.
+IVC is dilated with more than 50% collapse with a RAP of 8 mmHg.
+IVC is normal size with more than a 50% collapse with a RAP of 3mmHg.
+IVC is normal size with less than 50% collapse with a RAP of 8 mmHg.
+Lipomatous interatrial septum
+No evidences of any mass/tumor/vegetation
+Sinus rhythm. No comparison study.
+Measurements
+IVC less than 2cm, collapses more than 50% with sniff.
+IVC sub-optimally visualized but probably normal.
+The pericardium appears normal. There is no significant pericardial effusion.
+No pericardial effusion.
+Inferior vena cava is normal size and collapses more than 50% - right atrial pressure of 3mmHg.
+Sinus rhythm. HR = bpm. 
+Inferior vena cava is normal and collapses more than 50% with respiration suggestive of RA pressure of 3 mmHg. 
+No evidence of an intracardiac shunt. Pericardial fat pad.
+No thrombus or mass noted.
+Pacemaker or ICD leads are seen in the right heart chambers
+Levocardia is present with normal visceral situs, normal concordant atrioventricular connections, and normal concordant ventriculoarterial connections.  No evidence of intracardiac shunting (ASD, VSD or PDA).
+XX pulmonary veins were visualized draining into the left atrium.
+Large circumferential pericardial effusion (greater than 20 mm).
+Moderate circumferential pericardial effusion (11-20mm) .
+No echocardiographic findings to suggest hemodynamic compromise (cardiac tamponade).
+Small circumferential pericardial effusion (5-10mm).
+No pericardial effusion.
+Trivial pericardial effusion (less than 5 mm).
+A bubble study was performed and there was no evidence of a right to left shunt at rest and with the Valsalva maneuver.
+Left to right flow across the interatrial septum consistent with a patent foramen ovale or a small ASD.
+Small restrictive perimembranous ventricular septal defect with a LV-RV peak pressure gradient of XmmHg.
+Coronary sinus is dilated consistent with either elevated right atrial pressures or a persistent left superior vena cava.
+Dilated IVC with less than 50% inspiratory collapse consistent with elevated right atrial pressure.
+No evidence of an intracardiac shunt (ASD, VSD or PDA).

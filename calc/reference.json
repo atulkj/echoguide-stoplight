@@ -1,0 +1,7248 @@
+{
+ "tables": [
+  {
+   "id": "lv",
+   "title": "LV size, function and mass",
+   "src": {
+    "img": "lv-size-and-function-1.png",
+    "guideline": "ASE/EACVI 2015 · Chamber Quantification",
+    "topic": "lv-size-and-function"
+   },
+   "grades": [
+    "normal",
+    "mild",
+    "moderate",
+    "severe"
+   ],
+   "note": "Contrast cutoffs printed on the table: 83 mL/m² for women, 98 mL/m² for men.",
+   "rows": [
+    {
+     "group": "LV dimension"
+    },
+    {
+     "id": "lvidd",
+     "label": "LV diastolic diameter",
+     "unit": "cm",
+     "sex": true,
+     "printed": {
+      "M": [
+       "4.2–5.8",
+       "5.9–6.3",
+       "6.4–6.8",
+       ">6.8"
+      ],
+      "F": [
+       "3.8–5.2",
+       "5.3–5.6",
+       "5.7–6.1",
+       ">6.1"
+      ]
+     },
+     "bands": {
+      "M": [
+       {
+        "lo": 4.2,
+        "loInc": true,
+        "hi": 5.8,
+        "hiInc": true,
+        "round": 1,
+        "grade": "normal",
+        "printed": "4.2–5.8"
+       },
+       {
+        "lo": 5.9,
+        "loInc": true,
+        "hi": 6.3,
+        "hiInc": true,
+        "round": 1,
+        "grade": "mild",
+        "printed": "5.9–6.3"
+       },
+       {
+        "lo": 6.4,
+        "loInc": true,
+        "hi": 6.8,
+        "hiInc": true,
+        "round": 1,
+        "grade": "moderate",
+        "printed": "6.4–6.8"
+       },
+       {
+        "lo": 6.8,
+        "loInc": false,
+        "grade": "severe",
+        "printed": ">6.8"
+       }
+      ],
+      "F": [
+       {
+        "lo": 3.8,
+        "loInc": true,
+        "hi": 5.2,
+        "hiInc": true,
+        "round": 1,
+        "grade": "normal",
+        "printed": "3.8–5.2"
+       },
+       {
+        "lo": 5.3,
+        "loInc": true,
+        "hi": 5.6,
+        "hiInc": true,
+        "round": 1,
+        "grade": "mild",
+        "printed": "5.3–5.6"
+       },
+       {
+        "lo": 5.7,
+        "loInc": true,
+        "hi": 6.1,
+        "hiInc": true,
+        "round": 1,
+        "grade": "moderate",
+        "printed": "5.7–6.1"
+       },
+       {
+        "lo": 6.1,
+        "loInc": false,
+        "grade": "severe",
+        "printed": ">6.1"
+       }
+      ]
+     }
+    },
+    {
+     "id": "lvidd_i",
+     "label": "LV diastolic diameter/BSA",
+     "unit": "cm/m²",
+     "sex": true,
+     "printed": {
+      "M": [
+       "2.2–3.0",
+       "3.1–3.3",
+       "3.4–3.6",
+       ">3.6"
+      ],
+      "F": [
+       "2.3–3.1",
+       "3.2–3.4",
+       "3.5–3.7",
+       ">3.7"
+      ]
+     },
+     "bands": {
+      "M": [
+       {
+        "lo": 2.2,
+        "loInc": true,
+        "hi": 3.0,
+        "hiInc": true,
+        "round": 1,
+        "grade": "normal",
+        "printed": "2.2–3.0"
+       },
+       {
+        "lo": 3.1,
+        "loInc": true,
+        "hi": 3.3,
+        "hiInc": true,
+        "round": 1,
+        "grade": "mild",
+        "printed": "3.1–3.3"
+       },
+       {
+        "lo": 3.4,
+        "loInc": true,
+        "hi": 3.6,
+        "hiInc": true,
+        "round": 1,
+        "grade": "moderate",
+        "printed": "3.4–3.6"
+       },
+       {
+        "lo": 3.6,
+        "loInc": false,
+        "grade": "severe",
+        "printed": ">3.6"
+       }
+      ],
+      "F": [
+       {
+        "lo": 2.3,
+        "loInc": true,
+        "hi": 3.1,
+        "hiInc": true,
+        "round": 1,
+        "grade": "normal",
+        "printed": "2.3–3.1"
+       },
+       {
+        "lo": 3.2,
+        "loInc": true,
+        "hi": 3.4,
+        "hiInc": true,
+        "round": 1,
+        "grade": "mild",
+        "printed": "3.2–3.4"
+       },
+       {
+        "lo": 3.5,
+        "loInc": true,
+        "hi": 3.7,
+        "hiInc": true,
+        "round": 1,
+        "grade": "moderate",
+        "printed": "3.5–3.7"
+       },
+       {
+        "lo": 3.7,
+        "loInc": false,
+        "grade": "severe",
+        "printed": ">3.7"
+       }
+      ]
+     }
+    },
+    {
+     "id": "lvids",
+     "label": "LV systolic diameter",
+     "unit": "cm",
+     "sex": true,
+     "printed": {
+      "M": [
+       "2.5–4.0",
+       "4.1–4.3",
+       "4.4–4.5",
+       ">4.5"
+      ],
+      "F": [
+       "2.2–3.5",
+       "3.6–3.8",
+       "3.9–4.1",
+       ">4.1"
+      ]
+     },
+     "bands": {
+      "M": [
+       {
+        "lo": 2.5,
+        "loInc": true,
+        "hi": 4.0,
+        "hiInc": true,
+        "round": 1,
+        "grade": "normal",
+        "printed": "2.5–4.0"
+       },
+       {
+        "lo": 4.1,
+        "loInc": true,
+        "hi": 4.3,
+        "hiInc": true,
+        "round": 1,
+        "grade": "mild",
+        "printed": "4.1–4.3"
+       },
+       {
+        "lo": 4.4,
+        "loInc": true,
+        "hi": 4.5,
+        "hiInc": true,
+        "round": 1,
+        "grade": "moderate",
+        "printed": "4.4–4.5"
+       },
+       {
+        "lo": 4.5,
+        "loInc": false,
+        "grade": "severe",
+        "printed": ">4.5"
+       }
+      ],
+      "F": [
+       {
+        "lo": 2.2,
+        "loInc": true,
+        "hi": 3.5,
+        "hiInc": true,
+        "round": 1,
+        "grade": "normal",
+        "printed": "2.2–3.5"
+       },
+       {
+        "lo": 3.6,
+        "loInc": true,
+        "hi": 3.8,
+        "hiInc": true,
+        "round": 1,
+        "grade": "mild",
+        "printed": "3.6–3.8"
+       },
+       {
+        "lo": 3.9,
+        "loInc": true,
+        "hi": 4.1,
+        "hiInc": true,
+        "round": 1,
+        "grade": "moderate",
+        "printed": "3.9–4.1"
+       },
+       {
+        "lo": 4.1,
+        "loInc": false,
+        "grade": "severe",
+        "printed": ">4.1"
+       }
+      ]
+     }
+    },
+    {
+     "id": "lvids_i",
+     "label": "LV systolic diameter/BSA",
+     "unit": "cm/m²",
+     "sex": true,
+     "printed": {
+      "M": [
+       "1.3–2.1",
+       "2.2–2.3",
+       "2.4–2.5",
+       ">2.5"
+      ],
+      "F": [
+       "1.3–2.1",
+       "2.2–2.3",
+       "2.4–2.6",
+       ">2.6"
+      ]
+     },
+     "bands": {
+      "M": [
+       {
+        "lo": 1.3,
+        "loInc": true,
+        "hi": 2.1,
+        "hiInc": true,
+        "round": 1,
+        "grade": "normal",
+        "printed": "1.3–2.1"
+       },
+       {
+        "lo": 2.2,
+        "loInc": true,
+        "hi": 2.3,
+        "hiInc": true,
+        "round": 1,
+        "grade": "mild",
+        "printed": "2.2–2.3"
+       },
+       {
+        "lo": 2.4,
+        "loInc": true,
+        "hi": 2.5,
+        "hiInc": true,
+        "round": 1,
+        "grade": "moderate",
+        "printed": "2.4–2.5"
+       },
+       {
+        "lo": 2.5,
+        "loInc": false,
+        "grade": "severe",
+        "printed": ">2.5"
+       }
+      ],
+      "F": [
+       {
+        "lo": 1.3,
+        "loInc": true,
+        "hi": 2.1,
+        "hiInc": true,
+        "round": 1,
+        "grade": "normal",
+        "printed": "1.3–2.1"
+       },
+       {
+        "lo": 2.2,
+        "loInc": true,
+        "hi": 2.3,
+        "hiInc": true,
+        "round": 1,
+        "grade": "mild",
+        "printed": "2.2–2.3"
+       },
+       {
+        "lo": 2.4,
+        "loInc": true,
+        "hi": 2.6,
+        "hiInc": true,
+        "round": 1,
+        "grade": "moderate",
+        "printed": "2.4–2.6"
+       },
+       {
+        "lo": 2.6,
+        "loInc": false,
+        "grade": "severe",
+        "printed": ">2.6"
+       }
+      ]
+     }
+    },
+    {
+     "group": "LV volume"
+    },
+    {
+     "id": "lvedv",
+     "label": "LV diastolic volume",
+     "unit": "mL",
+     "sex": true,
+     "printed": {
+      "M": [
+       "62–150",
+       "151–174",
+       "175–200",
+       ">200"
+      ],
+      "F": [
+       "46–106",
+       "107–120",
+       "121–130",
+       ">130"
+      ]
+     },
+     "bands": {
+      "M": [
+       {
+        "lo": 62.0,
+        "loInc": true,
+        "hi": 150.0,
+        "hiInc": true,
+        "round": 0,
+        "grade": "normal",
+        "printed": "62–150"
+       },
+       {
+        "lo": 151.0,
+        "loInc": true,
+        "hi": 174.0,
+        "hiInc": true,
+        "round": 0,
+        "grade": "mild",
+        "printed": "151–174"
+       },
+       {
+        "lo": 175.0,
+        "loInc": true,
+        "hi": 200.0,
+        "hiInc": true,
+        "round": 0,
+        "grade": "moderate",
+        "printed": "175–200"
+       },
+       {
+        "lo": 200.0,
+        "loInc": false,
+        "grade": "severe",
+        "printed": ">200"
+       }
+      ],
+      "F": [
+       {
+        "lo": 46.0,
+        "loInc": true,
+        "hi": 106.0,
+        "hiInc": true,
+        "round": 0,
+        "grade": "normal",
+        "printed": "46–106"
+       },
+       {
+        "lo": 107.0,
+        "loInc": true,
+        "hi": 120.0,
+        "hiInc": true,
+        "round": 0,
+        "grade": "mild",
+        "printed": "107–120"
+       },
+       {
+        "lo": 121.0,
+        "loInc": true,
+        "hi": 130.0,
+        "hiInc": true,
+        "round": 0,
+        "grade": "moderate",
+        "printed": "121–130"
+       },
+       {
+        "lo": 130.0,
+        "loInc": false,
+        "grade": "severe",
+        "printed": ">130"
+       }
+      ]
+     }
+    },
+    {
+     "id": "lvedv_i",
+     "label": "LV diastolic volume/BSA",
+     "unit": "mL/m²",
+     "sex": true,
+     "printed": {
+      "M": [
+       "34–74",
+       "75–89",
+       "90–100",
+       ">100"
+      ],
+      "F": [
+       "29–61",
+       "62–70",
+       "71–80",
+       ">80"
+      ]
+     },
+     "bands": {
+      "M": [
+       {
+        "lo": 34.0,
+        "loInc": true,
+        "hi": 74.0,
+        "hiInc": true,
+        "round": 0,
+        "grade": "normal",
+        "printed": "34–74"
+       },
+       {
+        "lo": 75.0,
+        "loInc": true,
+        "hi": 89.0,
+        "hiInc": true,
+        "round": 0,
+        "grade": "mild",
+        "printed": "75–89"
+       },
+       {
+        "lo": 90.0,
+        "loInc": true,
+        "hi": 100.0,
+        "hiInc": true,
+        "round": 0,
+        "grade": "moderate",
+        "printed": "90–100"
+       },
+       {
+        "lo": 100.0,
+        "loInc": false,
+        "grade": "severe",
+        "printed": ">100"
+       }
+      ],
+      "F": [
+       {
+        "lo": 29.0,
+        "loInc": true,
+        "hi": 61.0,
+        "hiInc": true,
+        "round": 0,
+        "grade": "normal",
+        "printed": "29–61"
+       },
+       {
+        "lo": 62.0,
+        "loInc": true,
+        "hi": 70.0,
+        "hiInc": true,
+        "round": 0,
+        "grade": "mild",
+        "printed": "62–70"
+       },
+       {
+        "lo": 71.0,
+        "loInc": true,
+        "hi": 80.0,
+        "hiInc": true,
+        "round": 0,
+        "grade": "moderate",
+        "printed": "71–80"
+       },
+       {
+        "lo": 80.0,
+        "loInc": false,
+        "grade": "severe",
+        "printed": ">80"
+       }
+      ]
+     }
+    },
+    {
+     "id": "lvesv",
+     "label": "LV systolic volume",
+     "unit": "mL",
+     "sex": true,
+     "printed": {
+      "M": [
+       "21–61",
+       "62–73",
+       "74–85",
+       ">85"
+      ],
+      "F": [
+       "14–42",
+       "43–55",
+       "56–67",
+       ">67"
+      ]
+     },
+     "bands": {
+      "M": [
+       {
+        "lo": 21.0,
+        "loInc": true,
+        "hi": 61.0,
+        "hiInc": true,
+        "round": 0,
+        "grade": "normal",
+        "printed": "21–61"
+       },
+       {
+        "lo": 62.0,
+        "loInc": true,
+        "hi": 73.0,
+        "hiInc": true,
+        "round": 0,
+        "grade": "mild",
+        "printed": "62–73"
+       },
+       {
+        "lo": 74.0,
+        "loInc": true,
+        "hi": 85.0,
+        "hiInc": true,
+        "round": 0,
+        "grade": "moderate",
+        "printed": "74–85"
+       },
+       {
+        "lo": 85.0,
+        "loInc": false,
+        "grade": "severe",
+        "printed": ">85"
+       }
+      ],
+      "F": [
+       {
+        "lo": 14.0,
+        "loInc": true,
+        "hi": 42.0,
+        "hiInc": true,
+        "round": 0,
+        "grade": "normal",
+        "printed": "14–42"
+       },
+       {
+        "lo": 43.0,
+        "loInc": true,
+        "hi": 55.0,
+        "hiInc": true,
+        "round": 0,
+        "grade": "mild",
+        "printed": "43–55"
+       },
+       {
+        "lo": 56.0,
+        "loInc": true,
+        "hi": 67.0,
+        "hiInc": true,
+        "round": 0,
+        "grade": "moderate",
+        "printed": "56–67"
+       },
+       {
+        "lo": 67.0,
+        "loInc": false,
+        "grade": "severe",
+        "printed": ">67"
+       }
+      ]
+     }
+    },
+    {
+     "id": "lvesv_i",
+     "label": "LV systolic volume/BSA",
+     "unit": "mL/m²",
+     "sex": true,
+     "printed": {
+      "M": [
+       "11–31",
+       "32–38",
+       "39–45",
+       ">45"
+      ],
+      "F": [
+       "8–24",
+       "25–32",
+       "33–40",
+       ">40"
+      ]
+     },
+     "bands": {
+      "M": [
+       {
+        "lo": 11.0,
+        "loInc": true,
+        "hi": 31.0,
+        "hiInc": true,
+        "round": 0,
+        "grade": "normal",
+        "printed": "11–31"
+       },
+       {
+        "lo": 32.0,
+        "loInc": true,
+        "hi": 38.0,
+        "hiInc": true,
+        "round": 0,
+        "grade": "mild",
+        "printed": "32–38"
+       },
+       {
+        "lo": 39.0,
+        "loInc": true,
+        "hi": 45.0,
+        "hiInc": true,
+        "round": 0,
+        "grade": "moderate",
+        "printed": "39–45"
+       },
+       {
+        "lo": 45.0,
+        "loInc": false,
+        "grade": "severe",
+        "printed": ">45"
+       }
+      ],
+      "F": [
+       {
+        "lo": 8.0,
+        "loInc": true,
+        "hi": 24.0,
+        "hiInc": true,
+        "round": 0,
+        "grade": "normal",
+        "printed": "8–24"
+       },
+       {
+        "lo": 25.0,
+        "loInc": true,
+        "hi": 32.0,
+        "hiInc": true,
+        "round": 0,
+        "grade": "mild",
+        "printed": "25–32"
+       },
+       {
+        "lo": 33.0,
+        "loInc": true,
+        "hi": 40.0,
+        "hiInc": true,
+        "round": 0,
+        "grade": "moderate",
+        "printed": "33–40"
+       },
+       {
+        "lo": 40.0,
+        "loInc": false,
+        "grade": "severe",
+        "printed": ">40"
+       }
+      ]
+     }
+    },
+    {
+     "group": "LV function"
+    },
+    {
+     "id": "lvef",
+     "label": "LV EF",
+     "unit": "%",
+     "sex": true,
+     "printed": {
+      "M": [
+       "52–72",
+       "41–51",
+       "30–40",
+       "<30"
+      ],
+      "F": [
+       "54–74",
+       "41–53",
+       "30–40",
+       "<30"
+      ]
+     },
+     "bands": {
+      "M": [
+       {
+        "lo": 52.0,
+        "loInc": true,
+        "hi": 72.0,
+        "hiInc": true,
+        "round": 0,
+        "grade": "normal",
+        "printed": "52–72"
+       },
+       {
+        "lo": 41.0,
+        "loInc": true,
+        "hi": 51.0,
+        "hiInc": true,
+        "round": 0,
+        "grade": "mild",
+        "printed": "41–51"
+       },
+       {
+        "lo": 30.0,
+        "loInc": true,
+        "hi": 40.0,
+        "hiInc": true,
+        "round": 0,
+        "grade": "moderate",
+        "printed": "30–40"
+       },
+       {
+        "hi": 30.0,
+        "hiInc": false,
+        "grade": "severe",
+        "printed": "<30"
+       }
+      ],
+      "F": [
+       {
+        "lo": 54.0,
+        "loInc": true,
+        "hi": 74.0,
+        "hiInc": true,
+        "round": 0,
+        "grade": "normal",
+        "printed": "54–74"
+       },
+       {
+        "lo": 41.0,
+        "loInc": true,
+        "hi": 53.0,
+        "hiInc": true,
+        "round": 0,
+        "grade": "mild",
+        "printed": "41–53"
+       },
+       {
+        "lo": 30.0,
+        "loInc": true,
+        "hi": 40.0,
+        "hiInc": true,
+        "round": 0,
+        "grade": "moderate",
+        "printed": "30–40"
+       },
+       {
+        "hi": 30.0,
+        "hiInc": false,
+        "grade": "severe",
+        "printed": "<30"
+       }
+      ]
+     }
+    },
+    {
+     "group": "LV mass by linear method"
+    },
+    {
+     "id": "ivsd",
+     "label": "Septal wall thickness",
+     "unit": "cm",
+     "sex": true,
+     "printed": {
+      "M": [
+       "0.6–1.0",
+       "1.1–1.3",
+       "1.4–1.6",
+       ">1.6"
+      ],
+      "F": [
+       "0.6–0.9",
+       "1.0–1.2",
+       "1.3–1.5",
+       ">1.5"
+      ]
+     },
+     "bands": {
+      "M": [
+       {
+        "lo": 0.6,
+        "loInc": true,
+        "hi": 1.0,
+        "hiInc": true,
+        "round": 1,
+        "grade": "normal",
+        "printed": "0.6–1.0"
+       },
+       {
+        "lo": 1.1,
+        "loInc": true,
+        "hi": 1.3,
+        "hiInc": true,
+        "round": 1,
+        "grade": "mild",
+        "printed": "1.1–1.3"
+       },
+       {
+        "lo": 1.4,
+        "loInc": true,
+        "hi": 1.6,
+        "hiInc": true,
+        "round": 1,
+        "grade": "moderate",
+        "printed": "1.4–1.6"
+       },
+       {
+        "lo": 1.6,
+        "loInc": false,
+        "grade": "severe",
+        "printed": ">1.6"
+       }
+      ],
+      "F": [
+       {
+        "lo": 0.6,
+        "loInc": true,
+        "hi": 0.9,
+        "hiInc": true,
+        "round": 1,
+        "grade": "normal",
+        "printed": "0.6–0.9"
+       },
+       {
+        "lo": 1.0,
+        "loInc": true,
+        "hi": 1.2,
+        "hiInc": true,
+        "round": 1,
+        "grade": "mild",
+        "printed": "1.0–1.2"
+       },
+       {
+        "lo": 1.3,
+        "loInc": true,
+        "hi": 1.5,
+        "hiInc": true,
+        "round": 1,
+        "grade": "moderate",
+        "printed": "1.3–1.5"
+       },
+       {
+        "lo": 1.5,
+        "loInc": false,
+        "grade": "severe",
+        "printed": ">1.5"
+       }
+      ]
+     }
+    },
+    {
+     "id": "lvpwd",
+     "label": "Posterior wall thickness",
+     "unit": "cm",
+     "sex": true,
+     "printed": {
+      "M": [
+       "0.6–1.0",
+       "1.1–1.3",
+       "1.4–1.6",
+       ">1.6"
+      ],
+      "F": [
+       "0.6–0.9",
+       "1.0–1.2",
+       "1.3–1.5",
+       ">1.5"
+      ]
+     },
+     "bands": {
+      "M": [
+       {
+        "lo": 0.6,
+        "loInc": true,
+        "hi": 1.0,
+        "hiInc": true,
+        "round": 1,
+        "grade": "normal",
+        "printed": "0.6–1.0"
+       },
+       {
+        "lo": 1.1,
+        "loInc": true,
+        "hi": 1.3,
+        "hiInc": true,
+        "round": 1,
+        "grade": "mild",
+        "printed": "1.1–1.3"
+       },
+       {
+        "lo": 1.4,
+        "loInc": true,
+        "hi": 1.6,
+        "hiInc": true,
+        "round": 1,
+        "grade": "moderate",
+        "printed": "1.4–1.6"
+       },
+       {
+        "lo": 1.6,
+        "loInc": false,
+        "grade": "severe",
+        "printed": ">1.6"
+       }
+      ],
+      "F": [
+       {
+        "lo": 0.6,
+        "loInc": true,
+        "hi": 0.9,
+        "hiInc": true,
+        "round": 1,
+        "grade": "normal",
+        "printed": "0.6–0.9"
+       },
+       {
+        "lo": 1.0,
+        "loInc": true,
+        "hi": 1.2,
+        "hiInc": true,
+        "round": 1,
+        "grade": "mild",
+        "printed": "1.0–1.2"
+       },
+       {
+        "lo": 1.3,
+        "loInc": true,
+        "hi": 1.5,
+        "hiInc": true,
+        "round": 1,
+        "grade": "moderate",
+        "printed": "1.3–1.5"
+       },
+       {
+        "lo": 1.5,
+        "loInc": false,
+        "grade": "severe",
+        "printed": ">1.5"
+       }
+      ]
+     }
+    },
+    {
+     "id": "lvmass_lin",
+     "label": "LV mass (linear)",
+     "unit": "g",
+     "sex": true,
+     "printed": {
+      "M": [
+       "88–224",
+       "225–258",
+       "259–292",
+       ">292"
+      ],
+      "F": [
+       "67–162",
+       "163–186",
+       "187–210",
+       ">210"
+      ]
+     },
+     "bands": {
+      "M": [
+       {
+        "lo": 88.0,
+        "loInc": true,
+        "hi": 224.0,
+        "hiInc": true,
+        "round": 0,
+        "grade": "normal",
+        "printed": "88–224"
+       },
+       {
+        "lo": 225.0,
+        "loInc": true,
+        "hi": 258.0,
+        "hiInc": true,
+        "round": 0,
+        "grade": "mild",
+        "printed": "225–258"
+       },
+       {
+        "lo": 259.0,
+        "loInc": true,
+        "hi": 292.0,
+        "hiInc": true,
+        "round": 0,
+        "grade": "moderate",
+        "printed": "259–292"
+       },
+       {
+        "lo": 292.0,
+        "loInc": false,
+        "grade": "severe",
+        "printed": ">292"
+       }
+      ],
+      "F": [
+       {
+        "lo": 67.0,
+        "loInc": true,
+        "hi": 162.0,
+        "hiInc": true,
+        "round": 0,
+        "grade": "normal",
+        "printed": "67–162"
+       },
+       {
+        "lo": 163.0,
+        "loInc": true,
+        "hi": 186.0,
+        "hiInc": true,
+        "round": 0,
+        "grade": "mild",
+        "printed": "163–186"
+       },
+       {
+        "lo": 187.0,
+        "loInc": true,
+        "hi": 210.0,
+        "hiInc": true,
+        "round": 0,
+        "grade": "moderate",
+        "printed": "187–210"
+       },
+       {
+        "lo": 210.0,
+        "loInc": false,
+        "grade": "severe",
+        "printed": ">210"
+       }
+      ]
+     }
+    },
+    {
+     "id": "lvmass_lin_i",
+     "label": "LV mass/BSA (linear)",
+     "unit": "g/m²",
+     "sex": true,
+     "printed": {
+      "M": [
+       "49–115",
+       "116–131",
+       "132–148",
+       ">148"
+      ],
+      "F": [
+       "43–95",
+       "96–108",
+       "109–121",
+       ">121"
+      ]
+     },
+     "bands": {
+      "M": [
+       {
+        "lo": 49.0,
+        "loInc": true,
+        "hi": 115.0,
+        "hiInc": true,
+        "round": 0,
+        "grade": "normal",
+        "printed": "49–115"
+       },
+       {
+        "lo": 116.0,
+        "loInc": true,
+        "hi": 131.0,
+        "hiInc": true,
+        "round": 0,
+        "grade": "mild",
+        "printed": "116–131"
+       },
+       {
+        "lo": 132.0,
+        "loInc": true,
+        "hi": 148.0,
+        "hiInc": true,
+        "round": 0,
+        "grade": "moderate",
+        "printed": "132–148"
+       },
+       {
+        "lo": 148.0,
+        "loInc": false,
+        "grade": "severe",
+        "printed": ">148"
+       }
+      ],
+      "F": [
+       {
+        "lo": 43.0,
+        "loInc": true,
+        "hi": 95.0,
+        "hiInc": true,
+        "round": 0,
+        "grade": "normal",
+        "printed": "43–95"
+       },
+       {
+        "lo": 96.0,
+        "loInc": true,
+        "hi": 108.0,
+        "hiInc": true,
+        "round": 0,
+        "grade": "mild",
+        "printed": "96–108"
+       },
+       {
+        "lo": 109.0,
+        "loInc": true,
+        "hi": 121.0,
+        "hiInc": true,
+        "round": 0,
+        "grade": "moderate",
+        "printed": "109–121"
+       },
+       {
+        "lo": 121.0,
+        "loInc": false,
+        "grade": "severe",
+        "printed": ">121"
+       }
+      ]
+     }
+    },
+    {
+     "group": "LV mass by 2D method"
+    },
+    {
+     "id": "lvmass_2d",
+     "label": "LV mass (2D)",
+     "unit": "g",
+     "sex": true,
+     "printed": {
+      "M": [
+       "96–200",
+       "201–227",
+       "228–254",
+       ">254"
+      ],
+      "F": [
+       "66–150",
+       "151–171",
+       "172–193",
+       ">193"
+      ]
+     },
+     "bands": {
+      "M": [
+       {
+        "lo": 96.0,
+        "loInc": true,
+        "hi": 200.0,
+        "hiInc": true,
+        "round": 0,
+        "grade": "normal",
+        "printed": "96–200"
+       },
+       {
+        "lo": 201.0,
+        "loInc": true,
+        "hi": 227.0,
+        "hiInc": true,
+        "round": 0,
+        "grade": "mild",
+        "printed": "201–227"
+       },
+       {
+        "lo": 228.0,
+        "loInc": true,
+        "hi": 254.0,
+        "hiInc": true,
+        "round": 0,
+        "grade": "moderate",
+        "printed": "228–254"
+       },
+       {
+        "lo": 254.0,
+        "loInc": false,
+        "grade": "severe",
+        "printed": ">254"
+       }
+      ],
+      "F": [
+       {
+        "lo": 66.0,
+        "loInc": true,
+        "hi": 150.0,
+        "hiInc": true,
+        "round": 0,
+        "grade": "normal",
+        "printed": "66–150"
+       },
+       {
+        "lo": 151.0,
+        "loInc": true,
+        "hi": 171.0,
+        "hiInc": true,
+        "round": 0,
+        "grade": "mild",
+        "printed": "151–171"
+       },
+       {
+        "lo": 172.0,
+        "loInc": true,
+        "hi": 193.0,
+        "hiInc": true,
+        "round": 0,
+        "grade": "moderate",
+        "printed": "172–193"
+       },
+       {
+        "lo": 193.0,
+        "loInc": false,
+        "grade": "severe",
+        "printed": ">193"
+       }
+      ]
+     }
+    },
+    {
+     "id": "lvmass_2d_i",
+     "label": "LV mass/BSA (2D)",
+     "unit": "g/m²",
+     "sex": true,
+     "printed": {
+      "M": [
+       "50–102",
+       "103–116",
+       "117–130",
+       ">130"
+      ],
+      "F": [
+       "44–88",
+       "89–100",
+       "101–112",
+       ">112"
+      ]
+     },
+     "bands": {
+      "M": [
+       {
+        "lo": 50.0,
+        "loInc": true,
+        "hi": 102.0,
+        "hiInc": true,
+        "round": 0,
+        "grade": "normal",
+        "printed": "50–102"
+       },
+       {
+        "lo": 103.0,
+        "loInc": true,
+        "hi": 116.0,
+        "hiInc": true,
+        "round": 0,
+        "grade": "mild",
+        "printed": "103–116"
+       },
+       {
+        "lo": 117.0,
+        "loInc": true,
+        "hi": 130.0,
+        "hiInc": true,
+        "round": 0,
+        "grade": "moderate",
+        "printed": "117–130"
+       },
+       {
+        "lo": 130.0,
+        "loInc": false,
+        "grade": "severe",
+        "printed": ">130"
+       }
+      ],
+      "F": [
+       {
+        "lo": 44.0,
+        "loInc": true,
+        "hi": 88.0,
+        "hiInc": true,
+        "round": 0,
+        "grade": "normal",
+        "printed": "44–88"
+       },
+       {
+        "lo": 89.0,
+        "loInc": true,
+        "hi": 100.0,
+        "hiInc": true,
+        "round": 0,
+        "grade": "mild",
+        "printed": "89–100"
+       },
+       {
+        "lo": 101.0,
+        "loInc": true,
+        "hi": 112.0,
+        "hiInc": true,
+        "round": 0,
+        "grade": "moderate",
+        "printed": "101–112"
+       },
+       {
+        "lo": 112.0,
+        "loInc": false,
+        "grade": "severe",
+        "printed": ">112"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "la",
+   "title": "LA volume (and LV EF)",
+   "src": {
+    "img": "la-size-1.png",
+    "guideline": "ASE/EACVI 2015 · Chamber Quantification (Table 4)",
+    "topic": "la-size"
+   },
+   "grades": [
+    "normal",
+    "mild",
+    "moderate",
+    "severe"
+   ],
+   "note": "Printed as Table 4: normal ranges and severity partition cutoffs for 2DE-derived LV EF and LA volume. The LV EF column matches the LV table.",
+   "rows": [
+    {
+     "id": "lavi",
+     "label": "Maximum LA volume/BSA",
+     "unit": "mL/m²",
+     "sex": true,
+     "printed": {
+      "M": [
+       "16–34",
+       "35–41",
+       "42–48",
+       ">48"
+      ],
+      "F": [
+       "16–34",
+       "35–41",
+       "42–48",
+       ">48"
+      ]
+     },
+     "bands": {
+      "M": [
+       {
+        "lo": 16.0,
+        "loInc": true,
+        "hi": 34.0,
+        "hiInc": true,
+        "round": 0,
+        "grade": "normal",
+        "printed": "16–34"
+       },
+       {
+        "lo": 35.0,
+        "loInc": true,
+        "hi": 41.0,
+        "hiInc": true,
+        "round": 0,
+        "grade": "mild",
+        "printed": "35–41"
+       },
+       {
+        "lo": 42.0,
+        "loInc": true,
+        "hi": 48.0,
+        "hiInc": true,
+        "round": 0,
+        "grade": "moderate",
+        "printed": "42–48"
+       },
+       {
+        "lo": 48.0,
+        "loInc": false,
+        "grade": "severe",
+        "printed": ">48"
+       }
+      ],
+      "F": [
+       {
+        "lo": 16.0,
+        "loInc": true,
+        "hi": 34.0,
+        "hiInc": true,
+        "round": 0,
+        "grade": "normal",
+        "printed": "16–34"
+       },
+       {
+        "lo": 35.0,
+        "loInc": true,
+        "hi": 41.0,
+        "hiInc": true,
+        "round": 0,
+        "grade": "mild",
+        "printed": "35–41"
+       },
+       {
+        "lo": 42.0,
+        "loInc": true,
+        "hi": 48.0,
+        "hiInc": true,
+        "round": 0,
+        "grade": "moderate",
+        "printed": "42–48"
+       },
+       {
+        "lo": 48.0,
+        "loInc": false,
+        "grade": "severe",
+        "printed": ">48"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "rv_size",
+   "title": "RV and RVOT size",
+   "src": {
+    "img": "rv-size-1.png",
+    "guideline": "ASE 2025 · Right Heart (Table 1)",
+    "topic": "rv-size"
+   },
+   "grades": [
+    "normal",
+    "mild",
+    "moderate",
+    "severe"
+   ],
+   "rows": [
+    {
+     "group": "Chamber dimension"
+    },
+    {
+     "id": "rv_basal",
+     "label": "RV diameter basal",
+     "unit": "cm",
+     "sex": false,
+     "printed": {
+      "*": [
+       "<4.1",
+       "≥4.1 to ≤4.4",
+       ">4.4 to ≤4.9",
+       ">4.9"
+      ]
+     },
+     "bands": {
+      "*": [
+       {
+        "hi": 4.1,
+        "hiInc": false,
+        "grade": "normal",
+        "printed": "<4.1"
+       },
+       {
+        "lo": 4.1,
+        "loInc": true,
+        "hi": 4.4,
+        "hiInc": true,
+        "grade": "mild",
+        "printed": "≥4.1 to ≤4.4"
+       },
+       {
+        "lo": 4.4,
+        "loInc": false,
+        "hi": 4.9,
+        "hiInc": true,
+        "grade": "moderate",
+        "printed": ">4.4 to ≤4.9"
+       },
+       {
+        "lo": 4.9,
+        "loInc": false,
+        "grade": "severe",
+        "printed": ">4.9"
+       }
+      ]
+     }
+    },
+    {
+     "id": "rv_basal_i",
+     "label": "RV diameter basal index",
+     "unit": "cm/m²",
+     "sex": false,
+     "printed": {
+      "*": [
+       "<2.4",
+       "≥2.4 to ≤2.6",
+       ">2.6 to ≤2.9",
+       ">2.9"
+      ]
+     },
+     "bands": {
+      "*": [
+       {
+        "hi": 2.4,
+        "hiInc": false,
+        "grade": "normal",
+        "printed": "<2.4"
+       },
+       {
+        "lo": 2.4,
+        "loInc": true,
+        "hi": 2.6,
+        "hiInc": true,
+        "grade": "mild",
+        "printed": "≥2.4 to ≤2.6"
+       },
+       {
+        "lo": 2.6,
+        "loInc": false,
+        "hi": 2.9,
+        "hiInc": true,
+        "grade": "moderate",
+        "printed": ">2.6 to ≤2.9"
+       },
+       {
+        "lo": 2.9,
+        "loInc": false,
+        "grade": "severe",
+        "printed": ">2.9"
+       }
+      ]
+     }
+    },
+    {
+     "id": "rv_mid",
+     "label": "RV diameter midventricular",
+     "unit": "cm",
+     "sex": false,
+     "printed": {
+      "*": [
+       "<3.5",
+       "≥3.5 to ≤3.8",
+       ">3.8 to ≤4.2",
+       ">4.2"
+      ]
+     },
+     "bands": {
+      "*": [
+       {
+        "hi": 3.5,
+        "hiInc": false,
+        "grade": "normal",
+        "printed": "<3.5"
+       },
+       {
+        "lo": 3.5,
+        "loInc": true,
+        "hi": 3.8,
+        "hiInc": true,
+        "grade": "mild",
+        "printed": "≥3.5 to ≤3.8"
+       },
+       {
+        "lo": 3.8,
+        "loInc": false,
+        "hi": 4.2,
+        "hiInc": true,
+        "grade": "moderate",
+        "printed": ">3.8 to ≤4.2"
+       },
+       {
+        "lo": 4.2,
+        "loInc": false,
+        "grade": "severe",
+        "printed": ">4.2"
+       }
+      ]
+     }
+    },
+    {
+     "id": "rv_long",
+     "label": "RV diameter longitudinal",
+     "unit": "cm",
+     "sex": false,
+     "printed": {
+      "*": [
+       "<8.2",
+       "≥8.2 to ≤8.9",
+       ">8.9 to ≤9.6",
+       ">9.6"
+      ]
+     },
+     "bands": {
+      "*": [
+       {
+        "hi": 8.2,
+        "hiInc": false,
+        "grade": "normal",
+        "printed": "<8.2"
+       },
+       {
+        "lo": 8.2,
+        "loInc": true,
+        "hi": 8.9,
+        "hiInc": true,
+        "grade": "mild",
+        "printed": "≥8.2 to ≤8.9"
+       },
+       {
+        "lo": 8.9,
+        "loInc": false,
+        "hi": 9.6,
+        "hiInc": true,
+        "grade": "moderate",
+        "printed": ">8.9 to ≤9.6"
+       },
+       {
+        "lo": 9.6,
+        "loInc": false,
+        "grade": "severe",
+        "printed": ">9.6"
+       }
+      ]
+     }
+    },
+    {
+     "id": "rvot_plax",
+     "label": "RVOT PLAX diameter",
+     "unit": "cm",
+     "sex": false,
+     "printed": {
+      "*": [
+       "<3.3",
+       "≥3.3 to ≤3.5",
+       ">3.5 to ≤3.9",
+       ">3.9"
+      ]
+     },
+     "bands": {
+      "*": [
+       {
+        "hi": 3.3,
+        "hiInc": false,
+        "grade": "normal",
+        "printed": "<3.3"
+       },
+       {
+        "lo": 3.3,
+        "loInc": true,
+        "hi": 3.5,
+        "hiInc": true,
+        "grade": "mild",
+        "printed": "≥3.3 to ≤3.5"
+       },
+       {
+        "lo": 3.5,
+        "loInc": false,
+        "hi": 3.9,
+        "hiInc": true,
+        "grade": "moderate",
+        "printed": ">3.5 to ≤3.9"
+       },
+       {
+        "lo": 3.9,
+        "loInc": false,
+        "grade": "severe",
+        "printed": ">3.9"
+       }
+      ]
+     }
+    },
+    {
+     "id": "rvot_prox",
+     "label": "RVOT PSAX proximal diameter",
+     "unit": "cm",
+     "sex": false,
+     "printed": {
+      "*": [
+       "<3.4",
+       "≥3.4 to ≤3.8",
+       ">3.8 to ≤4.1",
+       ">4.1"
+      ]
+     },
+     "bands": {
+      "*": [
+       {
+        "hi": 3.4,
+        "hiInc": false,
+        "grade": "normal",
+        "printed": "<3.4"
+       },
+       {
+        "lo": 3.4,
+        "loInc": true,
+        "hi": 3.8,
+        "hiInc": true,
+        "grade": "mild",
+        "printed": "≥3.4 to ≤3.8"
+       },
+       {
+        "lo": 3.8,
+        "loInc": false,
+        "hi": 4.1,
+        "hiInc": true,
+        "grade": "moderate",
+        "printed": ">3.8 to ≤4.1"
+       },
+       {
+        "lo": 4.1,
+        "loInc": false,
+        "grade": "severe",
+        "printed": ">4.1"
+       }
+      ]
+     }
+    },
+    {
+     "id": "rvot_distal",
+     "label": "RVOT PSAX distal diameter",
+     "unit": "cm",
+     "sex": false,
+     "printed": {
+      "*": [
+       "<2.9",
+       "≥2.9 to ≤3.0",
+       ">3.0 to ≤3.3",
+       ">3.3"
+      ]
+     },
+     "bands": {
+      "*": [
+       {
+        "hi": 2.9,
+        "hiInc": false,
+        "grade": "normal",
+        "printed": "<2.9"
+       },
+       {
+        "lo": 2.9,
+        "loInc": true,
+        "hi": 3.0,
+        "hiInc": true,
+        "grade": "mild",
+        "printed": "≥2.9 to ≤3.0"
+       },
+       {
+        "lo": 3.0,
+        "loInc": false,
+        "hi": 3.3,
+        "hiInc": true,
+        "grade": "moderate",
+        "printed": ">3.0 to ≤3.3"
+       },
+       {
+        "lo": 3.3,
+        "loInc": false,
+        "grade": "severe",
+        "printed": ">3.3"
+       }
+      ]
+     }
+    },
+    {
+     "id": "rvwt",
+     "label": "RV wall thickness (RVWT)",
+     "unit": "cm",
+     "sex": false,
+     "printed": {
+      "*": [
+       "<0.5",
+       "≥0.5 to ≤0.7",
+       ">0.7 to ≤0.9",
+       ">0.9"
+      ]
+     },
+     "bands": {
+      "*": [
+       {
+        "hi": 0.5,
+        "hiInc": false,
+        "grade": "normal",
+        "printed": "<0.5"
+       },
+       {
+        "lo": 0.5,
+        "loInc": true,
+        "hi": 0.7,
+        "hiInc": true,
+        "grade": "mild",
+        "printed": "≥0.5 to ≤0.7"
+       },
+       {
+        "lo": 0.7,
+        "loInc": false,
+        "hi": 0.9,
+        "hiInc": true,
+        "grade": "moderate",
+        "printed": ">0.7 to ≤0.9"
+       },
+       {
+        "lo": 0.9,
+        "loInc": false,
+        "grade": "severe",
+        "printed": ">0.9"
+       }
+      ]
+     }
+    },
+    {
+     "id": "rv_esa",
+     "label": "RV end-systolic area",
+     "unit": "cm²",
+     "sex": false,
+     "printed": {
+      "*": [
+       "<14",
+       "≥14 to ≤16",
+       ">16 to ≤19",
+       ">19"
+      ]
+     },
+     "bands": {
+      "*": [
+       {
+        "hi": 14.0,
+        "hiInc": false,
+        "grade": "normal",
+        "printed": "<14"
+       },
+       {
+        "lo": 14.0,
+        "loInc": true,
+        "hi": 16.0,
+        "hiInc": true,
+        "grade": "mild",
+        "printed": "≥14 to ≤16"
+       },
+       {
+        "lo": 16.0,
+        "loInc": false,
+        "hi": 19.0,
+        "hiInc": true,
+        "grade": "moderate",
+        "printed": ">16 to ≤19"
+       },
+       {
+        "lo": 19.0,
+        "loInc": false,
+        "grade": "severe",
+        "printed": ">19"
+       }
+      ]
+     }
+    },
+    {
+     "id": "rv_esa_i",
+     "label": "RV end-systolic area index",
+     "unit": "cm²/m²",
+     "sex": false,
+     "printed": {
+      "*": [
+       "<8",
+       "≥8 to ≤9",
+       ">9 to ≤11",
+       ">11"
+      ]
+     },
+     "bands": {
+      "*": [
+       {
+        "hi": 8.0,
+        "hiInc": false,
+        "grade": "normal",
+        "printed": "<8"
+       },
+       {
+        "lo": 8.0,
+        "loInc": true,
+        "hi": 9.0,
+        "hiInc": true,
+        "grade": "mild",
+        "printed": "≥8 to ≤9"
+       },
+       {
+        "lo": 9.0,
+        "loInc": false,
+        "hi": 11.0,
+        "hiInc": true,
+        "grade": "moderate",
+        "printed": ">9 to ≤11"
+       },
+       {
+        "lo": 11.0,
+        "loInc": false,
+        "grade": "severe",
+        "printed": ">11"
+       }
+      ]
+     }
+    },
+    {
+     "id": "rv_eda",
+     "label": "RV end-diastolic area",
+     "unit": "cm²",
+     "sex": false,
+     "printed": {
+      "*": [
+       "<25",
+       "≥25 to ≤28",
+       ">28 to ≤32",
+       ">32"
+      ]
+     },
+     "bands": {
+      "*": [
+       {
+        "hi": 25.0,
+        "hiInc": false,
+        "grade": "normal",
+        "printed": "<25"
+       },
+       {
+        "lo": 25.0,
+        "loInc": true,
+        "hi": 28.0,
+        "hiInc": true,
+        "grade": "mild",
+        "printed": "≥25 to ≤28"
+       },
+       {
+        "lo": 28.0,
+        "loInc": false,
+        "hi": 32.0,
+        "hiInc": true,
+        "grade": "moderate",
+        "printed": ">28 to ≤32"
+       },
+       {
+        "lo": 32.0,
+        "loInc": false,
+        "grade": "severe",
+        "printed": ">32"
+       }
+      ]
+     }
+    },
+    {
+     "id": "rv_eda_i",
+     "label": "RV end-diastolic area index",
+     "unit": "cm²/m²",
+     "sex": false,
+     "printed": {
+      "*": [
+       "<14",
+       "≥14 to ≤15",
+       ">15 to ≤17",
+       ">17"
+      ]
+     },
+     "bands": {
+      "*": [
+       {
+        "hi": 14.0,
+        "hiInc": false,
+        "grade": "normal",
+        "printed": "<14"
+       },
+       {
+        "lo": 14.0,
+        "loInc": true,
+        "hi": 15.0,
+        "hiInc": true,
+        "grade": "mild",
+        "printed": "≥14 to ≤15"
+       },
+       {
+        "lo": 15.0,
+        "loInc": false,
+        "hi": 17.0,
+        "hiInc": true,
+        "grade": "moderate",
+        "printed": ">15 to ≤17"
+       },
+       {
+        "lo": 17.0,
+        "loInc": false,
+        "grade": "severe",
+        "printed": ">17"
+       }
+      ]
+     }
+    },
+    {
+     "id": "rv_3d_esv",
+     "label": "3D end-systolic volume",
+     "unit": "mL",
+     "sex": false,
+     "printed": {
+      "*": [
+       "<66",
+       "≥66 to ≤77",
+       ">77 to ≤89",
+       ">89"
+      ]
+     },
+     "bands": {
+      "*": [
+       {
+        "hi": 66.0,
+        "hiInc": false,
+        "grade": "normal",
+        "printed": "<66"
+       },
+       {
+        "lo": 66.0,
+        "loInc": true,
+        "hi": 77.0,
+        "hiInc": true,
+        "grade": "mild",
+        "printed": "≥66 to ≤77"
+       },
+       {
+        "lo": 77.0,
+        "loInc": false,
+        "hi": 89.0,
+        "hiInc": true,
+        "grade": "moderate",
+        "printed": ">77 to ≤89"
+       },
+       {
+        "lo": 89.0,
+        "loInc": false,
+        "grade": "severe",
+        "printed": ">89"
+       }
+      ]
+     }
+    },
+    {
+     "id": "rv_3d_esv_i",
+     "label": "3D end-systolic volume index",
+     "unit": "mL/m²",
+     "sex": false,
+     "printed": {
+      "*": [
+       "<41",
+       "≥41 to ≤48",
+       ">48 to ≤55",
+       ">55"
+      ]
+     },
+     "bands": {
+      "*": [
+       {
+        "hi": 41.0,
+        "hiInc": false,
+        "grade": "normal",
+        "printed": "<41"
+       },
+       {
+        "lo": 41.0,
+        "loInc": true,
+        "hi": 48.0,
+        "hiInc": true,
+        "grade": "mild",
+        "printed": "≥41 to ≤48"
+       },
+       {
+        "lo": 48.0,
+        "loInc": false,
+        "hi": 55.0,
+        "hiInc": true,
+        "grade": "moderate",
+        "printed": ">48 to ≤55"
+       },
+       {
+        "lo": 55.0,
+        "loInc": false,
+        "grade": "severe",
+        "printed": ">55"
+       }
+      ]
+     }
+    },
+    {
+     "id": "rv_3d_edv",
+     "label": "3D end-diastolic volume",
+     "unit": "mL",
+     "sex": false,
+     "printed": {
+      "*": [
+       "<130",
+       "≥130 to ≤150",
+       ">150 to ≤170",
+       ">170"
+      ]
+     },
+     "bands": {
+      "*": [
+       {
+        "hi": 130.0,
+        "hiInc": false,
+        "grade": "normal",
+        "printed": "<130"
+       },
+       {
+        "lo": 130.0,
+        "loInc": true,
+        "hi": 150.0,
+        "hiInc": true,
+        "grade": "mild",
+        "printed": "≥130 to ≤150"
+       },
+       {
+        "lo": 150.0,
+        "loInc": false,
+        "hi": 170.0,
+        "hiInc": true,
+        "grade": "moderate",
+        "printed": ">150 to ≤170"
+       },
+       {
+        "lo": 170.0,
+        "loInc": false,
+        "grade": "severe",
+        "printed": ">170"
+       }
+      ]
+     }
+    },
+    {
+     "id": "rv_3d_edv_i",
+     "label": "3D end-diastolic volume index",
+     "unit": "mL/m²",
+     "sex": false,
+     "printed": {
+      "*": [
+       "<90",
+       "≥90 to ≤103",
+       ">103 to ≤115",
+       ">115"
+      ]
+     },
+     "bands": {
+      "*": [
+       {
+        "hi": 90.0,
+        "hiInc": false,
+        "grade": "normal",
+        "printed": "<90"
+       },
+       {
+        "lo": 90.0,
+        "loInc": true,
+        "hi": 103.0,
+        "hiInc": true,
+        "grade": "mild",
+        "printed": "≥90 to ≤103"
+       },
+       {
+        "lo": 103.0,
+        "loInc": false,
+        "hi": 115.0,
+        "hiInc": true,
+        "grade": "moderate",
+        "printed": ">103 to ≤115"
+       },
+       {
+        "lo": 115.0,
+        "loInc": false,
+        "grade": "severe",
+        "printed": ">115"
+       }
+      ]
+     }
+    },
+    {
+     "id": "pa",
+     "label": "PA diameter",
+     "unit": "cm",
+     "sex": false,
+     "printed": {
+      "*": [
+       "<2.5",
+       "≥2.5 to ≤3.0",
+       ">3.0 to ≤3.5",
+       ">3.5"
+      ]
+     },
+     "bands": {
+      "*": [
+       {
+        "hi": 2.5,
+        "hiInc": false,
+        "grade": "normal",
+        "printed": "<2.5"
+       },
+       {
+        "lo": 2.5,
+        "loInc": true,
+        "hi": 3.0,
+        "hiInc": true,
+        "grade": "mild",
+        "printed": "≥2.5 to ≤3.0"
+       },
+       {
+        "lo": 3.0,
+        "loInc": false,
+        "hi": 3.5,
+        "hiInc": true,
+        "grade": "moderate",
+        "printed": ">3.0 to ≤3.5"
+       },
+       {
+        "lo": 3.5,
+        "loInc": false,
+        "grade": "severe",
+        "printed": ">3.5"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "rv_function",
+   "title": "RV function and haemodynamics",
+   "src": {
+    "img": "rv-function-1.png",
+    "guideline": "ASE 2025 · Right Heart (Table 1)",
+    "topic": "rv-function"
+   },
+   "grades": [
+    "normal",
+    "mild",
+    "moderate",
+    "severe"
+   ],
+   "note": "Strain: absolute values are shown. Footnote: resting peak TRV of ≥2.9, or ≥2.8 m/s with at least two adjunctive echocardiographic signs, suggests PH.",
+   "rows": [
+    {
+     "group": "RV systolic function"
+    },
+    {
+     "id": "tapse",
+     "label": "TAPSE",
+     "unit": "cm",
+     "sex": false,
+     "printed": {
+      "*": [
+       ">1.7",
+       "≤1.7 to ≥1.3",
+       "≤1.3 to >1.0",
+       "≤1.0"
+      ]
+     },
+     "bands": {
+      "*": [
+       {
+        "lo": 1.7,
+        "loInc": false,
+        "grade": "normal",
+        "printed": ">1.7"
+       },
+       {
+        "hi": 1.7,
+        "hiInc": true,
+        "lo": 1.3,
+        "loInc": true,
+        "grade": "mild",
+        "printed": "≤1.7 to ≥1.3"
+       },
+       {
+        "hi": 1.3,
+        "hiInc": true,
+        "lo": 1.0,
+        "loInc": false,
+        "grade": "moderate",
+        "printed": "≤1.3 to >1.0"
+       },
+       {
+        "hi": 1.0,
+        "hiInc": true,
+        "grade": "severe",
+        "printed": "≤1.0"
+       }
+      ]
+     }
+    },
+    {
+     "id": "rv_s",
+     "label": "Tissue Doppler S′ velocity",
+     "unit": "cm/s",
+     "sex": false,
+     "printed": {
+      "*": [
+       ">9.5",
+       "≤9.5 to ≥7.2",
+       "≤7.2 to > 5.0",
+       "≤5.0"
+      ]
+     },
+     "bands": {
+      "*": [
+       {
+        "lo": 9.5,
+        "loInc": false,
+        "grade": "normal",
+        "printed": ">9.5"
+       },
+       {
+        "hi": 9.5,
+        "hiInc": true,
+        "lo": 7.2,
+        "loInc": true,
+        "grade": "mild",
+        "printed": "≤9.5 to ≥7.2"
+       },
+       {
+        "hi": 7.2,
+        "hiInc": true,
+        "lo": 5.0,
+        "loInc": false,
+        "grade": "moderate",
+        "printed": "≤7.2 to > 5.0"
+       },
+       {
+        "hi": 5.0,
+        "hiInc": true,
+        "grade": "severe",
+        "printed": "≤5.0"
+       }
+      ]
+     }
+    },
+    {
+     "id": "rv_mpi_tdi",
+     "label": "Tissue Doppler RV MPI",
+     "unit": "",
+     "sex": false,
+     "printed": {
+      "*": [
+       "<0.55",
+       "≥0.55 to <0.62",
+       "≥0.62 to <0.70",
+       "≥0.70"
+      ]
+     },
+     "bands": {
+      "*": [
+       {
+        "hi": 0.55,
+        "hiInc": false,
+        "grade": "normal",
+        "printed": "<0.55"
+       },
+       {
+        "lo": 0.55,
+        "loInc": true,
+        "hi": 0.62,
+        "hiInc": false,
+        "grade": "mild",
+        "printed": "≥0.55 to <0.62"
+       },
+       {
+        "lo": 0.62,
+        "loInc": true,
+        "hi": 0.7,
+        "hiInc": false,
+        "grade": "moderate",
+        "printed": "≥0.62 to <0.70"
+       },
+       {
+        "lo": 0.7,
+        "loInc": true,
+        "grade": "severe",
+        "printed": "≥0.70"
+       }
+      ]
+     }
+    },
+    {
+     "id": "rv_mpi_pw",
+     "label": "Pulsed Doppler RV MPI",
+     "unit": "",
+     "sex": false,
+     "printed": {
+      "*": [
+       "<0.40",
+       "≥0.40 to <0.49",
+       "≥0.49 to <0.57",
+       "≥0.57"
+      ]
+     },
+     "bands": {
+      "*": [
+       {
+        "hi": 0.4,
+        "hiInc": false,
+        "grade": "normal",
+        "printed": "<0.40"
+       },
+       {
+        "lo": 0.4,
+        "loInc": true,
+        "hi": 0.49,
+        "hiInc": false,
+        "grade": "mild",
+        "printed": "≥0.40 to <0.49"
+       },
+       {
+        "lo": 0.49,
+        "loInc": true,
+        "hi": 0.57,
+        "hiInc": false,
+        "grade": "moderate",
+        "printed": "≥0.49 to <0.57"
+       },
+       {
+        "lo": 0.57,
+        "loInc": true,
+        "grade": "severe",
+        "printed": "≥0.57"
+       }
+      ]
+     }
+    },
+    {
+     "id": "rv_fac",
+     "label": "FAC",
+     "unit": "%",
+     "sex": false,
+     "printed": {
+      "*": [
+       ">35",
+       "≤35 to >29",
+       "≤29 to >22",
+       "≤22"
+      ]
+     },
+     "bands": {
+      "*": [
+       {
+        "lo": 35.0,
+        "loInc": false,
+        "grade": "normal",
+        "printed": ">35"
+       },
+       {
+        "hi": 35.0,
+        "hiInc": true,
+        "lo": 29.0,
+        "loInc": false,
+        "grade": "mild",
+        "printed": "≤35 to >29"
+       },
+       {
+        "hi": 29.0,
+        "hiInc": true,
+        "lo": 22.0,
+        "loInc": false,
+        "grade": "moderate",
+        "printed": "≤29 to >22"
+       },
+       {
+        "hi": 22.0,
+        "hiInc": true,
+        "grade": "severe",
+        "printed": "≤22"
+       }
+      ]
+     }
+    },
+    {
+     "id": "rv_3d_ef",
+     "label": "3D RVEF",
+     "unit": "%",
+     "sex": false,
+     "printed": {
+      "*": [
+       ">45",
+       "≤45 to <39",
+       "≤39 to ≥32",
+       "<32"
+      ]
+     },
+     "override": {
+      "mild": "≤45 to >39"
+     },
+     "issue": "Mild is printed “≤45 to <39”, which can't be right as written. We read it as above 39 up to 45, so 39 itself is moderate. Please confirm.",
+     "bands": {
+      "*": [
+       {
+        "lo": 45.0,
+        "loInc": false,
+        "grade": "normal",
+        "printed": ">45"
+       },
+       {
+        "hi": 45.0,
+        "hiInc": true,
+        "lo": 39.0,
+        "loInc": false,
+        "grade": "mild",
+        "printed": "≤45 to <39",
+        "read_as": "≤45 to >39"
+       },
+       {
+        "hi": 39.0,
+        "hiInc": true,
+        "lo": 32.0,
+        "loInc": true,
+        "grade": "moderate",
+        "printed": "≤39 to ≥32"
+       },
+       {
+        "hi": 32.0,
+        "hiInc": false,
+        "grade": "severe",
+        "printed": "<32"
+       }
+      ]
+     }
+    },
+    {
+     "id": "rv_fws",
+     "label": "RV longitudinal free wall strain (three segment)",
+     "unit": "%",
+     "sex": false,
+     "printed": {
+      "*": [
+       ">20",
+       "≤20 to <15",
+       "<15 to ≥11",
+       "<11"
+      ]
+     },
+     "absolute": true,
+     "override": {
+      "mild": "≤20 to ≥15"
+     },
+     "issue": "Mild is printed “≤20 to <15”, which can't be right as written. We read it as 15 up to 20. Moderate is printed “<15 to ≥11”. Please confirm.",
+     "bands": {
+      "*": [
+       {
+        "lo": 20.0,
+        "loInc": false,
+        "grade": "normal",
+        "printed": ">20"
+       },
+       {
+        "hi": 20.0,
+        "hiInc": true,
+        "lo": 15.0,
+        "loInc": true,
+        "grade": "mild",
+        "printed": "≤20 to <15",
+        "read_as": "≤20 to ≥15"
+       },
+       {
+        "hi": 15.0,
+        "hiInc": false,
+        "lo": 11.0,
+        "loInc": true,
+        "grade": "moderate",
+        "printed": "<15 to ≥11"
+       },
+       {
+        "hi": 11.0,
+        "hiInc": false,
+        "grade": "severe",
+        "printed": "<11"
+       }
+      ]
+     }
+    },
+    {
+     "id": "rv_gls",
+     "label": "RV longitudinal global strain (six segment)",
+     "unit": "%",
+     "sex": false,
+     "printed": {
+      "*": [
+       ">17",
+       "≤17 to >13",
+       "≤13 to >9",
+       "≤9"
+      ]
+     },
+     "absolute": true,
+     "bands": {
+      "*": [
+       {
+        "lo": 17.0,
+        "loInc": false,
+        "grade": "normal",
+        "printed": ">17"
+       },
+       {
+        "hi": 17.0,
+        "hiInc": true,
+        "lo": 13.0,
+        "loInc": false,
+        "grade": "mild",
+        "printed": "≤17 to >13"
+       },
+       {
+        "hi": 13.0,
+        "hiInc": true,
+        "lo": 9.0,
+        "loInc": false,
+        "grade": "moderate",
+        "printed": "≤13 to >9"
+       },
+       {
+        "hi": 9.0,
+        "hiInc": true,
+        "grade": "severe",
+        "printed": "≤9"
+       }
+      ]
+     }
+    },
+    {
+     "group": "RV diastolic function"
+    },
+    {
+     "id": "rv_ea",
+     "label": "RV E/A ratio",
+     "unit": "",
+     "sex": false,
+     "printed": {
+      "*": [
+       "≥0.8 to <2.0",
+       "<0.8",
+       "0.8 to 2.1",
+       ">2.1"
+      ]
+     },
+     "pattern": [
+      "Normal",
+      "Impaired relaxation",
+      "Pseudonormal",
+      "Restrictive"
+     ],
+     "issue": "Printed as filling patterns (impaired relaxation, pseudonormal, restrictive), not severity grades, and normal overlaps pseudonormal. The calculator will show the matching pattern(s) only, with no normal/abnormal verdict from E/A alone.",
+     "bands": {
+      "*": [
+       {
+        "lo": 0.8,
+        "loInc": true,
+        "hi": 2.0,
+        "hiInc": false,
+        "grade": "normal",
+        "printed": "≥0.8 to <2.0"
+       },
+       {
+        "hi": 0.8,
+        "hiInc": false,
+        "grade": "mild",
+        "printed": "<0.8"
+       },
+       {
+        "lo": 0.8,
+        "loInc": true,
+        "hi": 2.1,
+        "hiInc": true,
+        "round": 1,
+        "grade": "moderate",
+        "printed": "0.8 to 2.1"
+       },
+       {
+        "lo": 2.1,
+        "loInc": false,
+        "grade": "severe",
+        "printed": ">2.1"
+       }
+      ]
+     }
+    },
+    {
+     "id": "rv_ea_tdi",
+     "label": "RV e′/a′ ratio",
+     "unit": "",
+     "sex": false,
+     "printed": {
+      "*": [
+       "≥0.5 to <1.8",
+       "≥1.8 to ≤2.1",
+       ">2.1 to ≤2.4",
+       "≥2.5"
+      ]
+     },
+     "precision": 1,
+     "bands": {
+      "*": [
+       {
+        "lo": 0.5,
+        "loInc": true,
+        "hi": 1.8,
+        "hiInc": false,
+        "grade": "normal",
+        "printed": "≥0.5 to <1.8",
+        "round": 1
+       },
+       {
+        "lo": 1.8,
+        "loInc": true,
+        "hi": 2.1,
+        "hiInc": true,
+        "grade": "mild",
+        "printed": "≥1.8 to ≤2.1",
+        "round": 1
+       },
+       {
+        "lo": 2.1,
+        "loInc": false,
+        "hi": 2.4,
+        "hiInc": true,
+        "grade": "moderate",
+        "printed": ">2.1 to ≤2.4",
+        "round": 1
+       },
+       {
+        "lo": 2.5,
+        "loInc": true,
+        "grade": "severe",
+        "printed": "≥2.5",
+        "round": 1
+       }
+      ]
+     }
+    },
+    {
+     "id": "rv_e_e",
+     "label": "RV E/e′ ratio",
+     "unit": "",
+     "sex": false,
+     "printed": {
+      "*": [
+       "<6.0",
+       "≥6.0 to ≤7.3",
+       ">7.3 to ≤8.4",
+       "≥8.5"
+      ]
+     },
+     "precision": 1,
+     "bands": {
+      "*": [
+       {
+        "hi": 6.0,
+        "hiInc": false,
+        "grade": "normal",
+        "printed": "<6.0",
+        "round": 1
+       },
+       {
+        "lo": 6.0,
+        "loInc": true,
+        "hi": 7.3,
+        "hiInc": true,
+        "grade": "mild",
+        "printed": "≥6.0 to ≤7.3",
+        "round": 1
+       },
+       {
+        "lo": 7.3,
+        "loInc": false,
+        "hi": 8.4,
+        "hiInc": true,
+        "grade": "moderate",
+        "printed": ">7.3 to ≤8.4",
+        "round": 1
+       },
+       {
+        "lo": 8.5,
+        "loInc": true,
+        "grade": "severe",
+        "printed": "≥8.5",
+        "round": 1
+       }
+      ]
+     }
+    },
+    {
+     "id": "rv_dt",
+     "label": "Deceleration time",
+     "unit": "ms",
+     "sex": false,
+     "printed": {
+      "*": [
+       "≥120 to ≤230",
+       "≥87 to <120",
+       "≥57 to <87",
+       "≤57"
+      ]
+     },
+     "precision": 0,
+     "bands": {
+      "*": [
+       {
+        "lo": 120.0,
+        "loInc": true,
+        "hi": 230.0,
+        "hiInc": true,
+        "grade": "normal",
+        "printed": "≥120 to ≤230",
+        "round": 0
+       },
+       {
+        "lo": 87.0,
+        "loInc": true,
+        "hi": 120.0,
+        "hiInc": false,
+        "grade": "mild",
+        "printed": "≥87 to <120",
+        "round": 0
+       },
+       {
+        "lo": 57.0,
+        "loInc": true,
+        "hi": 87.0,
+        "hiInc": false,
+        "grade": "moderate",
+        "printed": "≥57 to <87",
+        "round": 0
+       },
+       {
+        "hi": 57.0,
+        "hiInc": true,
+        "grade": "severe",
+        "printed": "≤57",
+        "round": 0
+       }
+      ]
+     }
+    },
+    {
+     "group": "Haemodynamics"
+    },
+    {
+     "id": "trv",
+     "label": "TRV maximum",
+     "unit": "m/s",
+     "sex": false,
+     "printed": {
+      "*": [
+       "<2.8",
+       "≥2.8 to ≤3.1",
+       "≥3.2 to ≤3.5",
+       "≥3.6"
+      ]
+     },
+     "precision": 1,
+     "bands": {
+      "*": [
+       {
+        "hi": 2.8,
+        "hiInc": false,
+        "grade": "normal",
+        "printed": "<2.8",
+        "round": 1
+       },
+       {
+        "lo": 2.8,
+        "loInc": true,
+        "hi": 3.1,
+        "hiInc": true,
+        "grade": "mild",
+        "printed": "≥2.8 to ≤3.1",
+        "round": 1
+       },
+       {
+        "lo": 3.2,
+        "loInc": true,
+        "hi": 3.5,
+        "hiInc": true,
+        "grade": "moderate",
+        "printed": "≥3.2 to ≤3.5",
+        "round": 1
+       },
+       {
+        "lo": 3.6,
+        "loInc": true,
+        "grade": "severe",
+        "printed": "≥3.6",
+        "round": 1
+       }
+      ]
+     }
+    },
+    {
+     "id": "rvsp",
+     "label": "RVSP",
+     "unit": "mmHg",
+     "sex": false,
+     "printed": {
+      "*": [
+       "≤34",
+       "≥35 to ≤49",
+       "≥50 to ≤69",
+       "≥70"
+      ]
+     },
+     "precision": 0,
+     "bands": {
+      "*": [
+       {
+        "hi": 34.0,
+        "hiInc": true,
+        "grade": "normal",
+        "printed": "≤34",
+        "round": 0
+       },
+       {
+        "lo": 35.0,
+        "loInc": true,
+        "hi": 49.0,
+        "hiInc": true,
+        "grade": "mild",
+        "printed": "≥35 to ≤49",
+        "round": 0
+       },
+       {
+        "lo": 50.0,
+        "loInc": true,
+        "hi": 69.0,
+        "hiInc": true,
+        "grade": "moderate",
+        "printed": "≥50 to ≤69",
+        "round": 0
+       },
+       {
+        "lo": 70.0,
+        "loInc": true,
+        "grade": "severe",
+        "printed": "≥70",
+        "round": 0
+       }
+      ]
+     }
+    },
+    {
+     "id": "rap",
+     "label": "RAP",
+     "unit": "mmHg",
+     "sex": false,
+     "printed": {
+      "*": [
+       "≥0 to <5",
+       "≥5 to <10",
+       "≥10 to <15",
+       "≥15"
+      ]
+     },
+     "extra": [
+      "mean 3",
+      "mean 8",
+      "",
+      ""
+     ],
+     "bands": {
+      "*": [
+       {
+        "lo": 0.0,
+        "loInc": true,
+        "hi": 5.0,
+        "hiInc": false,
+        "grade": "normal",
+        "printed": "≥0 to <5"
+       },
+       {
+        "lo": 5.0,
+        "loInc": true,
+        "hi": 10.0,
+        "hiInc": false,
+        "grade": "mild",
+        "printed": "≥5 to <10"
+       },
+       {
+        "lo": 10.0,
+        "loInc": true,
+        "hi": 15.0,
+        "hiInc": false,
+        "grade": "moderate",
+        "printed": "≥10 to <15"
+       },
+       {
+        "lo": 15.0,
+        "loInc": true,
+        "grade": "severe",
+        "printed": "≥15"
+       }
+      ]
+     }
+    },
+    {
+     "id": "rvot_acct",
+     "label": "RVOT AccT",
+     "unit": "ms",
+     "sex": false,
+     "printed": {
+      "*": [
+       ">105",
+       "≥80 to ≤105",
+       "≥60 to <80",
+       "≤60"
+      ]
+     },
+     "precision": 0,
+     "bands": {
+      "*": [
+       {
+        "lo": 105.0,
+        "loInc": false,
+        "grade": "normal",
+        "printed": ">105",
+        "round": 0
+       },
+       {
+        "lo": 80.0,
+        "loInc": true,
+        "hi": 105.0,
+        "hiInc": true,
+        "grade": "mild",
+        "printed": "≥80 to ≤105",
+        "round": 0
+       },
+       {
+        "lo": 60.0,
+        "loInc": true,
+        "hi": 80.0,
+        "hiInc": false,
+        "grade": "moderate",
+        "printed": "≥60 to <80",
+        "round": 0
+       },
+       {
+        "hi": 60.0,
+        "hiInc": true,
+        "grade": "severe",
+        "printed": "≤60",
+        "round": 0
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "ra",
+   "title": "RA size",
+   "src": {
+    "img": "ra-size-1.png",
+    "guideline": "ASE 2025 · Right Heart (Table 1)",
+    "topic": "ra-size"
+   },
+   "grades": [
+    "normal",
+    "mild",
+    "moderate",
+    "severe"
+   ],
+   "rows": [
+    {
+     "group": "Chamber dimension"
+    },
+    {
+     "id": "ra_major",
+     "label": "RA major dimension",
+     "unit": "cm",
+     "sex": false,
+     "printed": {
+      "*": [
+       "<5.4",
+       "≥5.4 to ≤5.8",
+       ">5.8 to ≤6.3",
+       ">6.3"
+      ]
+     },
+     "bands": {
+      "*": [
+       {
+        "hi": 5.4,
+        "hiInc": false,
+        "grade": "normal",
+        "printed": "<5.4"
+       },
+       {
+        "lo": 5.4,
+        "loInc": true,
+        "hi": 5.8,
+        "hiInc": true,
+        "grade": "mild",
+        "printed": "≥5.4 to ≤5.8"
+       },
+       {
+        "lo": 5.8,
+        "loInc": false,
+        "hi": 6.3,
+        "hiInc": true,
+        "grade": "moderate",
+        "printed": ">5.8 to ≤6.3"
+       },
+       {
+        "lo": 6.3,
+        "loInc": false,
+        "grade": "severe",
+        "printed": ">6.3"
+       }
+      ]
+     }
+    },
+    {
+     "id": "ra_minor",
+     "label": "RA minor dimension",
+     "unit": "cm",
+     "sex": false,
+     "printed": {
+      "*": [
+       "<4.2",
+       "≥4.2 to ≤4.7",
+       ">4.7 to ≤5.1",
+       ">5.1"
+      ]
+     },
+     "bands": {
+      "*": [
+       {
+        "hi": 4.2,
+        "hiInc": false,
+        "grade": "normal",
+        "printed": "<4.2"
+       },
+       {
+        "lo": 4.2,
+        "loInc": true,
+        "hi": 4.7,
+        "hiInc": true,
+        "grade": "mild",
+        "printed": "≥4.2 to ≤4.7"
+       },
+       {
+        "lo": 4.7,
+        "loInc": false,
+        "hi": 5.1,
+        "hiInc": true,
+        "grade": "moderate",
+        "printed": ">4.7 to ≤5.1"
+       },
+       {
+        "lo": 5.1,
+        "loInc": false,
+        "grade": "severe",
+        "printed": ">5.1"
+       }
+      ]
+     }
+    },
+    {
+     "id": "ra_area",
+     "label": "RA area",
+     "unit": "cm²",
+     "sex": false,
+     "printed": {
+      "*": [
+       "<19",
+       "≥19 to ≤22",
+       ">22 to ≤24",
+       ">24"
+      ]
+     },
+     "bands": {
+      "*": [
+       {
+        "hi": 19.0,
+        "hiInc": false,
+        "grade": "normal",
+        "printed": "<19"
+       },
+       {
+        "lo": 19.0,
+        "loInc": true,
+        "hi": 22.0,
+        "hiInc": true,
+        "grade": "mild",
+        "printed": "≥19 to ≤22"
+       },
+       {
+        "lo": 22.0,
+        "loInc": false,
+        "hi": 24.0,
+        "hiInc": true,
+        "grade": "moderate",
+        "printed": ">22 to ≤24"
+       },
+       {
+        "lo": 24.0,
+        "loInc": false,
+        "grade": "severe",
+        "printed": ">24"
+       }
+      ]
+     }
+    },
+    {
+     "id": "ravi_disks",
+     "label": "RAV index (method of disks)",
+     "unit": "mL/m²",
+     "sex": false,
+     "printed": {
+      "*": [
+       "<30",
+       "≥30 to ≤36",
+       ">36 to ≤41",
+       ">41"
+      ]
+     },
+     "bands": {
+      "*": [
+       {
+        "hi": 30.0,
+        "hiInc": false,
+        "grade": "normal",
+        "printed": "<30"
+       },
+       {
+        "lo": 30.0,
+        "loInc": true,
+        "hi": 36.0,
+        "hiInc": true,
+        "grade": "mild",
+        "printed": "≥30 to ≤36"
+       },
+       {
+        "lo": 36.0,
+        "loInc": false,
+        "hi": 41.0,
+        "hiInc": true,
+        "grade": "moderate",
+        "printed": ">36 to ≤41"
+       },
+       {
+        "lo": 41.0,
+        "loInc": false,
+        "grade": "severe",
+        "printed": ">41"
+       }
+      ]
+     }
+    },
+    {
+     "id": "ravi_al",
+     "label": "RAV index (area-length method)",
+     "unit": "mL/m²",
+     "sex": false,
+     "printed": {
+      "*": [
+       "<33",
+       "≥33 to ≤38",
+       ">39 to ≤44",
+       ">44"
+      ]
+     },
+     "override": {
+      "moderate": ">38 to ≤44"
+     },
+     "issue": "Moderate is printed “>39 to ≤44” while mild ends at ≤38, so 39 itself is in neither column as written. Every other row of the table starts moderate where mild ends, so we read it as above 38 up to 44. Please confirm.",
+     "bands": {
+      "*": [
+       {
+        "hi": 33.0,
+        "hiInc": false,
+        "grade": "normal",
+        "printed": "<33"
+       },
+       {
+        "lo": 33.0,
+        "loInc": true,
+        "hi": 38.0,
+        "hiInc": true,
+        "grade": "mild",
+        "printed": "≥33 to ≤38"
+       },
+       {
+        "lo": 38.0,
+        "loInc": false,
+        "hi": 44.0,
+        "hiInc": true,
+        "grade": "moderate",
+        "printed": ">39 to ≤44",
+        "read_as": ">38 to ≤44"
+       },
+       {
+        "lo": 44.0,
+        "loInc": false,
+        "grade": "severe",
+        "printed": ">44"
+       }
+      ]
+     }
+    },
+    {
+     "id": "ra_3d_esvi",
+     "label": "RA end-systolic volume index (3D)",
+     "unit": "mL/m²",
+     "sex": false,
+     "printed": {
+      "*": [
+       "<42",
+       "≥42 to ≤49",
+       ">49 to ≤57",
+       ">57"
+      ]
+     },
+     "bands": {
+      "*": [
+       {
+        "hi": 42.0,
+        "hiInc": false,
+        "grade": "normal",
+        "printed": "<42"
+       },
+       {
+        "lo": 42.0,
+        "loInc": true,
+        "hi": 49.0,
+        "hiInc": true,
+        "grade": "mild",
+        "printed": "≥42 to ≤49"
+       },
+       {
+        "lo": 49.0,
+        "loInc": false,
+        "hi": 57.0,
+        "hiInc": true,
+        "grade": "moderate",
+        "printed": ">49 to ≤57"
+       },
+       {
+        "lo": 57.0,
+        "loInc": false,
+        "grade": "severe",
+        "printed": ">57"
+       }
+      ]
+     }
+    },
+    {
+     "id": "ra_3d_edvi",
+     "label": "RA end-diastolic volume index (3D)",
+     "unit": "mL/m²",
+     "sex": false,
+     "printed": {
+      "*": [
+       "<20",
+       "≥20 to ≤23",
+       ">23 to ≤27",
+       ">27"
+      ]
+     },
+     "bands": {
+      "*": [
+       {
+        "hi": 20.0,
+        "hiInc": false,
+        "grade": "normal",
+        "printed": "<20"
+       },
+       {
+        "lo": 20.0,
+        "loInc": true,
+        "hi": 23.0,
+        "hiInc": true,
+        "grade": "mild",
+        "printed": "≥20 to ≤23"
+       },
+       {
+        "lo": 23.0,
+        "loInc": false,
+        "hi": 27.0,
+        "hiInc": true,
+        "grade": "moderate",
+        "printed": ">23 to ≤27"
+       },
+       {
+        "lo": 27.0,
+        "loInc": false,
+        "grade": "severe",
+        "printed": ">27"
+       }
+      ]
+     }
+    }
+   ]
+  }
+ ],
+ "rules": [
+  {
+   "id": "ivc_rap",
+   "title": "IVC and RA pressure",
+   "src": {
+    "img": "ivc-dimensions-1.png",
+    "guideline": "ASE (EchoGuide IVC table)",
+    "topic": "ivc-dimensions"
+   },
+   "inputs": [
+    [
+     "ivc",
+     "IVC diameter",
+     "cm"
+    ],
+    [
+     "ivc_collapse",
+     "Collapse with sniff",
+     "%"
+    ]
+   ],
+   "printed": [
+    [
+     "IVC <2.1cm, >50% collapse with sniff",
+     "3 (0-5mmHg)"
+    ],
+    [
+     "IVC <2.1cm, <50% collapse with sniff  /  IVC >2.1cm, >50% collapse with sniff",
+     "8 (5-10mmHg)"
+    ],
+    [
+     "IVC >2.1cm, <50% collapse with sniff",
+     "15 (10-20mmHg)"
+    ]
+   ],
+   "logic": "small = IVC ≤2.1 cm; collapses = collapse >50%. small+collapses → 3 (0–5); small+not, or big+collapses → 8 (5–10); big+not → 15 (10–20).",
+   "issue": "The image prints “<2.1 cm” and “>2.1 cm”, so exactly 2.1 cm and exactly 50% aren't covered. We treat 2.1 cm as small (≤2.1, as in the ASE text) and exactly 50% as not collapsing (>50% needed). Please confirm."
+  },
+  {
+   "id": "aortic_root_age",
+   "title": "Normal aortic root diameter by age, sex and BSA",
+   "src": {
+    "img": "aorta-size-2.jpg",
+    "guideline": "ASE/EACVI 2015 · Thoracic Aorta (Tables 1–2)",
+    "topic": "aorta-size"
+   },
+   "ages": [
+    "15–29",
+    "30–39",
+    "40–49",
+    "50–59",
+    "60–69",
+    "≥70"
+   ],
+   "male": {
+    "bsa": 2.0,
+    "mean": [
+     3.3,
+     3.4,
+     3.5,
+     3.6,
+     3.7,
+     3.8
+    ],
+    "uln": [
+     3.7,
+     3.8,
+     3.9,
+     4.0,
+     4.1,
+     4.2
+    ]
+   },
+   "female": {
+    "bsa": 1.7,
+    "mean": [
+     2.9,
+     3.0,
+     3.2,
+     3.2,
+     3.3,
+     3.4
+    ],
+    "uln": [
+     3.3,
+     3.4,
+     3.6,
+     3.6,
+     3.7,
+     3.9
+    ]
+   },
+   "logic": "Shown for reference only. Since Nov 19 (Atul) the calculator grades the root and ascending aorta from Table 14 (mean + 2 SD) instead of this age/BSA table.",
+   "issue": ""
+  },
+  {
+   "id": "aortic_root_mean",
+   "title": "Aortic root dimensions in normal adults (mean ± SD)",
+   "src": {
+    "img": "aorta-size-1.png",
+    "guideline": "ASE/EACVI 2015 · Chamber Quantification (Table 14)",
+    "topic": "aorta-size"
+   },
+   "cols": [
+    "Men (cm)",
+    "Women (cm)",
+    "Men (cm/m²)",
+    "Women (cm/m²)"
+   ],
+   "rows": [
+    [
+     "Annulus",
+     "2.6 ± 0.3",
+     "2.3 ± 0.2",
+     "1.3 ± 0.1",
+     "1.3 ± 0.1"
+    ],
+    [
+     "Sinuses of Valsalva",
+     "3.4 ± 0.3",
+     "3.0 ± 0.3",
+     "1.7 ± 0.2",
+     "1.8 ± 0.2"
+    ],
+    [
+     "Sinotubular junction",
+     "2.9 ± 0.3",
+     "2.6 ± 0.3",
+     "1.5 ± 0.2",
+     "1.5 ± 0.2"
+    ],
+    [
+     "Proximal ascending aorta",
+     "3.0 ± 0.4",
+     "2.7 ± 0.4",
+     "1.5 ± 0.2",
+     "1.6 ± 0.3"
+    ]
+   ],
+   "uln": {
+    "ao_sinus": {
+     "row": "Sinuses of Valsalva",
+     "M": [
+      3.4,
+      0.3
+     ],
+     "F": [
+      3.0,
+      0.3
+     ]
+    },
+    "ao_asc": {
+     "row": "Proximal ascending aorta",
+     "M": [
+      3.0,
+      0.4
+     ],
+     "F": [
+      2.7,
+      0.4
+     ]
+    }
+   },
+   "grade_cm": {
+    "moderate": 4.5,
+    "severe": 5.0
+   },
+   "logic": "Aortic root (sinuses of Valsalva) and proximal ascending aorta, absolute diameter (leading edge, end-diastole), graded by sex (Atul, Nov 19). Upper limit of normal = mean + 2 SD: root 4.0 cm men, 3.6 cm women; ascending 3.8 cm men, 3.5 cm women. Below the ULN → not dilated; exactly at the ULN → borderline dilated (Atul, Nov 19). Above the ULN: mild up to 4.4 cm, moderate 4.5–4.9 cm, severe ≥5.0 cm. Without sex: ≥4.5 cm is graded (above both ULNs), below the women's ULN is not dilated, anything between needs sex.",
+   "issue": "Atul's grading table prints mild “up to 4.4” and moderate “4.5–4.9”, so a value such as 4.45 falls between them; the calculator treats everything below 4.5 as mild and below 5.0 as moderate. The annulus, sinotubular junction and indexed values aren't graded."
+  },
+  {
+   "id": "aortic_height_index",
+   "title": "Aortic height index (aortic size ÷ height) and risk",
+   "src": {
+    "img": "aorta-size-3.jpg",
+    "guideline": "ASE/EACVI 2015 · Thoracic Aorta",
+    "topic": "aorta-size"
+   },
+   "sizes": [
+    3.5,
+    4.0,
+    4.5,
+    5.0,
+    5.5,
+    6.0,
+    6.5,
+    7.0,
+    7.5,
+    8.0
+   ],
+   "heights": [
+    [
+     55,
+     1.4
+    ],
+    [
+     57,
+     1.45
+    ],
+    [
+     59,
+     1.5
+    ],
+    [
+     61,
+     1.55
+    ],
+    [
+     63,
+     1.6
+    ],
+    [
+     65,
+     1.65
+    ],
+    [
+     67,
+     1.7
+    ],
+    [
+     69,
+     1.75
+    ],
+    [
+     71,
+     1.8
+    ],
+    [
+     73,
+     1.85
+    ],
+    [
+     75,
+     1.9
+    ],
+    [
+     77,
+     1.95
+    ],
+    [
+     79,
+     2.0
+    ],
+    [
+     81,
+     2.05
+    ]
+   ],
+   "grid": [
+    [
+     "2.50y",
+     "2.86y",
+     "3.21o",
+     "3.57o",
+     "3.93o",
+     "4.29r",
+     "4.64r",
+     "5.00r",
+     "5.36r",
+     "5.71r"
+    ],
+    [
+     "2.41g",
+     "2.76y",
+     "3.10y",
+     "3.45o",
+     "3.79o",
+     "4.14r",
+     "4.48r",
+     "4.83r",
+     "5.17r",
+     "5.52r"
+    ],
+    [
+     "2.33g",
+     "2.67y",
+     "3.00y",
+     "3.33o",
+     "3.67o",
+     "4.00o",
+     "4.33r",
+     "4.67r",
+     "5.00r",
+     "5.33r"
+    ],
+    [
+     "2.26g",
+     "2.58y",
+     "2.90y",
+     "3.23o",
+     "3.55o",
+     "3.87o",
+     "4.19r",
+     "4.52r",
+     "4.84r",
+     "5.16r"
+    ],
+    [
+     "2.19g",
+     "2.50y",
+     "2.81y",
+     "3.13y",
+     "3.44o",
+     "3.75o",
+     "4.06o",
+     "4.38r",
+     "4.69r",
+     "5.00r"
+    ],
+    [
+     "2.12g",
+     "2.42g",
+     "2.73y",
+     "3.03y",
+     "3.33o",
+     "3.64o",
+     "3.94o",
+     "4.24r",
+     "4.55r",
+     "4.85r"
+    ],
+    [
+     "2.06g",
+     "2.35g",
+     "2.65y",
+     "2.94y",
+     "3.24o",
+     "3.53o",
+     "3.82o",
+     "4.12r",
+     "4.41r",
+     "4.71r"
+    ],
+    [
+     "2.00g",
+     "2.29g",
+     "2.57y",
+     "2.86y",
+     "3.14y",
+     "3.43o",
+     "3.71o",
+     "4.00o",
+     "4.29r",
+     "4.57r"
+    ],
+    [
+     "1.94g",
+     "2.22g",
+     "2.50y",
+     "2.78y",
+     "3.06y",
+     "3.33o",
+     "3.61o",
+     "3.89o",
+     "4.17r",
+     "4.44r"
+    ],
+    [
+     "1.89g",
+     "2.16g",
+     "2.43g",
+     "2.70y",
+     "2.97y",
+     "3.24o",
+     "3.51o",
+     "3.78o",
+     "4.05o",
+     "4.32r"
+    ],
+    [
+     "1.84g",
+     "2.11g",
+     "2.37g",
+     "2.63y",
+     "2.89y",
+     "3.16y",
+     "3.42o",
+     "3.68o",
+     "3.95o",
+     "4.21r"
+    ],
+    [
+     "1.79g",
+     "2.05g",
+     "2.31g",
+     "2.56y",
+     "2.82y",
+     "3.08y",
+     "3.33o",
+     "3.59o",
+     "3.85o",
+     "4.10r"
+    ],
+    [
+     "1.75g",
+     "2.00g",
+     "2.25g",
+     "2.50y",
+     "2.75y",
+     "3.00y",
+     "3.25o",
+     "3.50o",
+     "3.75o",
+     "4.00o"
+    ],
+    [
+     "1.71g",
+     "1.95g",
+     "2.20g",
+     "2.44y",
+     "2.68y",
+     "2.93y",
+     "3.17y",
+     "3.41o",
+     "3.66o",
+     "3.90o"
+    ]
+   ],
+   "zones": {
+    "g": "Low risk (~4% per year)",
+    "y": "Moderate risk (~7% per year)",
+    "o": "High risk (~12% per year)",
+    "r": "Severe risk (~18% per year)"
+   },
+   "cut": {
+    "y": 2.44,
+    "o": 3.21,
+    "r": 4.1
+   },
+   "logic": "Index = aortic size (cm) ÷ height (m), rounded to 2 decimals. Low ≤2.43, moderate 2.44–3.20, high 3.21–4.09, severe ≥4.10. These cut-offs were read off the colours and reproduce every one of the 140 cells.",
+   "issue": "The image shows colour zones, not cut-offs. The cut-offs above are inferred from the colours; the build checks them against every cell. Please confirm the colours were read correctly against the image."
+  },
+  {
+   "id": "diastology_2025",
+   "title": "LV diastolic function: grading and LAP estimation",
+   "src": {
+    "img": "lv-diastology-1.jpg",
+    "guideline": "ASE 2025 · Diastolic Function",
+    "topic": "lv-diastology"
+   },
+   "printed": [
+    [
+     "Step 1: reduced e′ (impaired relaxation)",
+     "e′ septal ≤6 cm/s or lateral ≤7 or average ≤6.5*"
+    ],
+    [
+     "Step 2: markers of LA/LV remodelling and elevated LAP",
+     "Average E/e′ >14 · LARS ≤18% · E/A ≤0.8* or ≥2 · LAVI >34 mL/m²¶"
+    ],
+    [
+     "Diastolic dysfunction present if",
+     "e′ reduced & ≥1 Step 2 marker, or e′ preserved but ≥2 Step 2 markers"
+    ],
+    [
+     "Grading variable 1: reduced e′",
+     "septal ≤6 or lateral ≤7 or average ≤6.5 cm/s*"
+    ],
+    [
+     "Grading variable 2: increased E/e′",
+     "septal ≥15 or lateral ≥13 or average ≥14"
+    ],
+    [
+     "Grading variable 3: increased TR velocity",
+     "≥2.8 m/s or PASP ≥35 mmHg"
+    ],
+    [
+     "All normal",
+     "Normal LAP → Normal DF"
+    ],
+    [
+     "Reduced e′ only",
+     "E/A ≤0.8 → Normal LAP → Grade 1; E/A >0.8 → LAP markers"
+    ],
+    [
+     "TR/PASP only, E/e′ only, or any 2 abnormal",
+     "LAP markers"
+    ],
+    [
+     "3 of the above",
+     "Increased LAP"
+    ],
+    [
+     "LAP markers",
+     "Pulmonary vein S/D ≤0.67 or LARS ≤18% or LAVI >34 mL/m²; alternatively IVRT ≤70 ms. ≥1 present → Increased LAP; none → Normal LAP. If none available or reliable: supplemental methods"
+    ],
+    [
+     "Increased LAP",
+     "E/A <2 → Grade 2 (mild/moderate ↑LAP); E/A ≥2 → Grade 3 (marked ↑LAP)"
+    ],
+    [
+     "Grade 1",
+     "If symptomatic → diastolic exercise echo (printed on the chart; the calculator doesn’t repeat it)"
+    ],
+    [
+     "Except in",
+     "MAC, MR, MS¶, atrial fibrillation, LVAD, non-cardiac PH, heart transplant, pericardial constriction"
+    ],
+    [
+     "Footnotes",
+     "* age-specific cutoffs can also be considered for reduced e′ or reduced E/A. ¶ after excluding LA enlargement in athletes, anaemia, AF/flutter and mitral valve disease; LV mass index >95 g/m² (women) or >115 g/m² (men) is another finding consistent with diastolic dysfunction."
+    ]
+   ],
+   "cut": {
+    "e_sept": 6,
+    "e_lat": 7,
+    "e_avg": 6.5,
+    "ee_sept": 15,
+    "ee_lat": 13,
+    "ee_avg": 14,
+    "ee_avg_step2": 14,
+    "trv": 2.8,
+    "pasp": 35,
+    "ea_low": 0.8,
+    "ea_high": 2,
+    "lars": 18,
+    "lavi": 34,
+    "pv_sd": 0.67,
+    "ivrt": 70
+   },
+   "exceptions": [
+    "MAC",
+    "MR",
+    "MS",
+    "atrial fibrillation",
+    "LVAD",
+    "non-cardiac PH",
+    "heart transplant",
+    "pericardial constriction"
+   ],
+   "logic": "Followed strictly (Atul, Nov 17): Step 1–2 first — dysfunction present if e′ is reduced with ≥1 Step 2 marker, or e′ is preserved or not available with ≥2. If not present, the result is normal diastolic function and the grading chart is not applied. If present, the grading chart is applied to the measurements entered; one that isn't entered is treated as not available, never as abnormal. LAP markers use whichever of PV S/D, LARS and LAVI are available; IVRT only if none of those is. Normal LAP gives Grade 1 when e′ is reduced; when e′ is not reduced but E/e′ or TR/PASP is increased, the chart doesn't say which grade follows (“Diastolic dysfunction – grade undetermined”). E/A missing where the chart needs it, or no LAP marker available → “Diastolic dysfunction – grade undetermined”. Values are compared exactly as printed.",
+   "issue": "Two readings need confirming: (1) after the LAP-marker box says “None” (normal LAP), we give Grade 1 if e′ is reduced and normal diastolic function if e′ is normal; the chart only draws Normal LAP above both. (2) Step 2 prints average E/e′ “>14” while the grading box prints “≥14”; we use each as printed, so E/e′ of exactly 14 counts for grading but not for the Step 2 screen."
+  },
+  {
+   "id": "lv_contrast",
+   "title": "LV diastolic volume/BSA with contrast",
+   "src": {
+    "img": "lv-size-and-function-1.png",
+    "guideline": "ASE/EACVI 2015 · Chamber Quantification",
+    "topic": "lv-size-and-function"
+   },
+   "uln": {
+    "M": 98,
+    "F": 83
+   },
+   "logic": "Atul, Nov 19: when the visitor marks the study as done with contrast, LV diastolic volume/BSA is compared with the contrast cut-offs printed on the LV table (98 mL/m² men, 83 mL/m² women) instead of the non-contrast bands. At or above the cut-off → “Dilated LV” (the cut-off itself counts as dilated, to be cautious); below → “Normal LV size”. No mild/moderate/severe grade. Nothing else changes with contrast.",
+   "issue": "A value exactly at the cut-off (98 men, 83 women) counts as dilated (Atul, Nov 19). The absolute LVEDV and the other LV rows keep the non-contrast table."
+  },
+  {
+   "id": "wase_sv_lln",
+   "title": "Stroke volume: WASE lower limits of normal (Doppler)",
+   "src": {
+    "guideline": "WASE Normal Values Study: Patel et al., J Am Soc Echocardiogr 2021;34:1077–85 (Table 3), doi:10.1016/j.echo.2021.05.012",
+    "topic": "lv-size-and-function"
+   },
+   "age_bands": [
+    40,
+    65
+   ],
+   "svi": {
+    "M": [
+     27.3,
+     24.6,
+     24.3
+    ],
+    "F": [
+     25.5,
+     24.2,
+     23.5
+    ]
+   },
+   "sv": {
+    "M": [
+     48.2,
+     45.1,
+     47.4
+    ],
+    "F": [
+     37.2,
+     42.1,
+     37.6
+    ]
+   },
+   "logic": "Atul, Nov 24: EchoGuide doesn't calculate stroke volume; the report's SV/SVi are shown as printed. An SVi (or, with no BSA, an SV) below the WASE Doppler lower limit of normal (2.5th percentile) for the sex and age group is flagged “below the WASE lower limit of normal (Doppler)”. Without age, the lowest limit for the sex is used (SVi 24.3 men, 23.5 women; SV 45.1 / 37.2 mL); without sex, the lower of the two. No upper limit (WASE gives none). Not an ASE guideline range: WASE is a reference study published in JASE.",
+   "issue": "Not from an ASE guideline image. The report's SV is assumed to be Doppler (LVOT); 2D and 3D limits differ (2D is about 26% lower). Under 18 years: no comparison."
+  },
+  {
+   "id": "lv_geometry",
+   "title": "LV geometry",
+   "src": {
+    "img": "lv-size-and-function-2.jpg",
+    "guideline": "ASE/EACVI 2015 · Chamber Quantification",
+    "topic": "lv-size-and-function"
+   },
+   "logic": "RWT = 2 × posterior wall thickness ÷ LV diastolic diameter. RWT >0.42 = increased. LV mass index >95 g/m² (women) or >115 g/m² (men) = increased. Normal mass + normal RWT → normal geometry; normal mass + RWT >0.42 → concentric remodelling; increased mass + RWT >0.42 → concentric hypertrophy; increased mass + RWT ≤0.42 → eccentric hypertrophy.",
+   "issue": "The figure's mass thresholds (95/115) match the linear-method mass index in the LV table, so geometry uses the linear-method LV mass index."
+  }
+ ],
+ "valves": [
+  {
+   "id": "as",
+   "title": "Aortic stenosis",
+   "topic": "aortic-stenosis",
+   "img": 0,
+   "guideline": "Stenosis tables on EchoGuide (link: ASE 2017 · Valvular Regurgitation)",
+   "src_title": "Table 3 · Recommendations for grading of AS severity",
+   "method": "favour",
+   "labels": {
+    "sclerosis": "No AS (aortic sclerosis column)",
+    "mild": "Mild",
+    "moderate": "Moderate",
+    "severe": "Severe"
+   },
+   "tone": {
+    "sclerosis": "normal",
+    "mild": "mild",
+    "moderate": "moderate",
+    "severe": "severe"
+   },
+   "grades": [
+    "sclerosis",
+    "mild",
+    "moderate",
+    "severe"
+   ],
+   "notes": [
+    "The AS table has no flowchart: an overall grade is given only when at least two parameters agree; otherwise the findings are summarised without a grade."
+   ],
+   "issue": "Peak velocity 4.0 m/s and mean gradient 40 mmHg are printed in both moderate and severe, so those exact values are reported as on the boundary. Velocity ratio uses the VTI ratio (DVI) if LVOT and AV VTI are given, otherwise LVOT/AV peak velocity.",
+   "rows": [
+    {
+     "id": "av_vmax",
+     "label": "Peak velocity",
+     "unit": "m/s",
+     "sex": false,
+     "bands": {
+      "*": [
+       {
+        "hi": 2.5,
+        "hiInc": true,
+        "grade": "sclerosis",
+        "printed": "≤2.5 m/s",
+        "read_as": "≤2.5"
+       },
+       {
+        "lo": 2.6,
+        "loInc": true,
+        "hi": 2.9,
+        "hiInc": true,
+        "round": 1,
+        "grade": "mild",
+        "printed": "2.6–2.9"
+       },
+       {
+        "lo": 3.0,
+        "loInc": true,
+        "hi": 4.0,
+        "hiInc": true,
+        "round": 1,
+        "grade": "moderate",
+        "printed": "3.0–4.0"
+       },
+       {
+        "lo": 4.0,
+        "loInc": true,
+        "grade": "severe",
+        "printed": "≥4.0"
+       }
+      ]
+     },
+     "printed": {
+      "*": [
+       "≤2.5 m/s",
+       "2.6–2.9",
+       "3.0–4.0",
+       "≥4.0"
+      ]
+     },
+     "labels": {
+      "sclerosis": "No AS (aortic sclerosis column)",
+      "mild": "Mild",
+      "moderate": "Moderate",
+      "severe": "Severe"
+     }
+    },
+    {
+     "id": "av_meangrad",
+     "label": "Mean gradient",
+     "unit": "mmHg",
+     "sex": false,
+     "bands": {
+      "*": [
+       {
+        "hi": 20.0,
+        "hiInc": false,
+        "grade": "mild",
+        "printed": "<20"
+       },
+       {
+        "lo": 20.0,
+        "loInc": true,
+        "hi": 40.0,
+        "hiInc": true,
+        "round": 0,
+        "grade": "moderate",
+        "printed": "20–40"
+       },
+       {
+        "lo": 40.0,
+        "loInc": true,
+        "grade": "severe",
+        "printed": "≥40"
+       }
+      ]
+     },
+     "printed": {
+      "*": [
+       "<20",
+       "20–40",
+       "≥40"
+      ]
+     },
+     "labels": {
+      "sclerosis": "No AS (aortic sclerosis column)",
+      "mild": "Mild",
+      "moderate": "Moderate",
+      "severe": "Severe"
+     }
+    },
+    {
+     "id": "ava",
+     "label": "AVA",
+     "unit": "cm²",
+     "sex": false,
+     "bands": {
+      "*": [
+       {
+        "lo": 1.5,
+        "loInc": false,
+        "grade": "mild",
+        "printed": "> 1.5",
+        "read_as": ">1.5"
+       },
+       {
+        "lo": 1.0,
+        "loInc": true,
+        "hi": 1.5,
+        "hiInc": true,
+        "round": 1,
+        "grade": "moderate",
+        "printed": "1.0–1.5"
+       },
+       {
+        "hi": 1.0,
+        "hiInc": false,
+        "grade": "severe",
+        "printed": "<1.0"
+       }
+      ]
+     },
+     "printed": {
+      "*": [
+       "> 1.5",
+       "1.0–1.5",
+       "<1.0"
+      ]
+     },
+     "labels": {
+      "sclerosis": "No AS (aortic sclerosis column)",
+      "mild": "Mild",
+      "moderate": "Moderate",
+      "severe": "Severe"
+     }
+    },
+    {
+     "id": "avai",
+     "label": "Indexed AVA",
+     "unit": "cm²/m²",
+     "sex": false,
+     "bands": {
+      "*": [
+       {
+        "lo": 0.85,
+        "loInc": false,
+        "grade": "mild",
+        "printed": ">0.85"
+       },
+       {
+        "lo": 0.6,
+        "loInc": true,
+        "hi": 0.85,
+        "hiInc": true,
+        "round": 2,
+        "grade": "moderate",
+        "printed": "0.60–0.85"
+       },
+       {
+        "hi": 0.6,
+        "hiInc": false,
+        "grade": "severe",
+        "printed": "<0.6"
+       }
+      ]
+     },
+     "printed": {
+      "*": [
+       ">0.85",
+       "0.60–0.85",
+       "<0.6"
+      ]
+     },
+     "labels": {
+      "sclerosis": "No AS (aortic sclerosis column)",
+      "mild": "Mild",
+      "moderate": "Moderate",
+      "severe": "Severe"
+     }
+    },
+    {
+     "id": "av_vr",
+     "label": "Velocity ratio",
+     "unit": "",
+     "sex": false,
+     "bands": {
+      "*": [
+       {
+        "lo": 0.5,
+        "loInc": false,
+        "grade": "mild",
+        "printed": "> 0.50",
+        "read_as": ">0.50"
+       },
+       {
+        "lo": 0.25,
+        "loInc": true,
+        "hi": 0.5,
+        "hiInc": true,
+        "round": 2,
+        "grade": "moderate",
+        "printed": "0.25–0.50"
+       },
+       {
+        "hi": 0.25,
+        "hiInc": false,
+        "grade": "severe",
+        "printed": "<0.25"
+       }
+      ]
+     },
+     "printed": {
+      "*": [
+       "> 0.50",
+       "0.25–0.50",
+       "<0.25"
+      ]
+     },
+     "labels": {
+      "sclerosis": "No AS (aortic sclerosis column)",
+      "mild": "Mild",
+      "moderate": "Moderate",
+      "severe": "Severe"
+     }
+    }
+   ]
+  },
+  {
+   "id": "ar",
+   "title": "Aortic regurgitation",
+   "topic": "aortic-regurgitation",
+   "img": 0,
+   "img_table": 1,
+   "guideline": "ASE 2017 · Valvular Regurgitation",
+   "src_title": "Algorithm (chronic AR by Doppler) and Table 11 · Grading the severity of chronic AR",
+   "method": "zoghbi",
+   "labels": {
+    "mild": "Mild",
+    "mod_low": "Moderate (mild–moderate)",
+    "mod_high": "Moderate (moderate–severe)",
+    "moderate": "Moderate",
+    "severe": "Severe"
+   },
+   "tone": {
+    "mild": "mild",
+    "mod_low": "moderate",
+    "mod_high": "moderate",
+    "moderate": "moderate",
+    "severe": "severe"
+   },
+   "mild": [
+    {
+     "t": "VC width < 0.3 cm",
+     "id": "ar_vcw",
+     "op": "<",
+     "v": 0.3
+    },
+    {
+     "t": "Central jet, width < 25% of LVOT",
+     "id": "ar_jet_lvot",
+     "op": "<",
+     "v": 25
+    },
+    {
+     "t": "Small or no flow convergence",
+     "id": "ar_conv",
+     "op": "==",
+     "v": 1
+    },
+    {
+     "t": "Soft or incomplete jet by CW",
+     "id": "ar_cw",
+     "op": "==",
+     "v": 1
+    },
+    {
+     "t": "PHT > 500 ms",
+     "id": "ar_pht",
+     "op": ">",
+     "v": 500
+    },
+    {
+     "t": "Normal LV size",
+     "derived": "lv_size_normal"
+    }
+   ],
+   "severe": [
+    {
+     "t": "Flail valve",
+     "id": "ar_flail",
+     "op": "==",
+     "v": 1
+    },
+    {
+     "t": "VC width > 0.6 cm",
+     "id": "ar_vcw",
+     "op": ">",
+     "v": 0.6
+    },
+    {
+     "t": "Central jet, width ≥ 65% of LVOT",
+     "id": "ar_jet_lvot",
+     "op": ">=",
+     "v": 65
+    },
+    {
+     "t": "Large flow convergence",
+     "id": "ar_conv",
+     "op": "==",
+     "v": 3
+    },
+    {
+     "t": "PHT < 200 ms",
+     "id": "ar_pht",
+     "op": "<",
+     "v": 200
+    },
+    {
+     "t": "Prominent holodiastolic flow reversal in the descending aorta",
+     "id": "ar_reversal",
+     "op": "==",
+     "v": 3
+    },
+    {
+     "t": "Enlarged LV with normal function",
+     "derived": "lv_enlarged_normal_fn"
+    }
+   ],
+   "quant_map": {
+    "mild": "Grade I",
+    "mod_low": "Grade II",
+    "mod_high": "Grade III",
+    "severe": "Grade IV"
+   },
+   "grade3_upgrade": "3 specific criteria for severe AR",
+   "notes": [
+    "Flowchart footnote: beware of limitations of colour flow assessment in eccentric AR jets; volumetric quantitation and integration of other parameters is advised."
+   ],
+   "issue": "Each specific criterion counts only when its measurement or finding is given; LV size comes from the LV results. Quantitative grade: RVol, RF and EROA each graded; if they disagree, no grade is given, unless ≥4 definitive criteria for severe stand with values on the same side, or Grade III and IV both lead to severe (Nov 17).",
+   "rows": [
+    {
+     "id": "ar_vcw",
+     "label": "Vena contracta width",
+     "unit": "cm",
+     "sex": false,
+     "bands": {
+      "*": [
+       {
+        "hi": 0.3,
+        "hiInc": false,
+        "grade": "mild",
+        "printed": "<0.3"
+       },
+       {
+        "lo": 0.3,
+        "loInc": true,
+        "hi": 0.6,
+        "hiInc": true,
+        "round": 1,
+        "grade": "moderate",
+        "printed": "0.3-0.6"
+       },
+       {
+        "lo": 0.6,
+        "loInc": false,
+        "grade": "severe",
+        "printed": ">0.6"
+       }
+      ]
+     },
+     "printed": {
+      "*": [
+       "<0.3",
+       "0.3-0.6",
+       ">0.6"
+      ]
+     },
+     "labels": {
+      "mild": "Mild",
+      "mod_low": "Moderate (mild–moderate)",
+      "mod_high": "Moderate (moderate–severe)",
+      "moderate": "Moderate",
+      "severe": "Severe"
+     }
+    },
+    {
+     "id": "ar_jet_lvot",
+     "label": "Jet width/LVOT width, central jets",
+     "unit": "%",
+     "sex": false,
+     "bands": {
+      "*": [
+       {
+        "hi": 25.0,
+        "hiInc": false,
+        "grade": "mild",
+        "printed": "<25"
+       },
+       {
+        "lo": 25.0,
+        "loInc": true,
+        "hi": 45.0,
+        "hiInc": true,
+        "round": 0,
+        "grade": "mod_low",
+        "printed": "25-45"
+       },
+       {
+        "lo": 46.0,
+        "loInc": true,
+        "hi": 64.0,
+        "hiInc": true,
+        "round": 0,
+        "grade": "mod_high",
+        "printed": "46-64"
+       },
+       {
+        "lo": 65.0,
+        "loInc": true,
+        "grade": "severe",
+        "printed": "≥65"
+       }
+      ]
+     },
+     "printed": {
+      "*": [
+       "<25",
+       "25-45",
+       "46-64",
+       "≥65"
+      ]
+     },
+     "labels": {
+      "mild": "Mild",
+      "mod_low": "Moderate (mild–moderate)",
+      "mod_high": "Moderate (moderate–severe)",
+      "moderate": "Moderate",
+      "severe": "Severe"
+     }
+    },
+    {
+     "id": "ar_jet_csa",
+     "label": "Jet CSA/LVOT CSA, central jets",
+     "unit": "%",
+     "sex": false,
+     "bands": {
+      "*": [
+       {
+        "hi": 5.0,
+        "hiInc": false,
+        "grade": "mild",
+        "printed": "<5"
+       },
+       {
+        "lo": 5.0,
+        "loInc": true,
+        "hi": 20.0,
+        "hiInc": true,
+        "round": 0,
+        "grade": "mod_low",
+        "printed": "5-20"
+       },
+       {
+        "lo": 21.0,
+        "loInc": true,
+        "hi": 59.0,
+        "hiInc": true,
+        "round": 0,
+        "grade": "mod_high",
+        "printed": "21-59"
+       },
+       {
+        "lo": 60.0,
+        "loInc": true,
+        "grade": "severe",
+        "printed": "≥60"
+       }
+      ]
+     },
+     "printed": {
+      "*": [
+       "<5",
+       "5-20",
+       "21-59",
+       "≥60"
+      ]
+     },
+     "labels": {
+      "mild": "Mild",
+      "mod_low": "Moderate (mild–moderate)",
+      "mod_high": "Moderate (moderate–severe)",
+      "moderate": "Moderate",
+      "severe": "Severe"
+     }
+    },
+    {
+     "id": "ar_pht",
+     "label": "Jet deceleration (PHT)",
+     "unit": "ms",
+     "sex": false,
+     "bands": {
+      "*": [
+       {
+        "lo": 500.0,
+        "loInc": false,
+        "grade": "mild",
+        "printed": "Slow, >500",
+        "read_as": ">500"
+       },
+       {
+        "lo": 200.0,
+        "loInc": true,
+        "hi": 500.0,
+        "hiInc": true,
+        "round": 0,
+        "grade": "moderate",
+        "printed": "Medium, 500-200",
+        "read_as": "200-500"
+       },
+       {
+        "hi": 200.0,
+        "hiInc": false,
+        "grade": "severe",
+        "printed": "Steep, <200",
+        "read_as": "<200"
+       }
+      ]
+     },
+     "printed": {
+      "*": [
+       "Slow, >500",
+       "Medium, 500-200",
+       "Steep, <200"
+      ]
+     },
+     "labels": {
+      "mild": "Mild",
+      "mod_low": "Moderate (mild–moderate)",
+      "mod_high": "Moderate (moderate–severe)",
+      "moderate": "Moderate",
+      "severe": "Severe"
+     }
+    },
+    {
+     "id": "ar_rvol",
+     "label": "Regurgitant volume",
+     "unit": "mL/beat",
+     "quant": true,
+     "sex": false,
+     "bands": {
+      "*": [
+       {
+        "hi": 30.0,
+        "hiInc": false,
+        "grade": "mild",
+        "printed": "<30"
+       },
+       {
+        "lo": 30.0,
+        "loInc": true,
+        "hi": 44.0,
+        "hiInc": true,
+        "round": 0,
+        "grade": "mod_low",
+        "printed": "30-44"
+       },
+       {
+        "lo": 45.0,
+        "loInc": true,
+        "hi": 59.0,
+        "hiInc": true,
+        "round": 0,
+        "grade": "mod_high",
+        "printed": "45-59"
+       },
+       {
+        "lo": 60.0,
+        "loInc": true,
+        "grade": "severe",
+        "printed": "≥60"
+       }
+      ]
+     },
+     "printed": {
+      "*": [
+       "<30",
+       "30-44",
+       "45-59",
+       "≥60"
+      ]
+     },
+     "labels": {
+      "mild": "Mild",
+      "mod_low": "Moderate (mild–moderate)",
+      "mod_high": "Moderate (moderate–severe)",
+      "moderate": "Moderate",
+      "severe": "Severe"
+     }
+    },
+    {
+     "id": "ar_rf",
+     "label": "Regurgitant fraction",
+     "unit": "%",
+     "quant": true,
+     "sex": false,
+     "bands": {
+      "*": [
+       {
+        "hi": 30.0,
+        "hiInc": false,
+        "grade": "mild",
+        "printed": "<30"
+       },
+       {
+        "lo": 30.0,
+        "loInc": true,
+        "hi": 39.0,
+        "hiInc": true,
+        "round": 0,
+        "grade": "mod_low",
+        "printed": "30-39"
+       },
+       {
+        "lo": 40.0,
+        "loInc": true,
+        "hi": 49.0,
+        "hiInc": true,
+        "round": 0,
+        "grade": "mod_high",
+        "printed": "40-49"
+       },
+       {
+        "lo": 50.0,
+        "loInc": true,
+        "grade": "severe",
+        "printed": "≥50"
+       }
+      ]
+     },
+     "printed": {
+      "*": [
+       "<30",
+       "30-39",
+       "40-49",
+       "≥50"
+      ]
+     },
+     "labels": {
+      "mild": "Mild",
+      "mod_low": "Moderate (mild–moderate)",
+      "mod_high": "Moderate (moderate–severe)",
+      "moderate": "Moderate",
+      "severe": "Severe"
+     }
+    },
+    {
+     "id": "ar_eroa",
+     "label": "EROA",
+     "unit": "cm²",
+     "quant": true,
+     "sex": false,
+     "bands": {
+      "*": [
+       {
+        "hi": 0.1,
+        "hiInc": false,
+        "grade": "mild",
+        "printed": "<0.10"
+       },
+       {
+        "lo": 0.1,
+        "loInc": true,
+        "hi": 0.19,
+        "hiInc": true,
+        "round": 2,
+        "grade": "mod_low",
+        "printed": "0.10-0.19"
+       },
+       {
+        "lo": 0.2,
+        "loInc": true,
+        "hi": 0.29,
+        "hiInc": true,
+        "round": 2,
+        "grade": "mod_high",
+        "printed": "0.20-0.29"
+       },
+       {
+        "lo": 0.3,
+        "loInc": true,
+        "grade": "severe",
+        "printed": "≥0.30"
+       }
+      ]
+     },
+     "printed": {
+      "*": [
+       "<0.10",
+       "0.10-0.19",
+       "0.20-0.29",
+       "≥0.30"
+      ]
+     },
+     "labels": {
+      "mild": "Mild",
+      "mod_low": "Moderate (mild–moderate)",
+      "mod_high": "Moderate (moderate–severe)",
+      "moderate": "Moderate",
+      "severe": "Severe"
+     }
+    }
+   ]
+  },
+  {
+   "id": "mr",
+   "title": "Mitral regurgitation",
+   "topic": "mitral-regurgitation",
+   "img": 0,
+   "img_table": 1,
+   "guideline": "ASE 2017 · Valvular Regurgitation",
+   "src_title": "Algorithm (chronic MR by Doppler) and Table 8 · Grading the severity of chronic MR",
+   "method": "zoghbi",
+   "labels": {
+    "mild": "Mild",
+    "mod_low": "Moderate (mild–moderate)",
+    "mod_high": "Moderate (moderate–severe)",
+    "moderate": "Moderate",
+    "severe": "Severe"
+   },
+   "tone": {
+    "mild": "mild",
+    "mod_low": "moderate",
+    "mod_high": "moderate",
+    "moderate": "moderate",
+    "severe": "severe"
+   },
+   "mild": [
+    {
+     "t": "Small, narrow central jet",
+     "id": "mr_jet",
+     "op": "==",
+     "v": 1
+    },
+    {
+     "t": "VCW ≤ 0.3 cm",
+     "id": "mr_vcw",
+     "op": "<=",
+     "v": 0.3
+    },
+    {
+     "t": "PISA radius absent or ≤ 0.3 cm at Nyquist 30-40 cm/s",
+     "id": "pisa_r",
+     "op": "<=",
+     "v": 0.3,
+     "nyquist": true
+    },
+    {
+     "t": "Mitral A wave dominant inflow",
+     "derived": "mv_a_dominant"
+    },
+    {
+     "t": "Soft or incomplete jet by CW Doppler",
+     "id": "mr_cw",
+     "op": "==",
+     "v": 1
+    },
+    {
+     "t": "Normal LV and LA size",
+     "derived": "lv_la_normal"
+    }
+   ],
+   "severe": [
+    {
+     "t": "Flail leaflet",
+     "id": "mr_flail",
+     "op": "==",
+     "v": 1
+    },
+    {
+     "t": "VCW ≥ 0.7 cm",
+     "id": "mr_vcw",
+     "op": ">=",
+     "v": 0.7
+    },
+    {
+     "t": "PISA radius ≥ 1.0 cm at Nyquist 30-40 cm/s",
+     "id": "pisa_r",
+     "op": ">=",
+     "v": 1.0,
+     "nyquist": true
+    },
+    {
+     "t": "Central large jet > 50% of LA area",
+     "id": "mr_jet",
+     "op": "==",
+     "v": 3
+    },
+    {
+     "t": "Pulmonary vein systolic flow reversal",
+     "id": "mr_pv",
+     "op": "==",
+     "v": 3
+    },
+    {
+     "t": "Enlarged LV with normal function",
+     "derived": "lv_enlarged_normal_fn"
+    }
+   ],
+   "quant_map": {
+    "mild": "Grade I",
+    "mod_low": "Grade II",
+    "mod_high": "Grade III",
+    "severe": "Grade IV"
+   },
+   "grade3_upgrade": "3 specific criteria for severe MR or elliptical orifice",
+   "upgrade_also": {
+    "t": "Elliptical orifice",
+    "id": "mr_elliptical",
+    "op": "==",
+    "v": 1
+   },
+   "notes": [
+    "Flowchart footnote: beware of underestimation of MR severity in eccentric, wall-impinging jets; quantitation is advised.",
+    "All values for EROA by PISA assume holosystolic MR; single-frame EROA by PISA and VCW overestimate non-holosystolic MR.",
+    "Regurgitant volume for severe MR may be lower in low-flow conditions; EROA ≥0.40 may be lower in secondary MR with an elliptical orifice."
+   ],
+   "issue": "Table 8 prints mild VCW as “<0.3” and moderate as “Intermediate”; the flowchart's mild criterion is “≤0.3”. We grade the VCW row as <0.3 mild, 0.3–<0.7 moderate, ≥0.7 severe, and use ≤0.3 for the mild criterion. Mitral A-wave dominance = E/A <1.",
+   "rows": [
+    {
+     "id": "mr_vcw",
+     "label": "Vena contracta width",
+     "unit": "cm",
+     "sex": false,
+     "bands": {
+      "*": [
+       {
+        "hi": 0.3,
+        "hiInc": false,
+        "grade": "mild",
+        "printed": "<0.3"
+       },
+       {
+        "lo": 0.3,
+        "loInc": true,
+        "hi": 0.7,
+        "hiInc": false,
+        "grade": "moderate",
+        "printed": "Intermediate",
+        "read_as": "≥0.3 to <0.7"
+       },
+       {
+        "lo": 0.7,
+        "loInc": true,
+        "grade": "severe",
+        "printed": "≥0.7 (>0.8 for biplane)",
+        "read_as": "≥0.7"
+       }
+      ]
+     },
+     "printed": {
+      "*": [
+       "<0.3",
+       "Intermediate",
+       "≥0.7 (>0.8 for biplane)"
+      ]
+     },
+     "labels": {
+      "mild": "Mild",
+      "mod_low": "Moderate (mild–moderate)",
+      "mod_high": "Moderate (moderate–severe)",
+      "moderate": "Moderate",
+      "severe": "Severe"
+     }
+    },
+    {
+     "id": "mr_eroa",
+     "label": "EROA, 2D PISA",
+     "unit": "cm²",
+     "quant": true,
+     "sex": false,
+     "bands": {
+      "*": [
+       {
+        "hi": 0.2,
+        "hiInc": false,
+        "grade": "mild",
+        "printed": "<0.20"
+       },
+       {
+        "lo": 0.2,
+        "loInc": true,
+        "hi": 0.29,
+        "hiInc": true,
+        "round": 2,
+        "grade": "mod_low",
+        "printed": "0.20-0.29"
+       },
+       {
+        "lo": 0.3,
+        "loInc": true,
+        "hi": 0.39,
+        "hiInc": true,
+        "round": 2,
+        "grade": "mod_high",
+        "printed": "0.30-0.39"
+       },
+       {
+        "lo": 0.4,
+        "loInc": true,
+        "grade": "severe",
+        "printed": "≥0.40"
+       }
+      ]
+     },
+     "printed": {
+      "*": [
+       "<0.20",
+       "0.20-0.29",
+       "0.30-0.39",
+       "≥0.40"
+      ]
+     },
+     "labels": {
+      "mild": "Mild",
+      "mod_low": "Moderate (mild–moderate)",
+      "mod_high": "Moderate (moderate–severe)",
+      "moderate": "Moderate",
+      "severe": "Severe"
+     }
+    },
+    {
+     "id": "mr_rvol",
+     "label": "Regurgitant volume",
+     "unit": "mL",
+     "quant": true,
+     "sex": false,
+     "bands": {
+      "*": [
+       {
+        "hi": 30.0,
+        "hiInc": false,
+        "grade": "mild",
+        "printed": "<30"
+       },
+       {
+        "lo": 30.0,
+        "loInc": true,
+        "hi": 44.0,
+        "hiInc": true,
+        "round": 0,
+        "grade": "mod_low",
+        "printed": "30-44"
+       },
+       {
+        "lo": 45.0,
+        "loInc": true,
+        "hi": 59.0,
+        "hiInc": true,
+        "round": 0,
+        "grade": "mod_high",
+        "printed": "45-59"
+       },
+       {
+        "lo": 60.0,
+        "loInc": true,
+        "grade": "severe",
+        "printed": "≥ 60",
+        "read_as": "≥60"
+       }
+      ]
+     },
+     "printed": {
+      "*": [
+       "<30",
+       "30-44",
+       "45-59",
+       "≥ 60"
+      ]
+     },
+     "labels": {
+      "mild": "Mild",
+      "mod_low": "Moderate (mild–moderate)",
+      "mod_high": "Moderate (moderate–severe)",
+      "moderate": "Moderate",
+      "severe": "Severe"
+     }
+    },
+    {
+     "id": "mr_rf",
+     "label": "Regurgitant fraction",
+     "unit": "%",
+     "quant": true,
+     "sex": false,
+     "bands": {
+      "*": [
+       {
+        "hi": 30.0,
+        "hiInc": false,
+        "grade": "mild",
+        "printed": "< 30",
+        "read_as": "<30"
+       },
+       {
+        "lo": 30.0,
+        "loInc": true,
+        "hi": 39.0,
+        "hiInc": true,
+        "round": 0,
+        "grade": "mod_low",
+        "printed": "30-39"
+       },
+       {
+        "lo": 40.0,
+        "loInc": true,
+        "hi": 49.0,
+        "hiInc": true,
+        "round": 0,
+        "grade": "mod_high",
+        "printed": "40-49"
+       },
+       {
+        "lo": 50.0,
+        "loInc": true,
+        "grade": "severe",
+        "printed": "≥50"
+       }
+      ]
+     },
+     "printed": {
+      "*": [
+       "< 30",
+       "30-39",
+       "40-49",
+       "≥50"
+      ]
+     },
+     "labels": {
+      "mild": "Mild",
+      "mod_low": "Moderate (mild–moderate)",
+      "mod_high": "Moderate (moderate–severe)",
+      "moderate": "Moderate",
+      "severe": "Severe"
+     }
+    }
+   ]
+  },
+  {
+   "id": "tr",
+   "title": "Tricuspid regurgitation",
+   "topic": "tricuspid-regurgitation",
+   "img": 0,
+   "img_table": 1,
+   "guideline": "ASE 2017 · Valvular Regurgitation",
+   "src_title": "Algorithm (chronic TR by Doppler) and Table 14 · Grading the severity of chronic TR",
+   "method": "most",
+   "labels": {
+    "mild": "Mild",
+    "mod_low": "Moderate (mild–moderate)",
+    "mod_high": "Moderate (moderate–severe)",
+    "moderate": "Moderate",
+    "severe": "Severe"
+   },
+   "tone": {
+    "mild": "mild",
+    "mod_low": "moderate",
+    "mod_high": "moderate",
+    "moderate": "moderate",
+    "severe": "severe"
+   },
+   "mild": [
+    {
+     "t": "Thin, small central color jet",
+     "id": "tr_jet",
+     "op": "==",
+     "v": 1
+    },
+    {
+     "t": "VC width <0.3 cm",
+     "id": "tr_vcw",
+     "op": "<",
+     "v": 0.3
+    },
+    {
+     "t": "PISA Radius <0.4 cm at Nyquist 30-40 cm/s",
+     "id": "tr_pisa_r",
+     "op": "<",
+     "v": 0.4,
+     "nyquist": true
+    },
+    {
+     "t": "Incomplete or faint CW jet",
+     "id": "tr_cw",
+     "op": "==",
+     "v": 1
+    },
+    {
+     "t": "Systolic dominant Hepatic vein flow",
+     "id": "tr_hv",
+     "op": "==",
+     "v": 1
+    },
+    {
+     "t": "Tricuspid A-wave dominant inflow",
+     "id": "tr_inflow",
+     "op": "==",
+     "v": 1
+    },
+    {
+     "t": "Normal RV/RA",
+     "derived": "rv_ra_normal"
+    }
+   ],
+   "severe": [
+    {
+     "t": "Dilated annulus with no valve coaptation or flail leaflet",
+     "id": "tr_flail",
+     "op": "==",
+     "v": 1
+    },
+    {
+     "t": "Large central jet > 50% of RA",
+     "id": "tr_jet",
+     "op": "==",
+     "v": 3
+    },
+    {
+     "t": "VC width ≥ 0.7 cm",
+     "id": "tr_vcw",
+     "op": ">=",
+     "v": 0.7
+    },
+    {
+     "t": "PISA radius > 0.9 cm at Nyquist 30-40cm/s",
+     "id": "tr_pisa_r",
+     "op": ">",
+     "v": 0.9,
+     "nyquist": true
+    },
+    {
+     "t": "Dense, triangular CW jet or sine wave pattern",
+     "id": "tr_cw",
+     "op": "==",
+     "v": 3
+    },
+    {
+     "t": "Systolic reversal of Hepatic vein flow",
+     "id": "tr_hv",
+     "op": "==",
+     "v": 3
+    },
+    {
+     "t": "Dilated RV with preserved function",
+     "derived": "rv_dilated_preserved"
+    }
+   ],
+   "most": "more than half",
+   "notes": [
+    "Flowchart footnote: clinical experience in quantitation of TR is much less than with mitral and aortic regurgitation."
+   ],
+   "issue": "(1) “Meets most specific criteria” = more than half: 4 of the 7 listed (Atul, Nov 16). (2) The flowchart boxes print EROA 0.2–0.4 moderate and >0.4 severe, while Table 14 prints 0.20–0.39 and ≥0.40; we use Table 14 throughout, so 0.40 is severe. (3) IVC: the table prints <2 cm and 2.1–2.5 cm, so 2.0 cm falls in a gap (reported as such).",
+   "rows": [
+    {
+     "id": "tr_vcw",
+     "label": "Vena contracta width",
+     "unit": "cm",
+     "quant": true,
+     "sex": false,
+     "bands": {
+      "*": [
+       {
+        "hi": 0.3,
+        "hiInc": false,
+        "grade": "mild",
+        "printed": "<0.3"
+       },
+       {
+        "lo": 0.3,
+        "loInc": true,
+        "hi": 0.69,
+        "hiInc": true,
+        "round": 2,
+        "grade": "moderate",
+        "printed": "0.3-0.69"
+       },
+       {
+        "lo": 0.7,
+        "loInc": true,
+        "grade": "severe",
+        "printed": "≥0.7"
+       }
+      ]
+     },
+     "printed": {
+      "*": [
+       "<0.3",
+       "0.3-0.69",
+       "≥0.7"
+      ]
+     },
+     "labels": {
+      "mild": "Mild",
+      "mod_low": "Moderate (mild–moderate)",
+      "mod_high": "Moderate (moderate–severe)",
+      "moderate": "Moderate",
+      "severe": "Severe"
+     }
+    },
+    {
+     "id": "tr_pisa_r",
+     "label": "PISA radius",
+     "unit": "cm",
+     "sex": false,
+     "bands": {
+      "*": [
+       {
+        "hi": 0.5,
+        "hiInc": true,
+        "grade": "mild",
+        "printed": "≤0.5"
+       },
+       {
+        "lo": 0.6,
+        "loInc": true,
+        "hi": 0.9,
+        "hiInc": true,
+        "round": 1,
+        "grade": "moderate",
+        "printed": "0.6-0.9"
+       },
+       {
+        "lo": 0.9,
+        "loInc": false,
+        "grade": "severe",
+        "printed": ">0.9"
+       }
+      ]
+     },
+     "printed": {
+      "*": [
+       "≤0.5",
+       "0.6-0.9",
+       ">0.9"
+      ]
+     },
+     "labels": {
+      "mild": "Mild",
+      "mod_low": "Moderate (mild–moderate)",
+      "mod_high": "Moderate (moderate–severe)",
+      "moderate": "Moderate",
+      "severe": "Severe"
+     }
+    },
+    {
+     "id": "tr_jet_area",
+     "label": "Colour flow jet area",
+     "unit": "cm²",
+     "only": "severe",
+     "sex": false,
+     "bands": {
+      "*": [
+       {
+        "lo": 10.0,
+        "loInc": false,
+        "grade": "severe",
+        "printed": ">10"
+       }
+      ]
+     },
+     "printed": {
+      "*": [
+       ">10"
+      ]
+     },
+     "labels": {
+      "mild": "Mild",
+      "mod_low": "Moderate (mild–moderate)",
+      "mod_high": "Moderate (moderate–severe)",
+      "moderate": "Moderate",
+      "severe": "Severe"
+     }
+    },
+    {
+     "id": "tr_eroa",
+     "label": "EROA",
+     "unit": "cm²",
+     "quant": true,
+     "sex": false,
+     "bands": {
+      "*": [
+       {
+        "hi": 0.2,
+        "hiInc": false,
+        "grade": "mild",
+        "printed": "<0.20"
+       },
+       {
+        "lo": 0.2,
+        "loInc": true,
+        "hi": 0.39,
+        "hiInc": true,
+        "round": 2,
+        "grade": "moderate",
+        "printed": "0.20-0.39"
+       },
+       {
+        "lo": 0.4,
+        "loInc": true,
+        "grade": "severe",
+        "printed": "≥0.40"
+       }
+      ]
+     },
+     "printed": {
+      "*": [
+       "<0.20",
+       "0.20-0.39",
+       "≥0.40"
+      ]
+     },
+     "labels": {
+      "mild": "Mild",
+      "mod_low": "Moderate (mild–moderate)",
+      "mod_high": "Moderate (moderate–severe)",
+      "moderate": "Moderate",
+      "severe": "Severe"
+     }
+    },
+    {
+     "id": "tr_rvol",
+     "label": "Regurgitant volume (2D PISA)",
+     "unit": "mL",
+     "quant": true,
+     "sex": false,
+     "bands": {
+      "*": [
+       {
+        "hi": 30.0,
+        "hiInc": false,
+        "grade": "mild",
+        "printed": "<30"
+       },
+       {
+        "lo": 30.0,
+        "loInc": true,
+        "hi": 44.0,
+        "hiInc": true,
+        "round": 0,
+        "grade": "moderate",
+        "printed": "30-44"
+       },
+       {
+        "lo": 45.0,
+        "loInc": true,
+        "grade": "severe",
+        "printed": "≥45"
+       }
+      ]
+     },
+     "printed": {
+      "*": [
+       "<30",
+       "30-44",
+       "≥45"
+      ]
+     },
+     "labels": {
+      "mild": "Mild",
+      "mod_low": "Moderate (mild–moderate)",
+      "mod_high": "Moderate (moderate–severe)",
+      "moderate": "Moderate",
+      "severe": "Severe"
+     }
+    },
+    {
+     "id": "ivc",
+     "label": "Inferior vena cava diameter",
+     "unit": "cm",
+     "context": true,
+     "sex": false,
+     "bands": {
+      "*": [
+       {
+        "hi": 2.0,
+        "hiInc": false,
+        "grade": "mild",
+        "printed": "Normal < 2 cm",
+        "read_as": "<2"
+       },
+       {
+        "lo": 2.1,
+        "loInc": true,
+        "hi": 2.5,
+        "hiInc": true,
+        "round": 1,
+        "grade": "moderate",
+        "printed": "Normal or mildly dilated 2.1- 2.5 cm",
+        "read_as": "2.1-2.5"
+       },
+       {
+        "lo": 2.5,
+        "loInc": false,
+        "grade": "severe",
+        "printed": "Dilated > 2.5 cm",
+        "read_as": ">2.5"
+       }
+      ]
+     },
+     "printed": {
+      "*": [
+       "Normal < 2 cm",
+       "Normal or mildly dilated 2.1- 2.5 cm",
+       "Dilated > 2.5 cm"
+      ]
+     },
+     "labels": {
+      "mild": "Mild",
+      "mod_low": "Moderate (mild–moderate)",
+      "mod_high": "Moderate (moderate–severe)",
+      "moderate": "Moderate",
+      "severe": "Severe"
+     }
+    },
+    {
+     "id": "tv_e",
+     "label": "Tricuspid inflow E velocity",
+     "unit": "m/s",
+     "only": "severe",
+     "context": true,
+     "sex": false,
+     "bands": {
+      "*": [
+       {
+        "lo": 1.0,
+        "loInc": false,
+        "grade": "severe",
+        "printed": "E-wave >1.0 m/sec",
+        "read_as": ">1.0"
+       }
+      ]
+     },
+     "printed": {
+      "*": [
+       "E-wave >1.0 m/sec"
+      ]
+     },
+     "labels": {
+      "mild": "Mild",
+      "mod_low": "Moderate (mild–moderate)",
+      "mod_high": "Moderate (moderate–severe)",
+      "moderate": "Moderate",
+      "severe": "Severe"
+     }
+    }
+   ]
+  },
+  {
+   "id": "pr",
+   "title": "Pulmonic regurgitation",
+   "topic": "pulmonic-regurgitation",
+   "img": 0,
+   "guideline": "ASE 2017 · Valvular Regurgitation",
+   "src_title": "Algorithm (chronic PR by colour Doppler)",
+   "method": "most",
+   "labels": {
+    "mild": "Mild",
+    "mod_low": "Moderate (mild–moderate)",
+    "mod_high": "Moderate (moderate–severe)",
+    "moderate": "Moderate",
+    "severe": "Severe"
+   },
+   "tone": {
+    "mild": "mild",
+    "mod_low": "moderate",
+    "mod_high": "moderate",
+    "moderate": "moderate",
+    "severe": "severe"
+   },
+   "mild": [
+    {
+     "t": "Small Jet, with narrow width",
+     "id": "pr_jet",
+     "op": "==",
+     "v": 1
+    },
+    {
+     "t": "Soft or faint CW jet",
+     "id": "pr_cw",
+     "op": "==",
+     "v": 1
+    },
+    {
+     "t": "Slow deceleration time",
+     "id": "pr_decel",
+     "op": "==",
+     "v": 1
+    },
+    {
+     "t": "Normal RV Size",
+     "derived": "rv_size_normal"
+    }
+   ],
+   "severe": [
+    {
+     "t": "Jet width/Annulus ≥ 70%",
+     "id": "pr_jet_annulus",
+     "op": ">=",
+     "v": 70
+    },
+    {
+     "t": "Dense jet, PHT < 100 ms",
+     "id": "pr_pht",
+     "op": "<",
+     "v": 100
+    },
+    {
+     "t": "Early termination of PR flow",
+     "id": "pr_early_term",
+     "op": "==",
+     "v": 1
+    },
+    {
+     "t": "Diastolic flow reversal in PA branches",
+     "id": "pr_pa_reversal",
+     "op": "==",
+     "v": 1
+    },
+    {
+     "t": "Dilated RV with NL function",
+     "derived": "rv_dilated_preserved"
+    }
+   ],
+   "most": "more than half",
+   "notes": [
+    "Flowchart footnote: clinical experience in quantitation of PR is sparse."
+   ],
+   "issue": "“Meets most specific criteria” = more than half: 3 of the 4 mild, or 3 of the 5 severe (Atul, Nov 16).",
+   "rows": [
+    {
+     "id": "pr_jet_annulus",
+     "label": "Jet width/annulus",
+     "unit": "%",
+     "only": "severe",
+     "sex": false,
+     "bands": {
+      "*": [
+       {
+        "lo": 70.0,
+        "loInc": true,
+        "grade": "severe",
+        "printed": "≥ 70%",
+        "read_as": "≥70"
+       }
+      ]
+     },
+     "printed": {
+      "*": [
+       "≥ 70%"
+      ]
+     },
+     "labels": {
+      "mild": "Mild",
+      "mod_low": "Moderate (mild–moderate)",
+      "mod_high": "Moderate (moderate–severe)",
+      "moderate": "Moderate",
+      "severe": "Severe"
+     }
+    },
+    {
+     "id": "pr_pht",
+     "label": "PR pressure half-time",
+     "unit": "ms",
+     "only": "severe",
+     "sex": false,
+     "bands": {
+      "*": [
+       {
+        "hi": 100.0,
+        "hiInc": false,
+        "grade": "severe",
+        "printed": "PHT < 100 ms",
+        "read_as": "<100"
+       }
+      ]
+     },
+     "printed": {
+      "*": [
+       "PHT < 100 ms"
+      ]
+     },
+     "labels": {
+      "mild": "Mild",
+      "mod_low": "Moderate (mild–moderate)",
+      "mod_high": "Moderate (moderate–severe)",
+      "moderate": "Moderate",
+      "severe": "Severe"
+     }
+    },
+    {
+     "id": "pr_rf",
+     "label": "Regurgitant fraction",
+     "unit": "%",
+     "quant": true,
+     "sex": false,
+     "bands": {
+      "*": [
+       {
+        "hi": 20.0,
+        "hiInc": false,
+        "grade": "mild",
+        "printed": "RF <20%",
+        "read_as": "<20"
+       },
+       {
+        "lo": 20.0,
+        "loInc": true,
+        "hi": 40.0,
+        "hiInc": true,
+        "round": 0,
+        "grade": "moderate",
+        "printed": "RF 20-40%",
+        "read_as": "20-40"
+       },
+       {
+        "lo": 40.0,
+        "loInc": false,
+        "grade": "severe",
+        "printed": "RF >40%",
+        "read_as": ">40"
+       }
+      ]
+     },
+     "printed": {
+      "*": [
+       "RF <20%",
+       "RF 20-40%",
+       "RF >40%"
+      ]
+     },
+     "labels": {
+      "mild": "Mild",
+      "mod_low": "Moderate (mild–moderate)",
+      "mod_high": "Moderate (moderate–severe)",
+      "moderate": "Moderate",
+      "severe": "Severe"
+     }
+    }
+   ]
+  },
+  {
+   "id": "ms",
+   "title": "Mitral stenosis",
+   "topic": "mitral-stenosis",
+   "img": 0,
+   "guideline": "Stenosis tables on EchoGuide (link: ASE 2017 · Valvular Regurgitation)",
+   "src_title": "Mitral stenosis severity (specific and supportive findings)",
+   "method": "favour",
+   "labels": {
+    "mild": "Mild",
+    "moderate": "Moderate",
+    "severe": "Severe"
+   },
+   "tone": {
+    "mild": "mild",
+    "moderate": "moderate",
+    "severe": "severe"
+   },
+   "notes": [
+    "Valve area is the specific finding; mean gradient and PA pressure are supportive. The mean gradient footnote: at heart rates between 60 and 80 bpm in sinus rhythm."
+   ],
+   "issue": "Valve area uses MVA entered directly, otherwise MVA by pressure half-time. Pulmonary artery pressure uses the PASP/RVSP entered or calculated.",
+   "rows": [
+    {
+     "id": "mva",
+     "label": "Valve area",
+     "unit": "cm²",
+     "specific": true,
+     "sex": false,
+     "bands": {
+      "*": [
+       {
+        "lo": 1.5,
+        "loInc": false,
+        "grade": "mild",
+        "printed": ">1.5"
+       },
+       {
+        "lo": 1.0,
+        "loInc": true,
+        "hi": 1.5,
+        "hiInc": true,
+        "round": 1,
+        "grade": "moderate",
+        "printed": "1.0–1.5"
+       },
+       {
+        "hi": 1.0,
+        "hiInc": false,
+        "grade": "severe",
+        "printed": "<1.0"
+       }
+      ]
+     },
+     "printed": {
+      "*": [
+       ">1.5",
+       "1.0–1.5",
+       "<1.0"
+      ]
+     },
+     "labels": {
+      "mild": "Mild",
+      "moderate": "Moderate",
+      "severe": "Severe"
+     }
+    },
+    {
+     "id": "ms_meangrad",
+     "label": "Mean gradient",
+     "unit": "mmHg",
+     "sex": false,
+     "bands": {
+      "*": [
+       {
+        "hi": 5.0,
+        "hiInc": false,
+        "grade": "mild",
+        "printed": "<5"
+       },
+       {
+        "lo": 5.0,
+        "loInc": true,
+        "hi": 10.0,
+        "hiInc": true,
+        "round": 0,
+        "grade": "moderate",
+        "printed": "5–10"
+       },
+       {
+        "lo": 10.0,
+        "loInc": false,
+        "grade": "severe",
+        "printed": ">10"
+       }
+      ]
+     },
+     "printed": {
+      "*": [
+       "<5",
+       "5–10",
+       ">10"
+      ]
+     },
+     "labels": {
+      "mild": "Mild",
+      "moderate": "Moderate",
+      "severe": "Severe"
+     }
+    },
+    {
+     "id": "ms_pap",
+     "label": "Pulmonary artery pressure",
+     "unit": "mmHg",
+     "source": "pasp",
+     "context": true,
+     "sex": false,
+     "bands": {
+      "*": [
+       {
+        "hi": 30.0,
+        "hiInc": false,
+        "grade": "mild",
+        "printed": "<30"
+       },
+       {
+        "lo": 30.0,
+        "loInc": true,
+        "hi": 50.0,
+        "hiInc": true,
+        "round": 0,
+        "grade": "moderate",
+        "printed": "30–50"
+       },
+       {
+        "lo": 50.0,
+        "loInc": false,
+        "grade": "severe",
+        "printed": ">50"
+       }
+      ]
+     },
+     "printed": {
+      "*": [
+       "<30",
+       "30–50",
+       ">50"
+      ]
+     },
+     "labels": {
+      "mild": "Mild",
+      "moderate": "Moderate",
+      "severe": "Severe"
+     }
+    }
+   ]
+  },
+  {
+   "id": "ts",
+   "title": "Tricuspid stenosis",
+   "topic": "tricuspid-stenosis",
+   "img": 0,
+   "guideline": "Stenosis tables on EchoGuide (link: ASE 2017 · Valvular Regurgitation)",
+   "src_title": "Findings of haemodynamically significant tricuspid stenosis",
+   "method": "findings",
+   "verdict_yes": "Consistent with haemodynamically significant TS",
+   "verdict_no": "No specific finding of significant TS",
+   "findings": [
+    {
+     "t": "Mean pressure gradient ≥5 mmHg",
+     "id": "ts_meangrad",
+     "op": ">=",
+     "v": 5
+    },
+    {
+     "t": "Inflow time–velocity integral >60 cm",
+     "id": "ts_vti",
+     "op": ">",
+     "v": 60
+    },
+    {
+     "t": "T½ ≥190 ms",
+     "id": "ts_pht",
+     "op": ">=",
+     "v": 190
+    },
+    {
+     "t": "Valve area by continuity equation ≤1 cm²",
+     "id": "ts_area",
+     "op": "<=",
+     "v": 1
+    }
+   ],
+   "supportive": [
+    {
+     "t": "Enlarged right atrium ≥moderate",
+     "derived": "ra_moderate_plus"
+    },
+    {
+     "t": "Dilated inferior vena cava",
+     "derived": "ivc_dilated"
+    }
+   ],
+   "notes": [],
+   "issue": "The image has no title. Any one specific finding is reported as consistent with significant TS. “Dilated IVC” is taken as >2.1 cm, as in the IVC/RA pressure table.",
+   "rows": []
+  },
+  {
+   "id": "pav",
+   "title": "Prosthetic aortic valve",
+   "topic": "prosthetic-av-stenosis",
+   "img": 0,
+   "img_table": 1,
+   "guideline": "ASE 2024 · Prosthetic Valves",
+   "src_title": "Table 5 · Doppler parameters of prosthetic aortic valves, and the jet velocity >3 m/s flowchart",
+   "method": "pav",
+   "labels": {
+    "normal": "Normal",
+    "possible": "Possible stenosis",
+    "significant": "Suggests significant stenosis"
+   },
+   "tone": {
+    "normal": "normal",
+    "possible": "moderate",
+    "significant": "severe"
+   },
+   "algo": {
+    "early": {
+     "at": 100,
+     "at_et": 0.37
+    },
+    "dvi_normal": 0.3,
+    "dvi_low": 0.25
+   },
+   "notes": [
+    "Significant stenosis should meet at least one flow-dependent (velocity, mean gradient) and one flow-independent (EOA or DVI) parameter.",
+    "Valve stenosis is further substantiated by EOA compared with reference values for the same valve type and size. TAVI change-from-baseline criteria aren't calculated here."
+   ],
+   "issue": "(1) The flowchart (used when peak velocity >3 m/s) uses DVI ≥0.30 / 0.29–0.25 / <0.25, while Table 5 uses >0.35 / 0.25–0.35 / <0.25; each is used as printed in its own place. (2) The flowchart doesn't draw early peak with DVI <0.25, or late peak with DVI ≥0.30; those give “not covered by the flowchart”. (3) Early peak = AT <100 ms and/or AT/ET <0.37 (whichever is given).",
+   "rows": [
+    {
+     "id": "pav_at",
+     "label": "Acceleration time",
+     "unit": "ms",
+     "flow": "contour",
+     "sex": false,
+     "bands": {
+      "*": [
+       {
+        "hi": 80.0,
+        "hiInc": false,
+        "grade": "normal",
+        "printed": "<80"
+       },
+       {
+        "lo": 80.0,
+        "loInc": true,
+        "hi": 100.0,
+        "hiInc": true,
+        "round": 0,
+        "grade": "possible",
+        "printed": "80-100"
+       },
+       {
+        "lo": 100.0,
+        "loInc": false,
+        "grade": "significant",
+        "printed": ">100"
+       }
+      ]
+     },
+     "printed": {
+      "*": [
+       "<80",
+       "80-100",
+       ">100"
+      ]
+     },
+     "labels": {
+      "normal": "Normal",
+      "possible": "Possible stenosis",
+      "significant": "Suggests significant stenosis"
+     }
+    },
+    {
+     "id": "pav_at_et",
+     "label": "Acceleration time/LV ejection time",
+     "unit": "",
+     "flow": "contour",
+     "sex": false,
+     "bands": {
+      "*": [
+       {
+        "hi": 0.32,
+        "hiInc": false,
+        "grade": "normal",
+        "printed": "<0.32"
+       },
+       {
+        "lo": 0.32,
+        "loInc": true,
+        "hi": 0.37,
+        "hiInc": true,
+        "round": 2,
+        "grade": "possible",
+        "printed": "0.32-0.37"
+       },
+       {
+        "lo": 0.37,
+        "loInc": false,
+        "grade": "significant",
+        "printed": ">0.37"
+       }
+      ]
+     },
+     "printed": {
+      "*": [
+       "<0.32",
+       "0.32-0.37",
+       ">0.37"
+      ]
+     },
+     "labels": {
+      "normal": "Normal",
+      "possible": "Possible stenosis",
+      "significant": "Suggests significant stenosis"
+     }
+    },
+    {
+     "id": "pav_vmax",
+     "label": "Peak velocity",
+     "unit": "m/s",
+     "precision": 1,
+     "flow": "dependent",
+     "sex": false,
+     "bands": {
+      "*": [
+       {
+        "hi": 3.0,
+        "hiInc": false,
+        "grade": "normal",
+        "printed": "<3",
+        "round": 1
+       },
+       {
+        "lo": 3.0,
+        "loInc": true,
+        "hi": 4.0,
+        "hiInc": true,
+        "round": 1,
+        "grade": "possible",
+        "printed": "3-4"
+       },
+       {
+        "lo": 4.0,
+        "loInc": true,
+        "grade": "significant",
+        "printed": "≥4",
+        "round": 1
+       }
+      ]
+     },
+     "printed": {
+      "*": [
+       "<3",
+       "3-4",
+       "≥4"
+      ]
+     },
+     "labels": {
+      "normal": "Normal",
+      "possible": "Possible stenosis",
+      "significant": "Suggests significant stenosis"
+     }
+    },
+    {
+     "id": "pav_meangrad",
+     "label": "Mean gradient (SAVR)",
+     "unit": "mmHg",
+     "flow": "dependent",
+     "sex": false,
+     "bands": {
+      "*": [
+       {
+        "hi": 20.0,
+        "hiInc": false,
+        "grade": "normal",
+        "printed": "<20"
+       },
+       {
+        "lo": 20.0,
+        "loInc": true,
+        "hi": 34.0,
+        "hiInc": true,
+        "round": 0,
+        "grade": "possible",
+        "printed": "20-34"
+       },
+       {
+        "lo": 35.0,
+        "loInc": true,
+        "grade": "significant",
+        "printed": "≥35"
+       }
+      ]
+     },
+     "printed": {
+      "*": [
+       "<20",
+       "20-34",
+       "≥35"
+      ]
+     },
+     "labels": {
+      "normal": "Normal",
+      "possible": "Possible stenosis",
+      "significant": "Suggests significant stenosis"
+     }
+    },
+    {
+     "id": "pav_dvi",
+     "label": "DVI (SAVR)",
+     "unit": "",
+     "flow": "independent",
+     "sex": false,
+     "bands": {
+      "*": [
+       {
+        "lo": 0.35,
+        "loInc": false,
+        "grade": "normal",
+        "printed": ">0.35"
+       },
+       {
+        "lo": 0.25,
+        "loInc": true,
+        "hi": 0.35,
+        "hiInc": true,
+        "round": 2,
+        "grade": "possible",
+        "printed": "0.25-0.35"
+       },
+       {
+        "hi": 0.25,
+        "hiInc": false,
+        "grade": "significant",
+        "printed": "<0.25"
+       }
+      ]
+     },
+     "printed": {
+      "*": [
+       ">0.35",
+       "0.25-0.35",
+       "<0.25"
+      ]
+     },
+     "labels": {
+      "normal": "Normal",
+      "possible": "Possible stenosis",
+      "significant": "Suggests significant stenosis"
+     }
+    }
+   ]
+  },
+  {
+   "id": "par",
+   "title": "Prosthetic aortic regurgitation",
+   "topic": "prosthetic-aortic-regurgitation",
+   "img": 0,
+   "guideline": "ASE 2024 · Prosthetic Valves",
+   "src_title": "Prosthetic aortic regurgitation flowchart",
+   "method": "zoghbi",
+   "labels": {
+    "mild": "Mild",
+    "moderate": "Moderate",
+    "severe": "Severe"
+   },
+   "tone": {
+    "mild": "mild",
+    "moderate": "moderate",
+    "severe": "severe"
+   },
+   "mild": [
+    {
+     "t": "VC width < 0.3 cm",
+     "id": "par_vcw",
+     "op": "<",
+     "v": 0.3
+    },
+    {
+     "t": "VCA < 0.10 cm²",
+     "id": "par_vca",
+     "op": "<",
+     "v": 0.1
+    },
+    {
+     "t": "Central jet: Jet width/LVOT ≤ 25%",
+     "id": "par_jet_lvot",
+     "op": "<=",
+     "v": 25
+    },
+    {
+     "t": "Circumferential extent <10%",
+     "id": "par_circ",
+     "op": "<",
+     "v": 10
+    },
+    {
+     "t": "Small or no flow convergence",
+     "id": "par_conv",
+     "op": "==",
+     "v": 1
+    },
+    {
+     "t": "PHT > 500 ms",
+     "id": "par_pht",
+     "op": ">",
+     "v": 500
+    },
+    {
+     "t": "No or brief diastolic flow reversal in the descending aorta",
+     "id": "par_reversal",
+     "op": "==",
+     "v": 1
+    }
+   ],
+   "severe": [
+    {
+     "t": "VC width > 0.6 cm",
+     "id": "par_vcw",
+     "op": ">",
+     "v": 0.6
+    },
+    {
+     "t": "VCA ≥ 0.30 cm²",
+     "id": "par_vca",
+     "op": ">=",
+     "v": 0.3
+    },
+    {
+     "t": "Central jet: jet width/LVOT ≥ 65%",
+     "id": "par_jet_lvot",
+     "op": ">=",
+     "v": 65
+    },
+    {
+     "t": "Circumferential VC extent ≥ 30%",
+     "id": "par_circ",
+     "op": ">=",
+     "v": 30
+    },
+    {
+     "t": "Large flow convergence",
+     "id": "par_conv",
+     "op": "==",
+     "v": 3
+    },
+    {
+     "t": "PHT < 200 ms",
+     "id": "par_pht",
+     "op": "<",
+     "v": 200
+    },
+    {
+     "t": "Prominent holodiastolic flow reversal in the descending aorta",
+     "id": "par_reversal",
+     "op": "==",
+     "v": 3
+    }
+   ],
+   "quant_map": {
+    "mild": "Mild range",
+    "moderate": "Moderate range",
+    "severe": "Severe range"
+   },
+   "grade3_upgrade": "3 specific criteria for severe AR",
+   "upgrade_from": "moderate",
+   "notes": [
+    "Flowchart footnotes: beware of eccentric AR jets for colour Doppler (jet width is not used and VC may be difficult to ascertain). Regurgitant volume for severe AR may be lower in low-flow conditions."
+   ],
+   "issue": "The quantitative box here is a single moderate range (RVol 30–59, RF 30–49%, EROA 0.10–0.29); moderate plus 3 specific severe criteria is upgraded to severe, as drawn.",
+   "rows": [
+    {
+     "id": "par_rvol",
+     "label": "Regurgitant volume",
+     "unit": "mL",
+     "quant": true,
+     "sex": false,
+     "bands": {
+      "*": [
+       {
+        "hi": 30.0,
+        "hiInc": false,
+        "grade": "mild",
+        "printed": "RVol < 30 mL",
+        "read_as": "<30"
+       },
+       {
+        "lo": 30.0,
+        "loInc": true,
+        "hi": 59.0,
+        "hiInc": true,
+        "round": 0,
+        "grade": "moderate",
+        "printed": "RVol 30 - 59 mL",
+        "read_as": "30-59"
+       },
+       {
+        "lo": 60.0,
+        "loInc": true,
+        "grade": "severe",
+        "printed": "RVol ≥ 60 mL",
+        "read_as": "≥60"
+       }
+      ]
+     },
+     "printed": {
+      "*": [
+       "RVol < 30 mL",
+       "RVol 30 - 59 mL",
+       "RVol ≥ 60 mL"
+      ]
+     },
+     "labels": {
+      "mild": "Mild",
+      "moderate": "Moderate",
+      "severe": "Severe"
+     }
+    },
+    {
+     "id": "par_rf",
+     "label": "Regurgitant fraction",
+     "unit": "%",
+     "quant": true,
+     "sex": false,
+     "bands": {
+      "*": [
+       {
+        "hi": 30.0,
+        "hiInc": false,
+        "grade": "mild",
+        "printed": "RF < 30%",
+        "read_as": "<30"
+       },
+       {
+        "lo": 30.0,
+        "loInc": true,
+        "hi": 49.0,
+        "hiInc": true,
+        "round": 0,
+        "grade": "moderate",
+        "printed": "RF 30 - 49%",
+        "read_as": "30-49"
+       },
+       {
+        "lo": 50.0,
+        "loInc": true,
+        "grade": "severe",
+        "printed": "RF ≥ 50%",
+        "read_as": "≥50"
+       }
+      ]
+     },
+     "printed": {
+      "*": [
+       "RF < 30%",
+       "RF 30 - 49%",
+       "RF ≥ 50%"
+      ]
+     },
+     "labels": {
+      "mild": "Mild",
+      "moderate": "Moderate",
+      "severe": "Severe"
+     }
+    },
+    {
+     "id": "par_eroa",
+     "label": "EROA",
+     "unit": "cm²",
+     "quant": true,
+     "sex": false,
+     "bands": {
+      "*": [
+       {
+        "hi": 0.1,
+        "hiInc": false,
+        "grade": "mild",
+        "printed": "EROA <0.1 cm²",
+        "read_as": "<0.1"
+       },
+       {
+        "lo": 0.1,
+        "loInc": true,
+        "hi": 0.29,
+        "hiInc": true,
+        "round": 2,
+        "grade": "moderate",
+        "printed": "EROA 0.10 - 0.29 cm²",
+        "read_as": "0.10-0.29"
+       },
+       {
+        "lo": 0.3,
+        "loInc": true,
+        "grade": "severe",
+        "printed": "EROA ≥ 0.3 cm²",
+        "read_as": "≥0.3"
+       }
+      ]
+     },
+     "printed": {
+      "*": [
+       "EROA <0.1 cm²",
+       "EROA 0.10 - 0.29 cm²",
+       "EROA ≥ 0.3 cm²"
+      ]
+     },
+     "labels": {
+      "mild": "Mild",
+      "moderate": "Moderate",
+      "severe": "Severe"
+     }
+    }
+   ]
+  },
+  {
+   "id": "pmv",
+   "title": "Prosthetic mitral valve function",
+   "topic": "prosthetic-mitral-stenosis",
+   "img": 0,
+   "guideline": "ASE 2024 · Prosthetic Valves",
+   "src_title": "Table 8 · Doppler parameters of prosthetic mitral valve function",
+   "method": "favour",
+   "majority": true,
+   "labels": {
+    "normal": "Normal",
+    "possible": "Possible stenosis",
+    "significant": "Suggests significant stenosis"
+   },
+   "tone": {
+    "normal": "normal",
+    "possible": "moderate",
+    "significant": "severe"
+   },
+   "notes": [
+    "Best specificity for normality or abnormality is seen if the majority of the parameters listed are normal or abnormal, respectively.",
+    "Table footnotes: slightly higher cut-offs may be seen in some bioprosthetic valves; abnormal values may also reflect increased flow, increased heart rate or PPM.",
+    "Peak velocity, mean gradient and the VTI ratio are also abnormal with significant prosthetic MR."
+   ],
+   "issue": "Peak velocity 2.5 m/s and EOA 2.0 cm² are printed in two columns, so those exact values are on the boundary. Values between printed ranges (e.g. mean gradient 5.5) aren't rounded into a column (Nov 17). Peak velocity 2.5 sits in both abnormal columns, so it counts as abnormal for the majority rule.",
+   "rows": [
+    {
+     "id": "pmv_vmax",
+     "label": "Peak velocity",
+     "unit": "m/s",
+     "sex": false,
+     "bands": {
+      "*": [
+       {
+        "hi": 1.9,
+        "hiInc": false,
+        "grade": "normal",
+        "printed": "<1.9"
+       },
+       {
+        "lo": 1.9,
+        "loInc": true,
+        "hi": 2.5,
+        "hiInc": true,
+        "round": 1,
+        "grade": "possible",
+        "printed": "1.9-2.5"
+       },
+       {
+        "lo": 2.5,
+        "loInc": true,
+        "grade": "significant",
+        "printed": "≥2.5"
+       }
+      ]
+     },
+     "printed": {
+      "*": [
+       "<1.9",
+       "1.9-2.5",
+       "≥2.5"
+      ]
+     },
+     "labels": {
+      "normal": "Normal",
+      "possible": "Possible stenosis",
+      "significant": "Suggests significant stenosis"
+     }
+    },
+    {
+     "id": "pmv_meangrad",
+     "label": "Mean gradient",
+     "unit": "mmHg",
+     "sex": false,
+     "bands": {
+      "*": [
+       {
+        "hi": 5.0,
+        "hiInc": true,
+        "grade": "normal",
+        "printed": "≤5"
+       },
+       {
+        "lo": 6.0,
+        "loInc": true,
+        "hi": 10.0,
+        "hiInc": true,
+        "round": 0,
+        "grade": "possible",
+        "printed": "6-10"
+       },
+       {
+        "lo": 10.0,
+        "loInc": false,
+        "grade": "significant",
+        "printed": ">10"
+       }
+      ]
+     },
+     "printed": {
+      "*": [
+       "≤5",
+       "6-10",
+       ">10"
+      ]
+     },
+     "labels": {
+      "normal": "Normal",
+      "possible": "Possible stenosis",
+      "significant": "Suggests significant stenosis"
+     }
+    },
+    {
+     "id": "pmv_vti_ratio",
+     "label": "VTI PrMV/VTI LVO",
+     "unit": "",
+     "sex": false,
+     "bands": {
+      "*": [
+       {
+        "hi": 2.2,
+        "hiInc": false,
+        "grade": "normal",
+        "printed": "<2.2"
+       },
+       {
+        "lo": 2.2,
+        "loInc": true,
+        "hi": 2.5,
+        "hiInc": true,
+        "round": 1,
+        "grade": "possible",
+        "printed": "2.2-2.5"
+       },
+       {
+        "lo": 2.5,
+        "loInc": false,
+        "grade": "significant",
+        "printed": ">2.5"
+       }
+      ]
+     },
+     "printed": {
+      "*": [
+       "<2.2",
+       "2.2-2.5",
+       ">2.5"
+      ]
+     },
+     "labels": {
+      "normal": "Normal",
+      "possible": "Possible stenosis",
+      "significant": "Suggests significant stenosis"
+     }
+    },
+    {
+     "id": "pmv_eoa",
+     "label": "EOA",
+     "unit": "cm²",
+     "precision": 1,
+     "sex": false,
+     "bands": {
+      "*": [
+       {
+        "lo": 2.0,
+        "loInc": true,
+        "grade": "normal",
+        "printed": "≥2.0",
+        "round": 1
+       },
+       {
+        "lo": 1.0,
+        "loInc": true,
+        "hi": 2.0,
+        "hiInc": true,
+        "round": 1,
+        "grade": "possible",
+        "printed": "1-2"
+       },
+       {
+        "hi": 1.0,
+        "hiInc": false,
+        "grade": "significant",
+        "printed": "<1",
+        "round": 1
+       }
+      ]
+     },
+     "printed": {
+      "*": [
+       "≥2.0",
+       "1-2",
+       "<1"
+      ]
+     },
+     "labels": {
+      "normal": "Normal",
+      "possible": "Possible stenosis",
+      "significant": "Suggests significant stenosis"
+     }
+    },
+    {
+     "id": "pmv_pht",
+     "label": "PHT",
+     "unit": "ms",
+     "sex": false,
+     "bands": {
+      "*": [
+       {
+        "hi": 130.0,
+        "hiInc": false,
+        "grade": "normal",
+        "printed": "<130"
+       },
+       {
+        "lo": 130.0,
+        "loInc": true,
+        "hi": 200.0,
+        "hiInc": true,
+        "round": 0,
+        "grade": "possible",
+        "printed": "130-200"
+       },
+       {
+        "lo": 200.0,
+        "loInc": false,
+        "grade": "significant",
+        "printed": ">200"
+       }
+      ]
+     },
+     "printed": {
+      "*": [
+       "<130",
+       "130-200",
+       ">200"
+      ]
+     },
+     "labels": {
+      "normal": "Normal",
+      "possible": "Possible stenosis",
+      "significant": "Suggests significant stenosis"
+     }
+    }
+   ]
+  },
+  {
+   "id": "pmr",
+   "title": "Prosthetic mitral regurgitation",
+   "topic": "prosthetic-mitral-regurgitation",
+   "img": 1,
+   "img_table": 0,
+   "guideline": "ASE 2024 · Prosthetic Valves",
+   "src_title": "Table 12 (mechanical valves with normal PHT) and the prosthetic MR flowchart",
+   "method": "zoghbi",
+   "labels": {
+    "mild": "Mild",
+    "moderate": "Moderate",
+    "severe": "Severe"
+   },
+   "tone": {
+    "mild": "mild",
+    "moderate": "moderate",
+    "severe": "severe"
+   },
+   "mild": [
+    {
+     "t": "Small, narrow central jet",
+     "id": "pmr_jet",
+     "op": "==",
+     "v": 1
+    },
+    {
+     "t": "VCW ≤ 0.3 cm",
+     "id": "pmr_vcw",
+     "op": "<=",
+     "v": 0.3
+    },
+    {
+     "t": "VCA < 0.2 cm²",
+     "id": "pmr_vca",
+     "op": "<",
+     "v": 0.2
+    },
+    {
+     "t": "PISA radius absent or ≤ 0.3 cm at Nyquist 30-40 cm/s",
+     "id": "pmr_pisa_r",
+     "op": "<=",
+     "v": 0.3,
+     "nyquist": true
+    },
+    {
+     "t": "Mitral A wave dominant inflow",
+     "derived": "mv_a_dominant"
+    },
+    {
+     "t": "Soft or incomplete jet by CW Doppler",
+     "id": "pmr_cw",
+     "op": "==",
+     "v": 1
+    }
+   ],
+   "severe": [
+    {
+     "t": "Valve dehiscence, incomplete occluder closure, bioprosthetic flail leaflet",
+     "id": "pmr_dehiscence",
+     "op": "==",
+     "v": 1
+    },
+    {
+     "t": "VCW ≥ 0.7 cm or ≥ 2 moderate jets",
+     "any": [
+      {
+       "id": "pmr_vcw",
+       "op": ">=",
+       "v": 0.7
+      },
+      {
+       "id": "pmr_multi",
+       "op": "==",
+       "v": 1
+      }
+     ]
+    },
+    {
+     "t": "VCA (1 or 2 jets) ≥ 0.4 cm²",
+     "id": "pmr_vca",
+     "op": ">=",
+     "v": 0.4
+    },
+    {
+     "t": "PISA radius ≥ 1.0 cm at Nyquist 30-40 cm/s",
+     "id": "pmr_pisa_r",
+     "op": ">=",
+     "v": 1.0,
+     "nyquist": true
+    },
+    {
+     "t": "Central large jet > 50% of LA area",
+     "id": "pmr_jet",
+     "op": "==",
+     "v": 3
+    },
+    {
+     "t": "Pulmonary vein systolic flow reversal",
+     "id": "pmr_pv",
+     "op": "==",
+     "v": 3
+    }
+   ],
+   "quant_map": {
+    "mild": "Mild range",
+    "moderate": "Moderate range",
+    "severe": "Severe range"
+   },
+   "grade3_upgrade": "3 specific criteria for severe MR",
+   "upgrade_from": "moderate",
+   "table12": [
+    {
+     "t": "Peak mitral velocity ≥1.9 m/sec",
+     "id": "pmv_vmax",
+     "op": ">=",
+     "v": 1.9
+    },
+    {
+     "t": "VTI PrMV/VTI LVOT ≥ 2.5",
+     "id": "pmv_vti_ratio",
+     "op": ">=",
+     "v": 2.5
+    },
+    {
+     "t": "Mean gradient ≥ 5 mm Hg",
+     "id": "pmv_meangrad",
+     "op": ">=",
+     "v": 5
+    },
+    {
+     "t": "Maximal TR jet velocity >3 m/sec",
+     "id": "trv",
+     "op": ">",
+     "v": 3
+    }
+   ],
+   "notes": [
+    "Flowchart footnote: beware of underestimation of MR severity by colour Doppler on TTE because of flow masking, particularly in mechanical valves, and in eccentric wall-impinging jets.",
+    "EROA by PISA may overestimate severity if the PISA is ovoid, constrained by the LV wall. Regurgitant volume cut-offs for severe MR may be lower in low-flow conditions."
+   ],
+   "issue": "Table 12 applies to mechanical valves with a normal PHT; the calculator lists which of its four measurable findings are present (the two descriptive ones aren't scored). When both peak velocity and VTI ratio are raised with a normal PHT, the table notes specificity close to 100%.",
+   "rows": [
+    {
+     "id": "pmr_rvol",
+     "label": "Regurgitant volume",
+     "unit": "mL",
+     "quant": true,
+     "sex": false,
+     "bands": {
+      "*": [
+       {
+        "hi": 30.0,
+        "hiInc": false,
+        "grade": "mild",
+        "printed": "RVol < 30 mL",
+        "read_as": "<30"
+       },
+       {
+        "lo": 30.0,
+        "loInc": true,
+        "hi": 59.0,
+        "hiInc": true,
+        "round": 0,
+        "grade": "moderate",
+        "printed": "RVol 30-59 mL",
+        "read_as": "30-59"
+       },
+       {
+        "lo": 60.0,
+        "loInc": true,
+        "grade": "severe",
+        "printed": "RVol ≥ 60 mL",
+        "read_as": "≥60"
+       }
+      ]
+     },
+     "printed": {
+      "*": [
+       "RVol < 30 mL",
+       "RVol 30-59 mL",
+       "RVol ≥ 60 mL"
+      ]
+     },
+     "labels": {
+      "mild": "Mild",
+      "moderate": "Moderate",
+      "severe": "Severe"
+     }
+    },
+    {
+     "id": "pmr_rf",
+     "label": "Regurgitant fraction",
+     "unit": "%",
+     "quant": true,
+     "sex": false,
+     "bands": {
+      "*": [
+       {
+        "hi": 30.0,
+        "hiInc": false,
+        "grade": "mild",
+        "printed": "RF < 30%",
+        "read_as": "<30"
+       },
+       {
+        "lo": 30.0,
+        "loInc": true,
+        "hi": 49.0,
+        "hiInc": true,
+        "round": 0,
+        "grade": "moderate",
+        "printed": "RF 30-49%",
+        "read_as": "30-49"
+       },
+       {
+        "lo": 50.0,
+        "loInc": true,
+        "grade": "severe",
+        "printed": "RF ≥ 50%",
+        "read_as": "≥50"
+       }
+      ]
+     },
+     "printed": {
+      "*": [
+       "RF < 30%",
+       "RF 30-49%",
+       "RF ≥ 50%"
+      ]
+     },
+     "labels": {
+      "mild": "Mild",
+      "moderate": "Moderate",
+      "severe": "Severe"
+     }
+    },
+    {
+     "id": "pmr_eroa",
+     "label": "EROA",
+     "unit": "cm²",
+     "quant": true,
+     "sex": false,
+     "bands": {
+      "*": [
+       {
+        "hi": 0.2,
+        "hiInc": false,
+        "grade": "mild",
+        "printed": "EROA < 0.2 cm²",
+        "read_as": "<0.2"
+       },
+       {
+        "lo": 0.2,
+        "loInc": true,
+        "hi": 0.39,
+        "hiInc": true,
+        "round": 2,
+        "grade": "moderate",
+        "printed": "EROA 0.2-0.39 cm²",
+        "read_as": "0.2-0.39"
+       },
+       {
+        "lo": 0.4,
+        "loInc": true,
+        "grade": "severe",
+        "printed": "EROA ≥ 0.4 cm²",
+        "read_as": "≥0.4"
+       }
+      ]
+     },
+     "printed": {
+      "*": [
+       "EROA < 0.2 cm²",
+       "EROA 0.2-0.39 cm²",
+       "EROA ≥ 0.4 cm²"
+      ]
+     },
+     "labels": {
+      "mild": "Mild",
+      "moderate": "Moderate",
+      "severe": "Severe"
+     }
+    }
+   ]
+  },
+  {
+   "id": "ptv",
+   "title": "Prosthetic tricuspid valve",
+   "topic": "tricuspid-prosthesis",
+   "img": 0,
+   "guideline": "ASE 2024 · Prosthetic Valves",
+   "src_title": "Table 15 · Doppler parameters of prosthetic tricuspid valve function",
+   "method": "findings",
+   "verdict_yes": "Beyond the Table 15 stenosis cut-off",
+   "verdict_no": "Within the Table 15 cut-offs",
+   "findings": [
+    {
+     "t": "Peak velocity >1.7 m/s",
+     "id": "ptv_vmax",
+     "op": ">",
+     "v": 1.7
+    },
+    {
+     "t": "Mean gradient ≥6 mm Hg",
+     "id": "ptv_meangrad",
+     "op": ">=",
+     "v": 6
+    },
+    {
+     "t": "Pressure half-time ≥230 ms",
+     "id": "ptv_pht",
+     "op": ">=",
+     "v": 230
+    }
+   ],
+   "notes": [
+    "Table footnotes: because of respiratory variation, average ≥5 cycles; peak velocity and mean gradient may also be increased with valvular regurgitation. No data yet for EOA or VTI ratio in tricuspid prostheses."
+   ],
+   "issue": "",
+   "rows": []
+  },
+  {
+   "id": "ppm",
+   "title": "Patient–prosthesis mismatch",
+   "topic": "prosthetic-ppm",
+   "img": 0,
+   "guideline": "ASE 2024 · Prosthetic Valves",
+   "src_title": "Table 7 · Doppler parameter criteria of aortic valve and mitral valve PPM",
+   "method": "ppm",
+   "labels": {
+    "normal": "No PPM",
+    "moderate": "Moderate PPM",
+    "severe": "Severe PPM"
+   },
+   "tone": {
+    "normal": "normal",
+    "moderate": "moderate",
+    "severe": "severe"
+   },
+   "notes": [
+    "Applies when valve structure and motion are normal and the measured EOA is within 1 SD of the reference EOA."
+   ],
+   "issue": "BMI decides which row is used (B0: BMI <30; B1: BMI ≥30); BMI is entered or calculated from height and weight. Indexed EOA is entered or calculated from EOA and BSA.",
+   "rows": [
+    {
+     "id": "pav_eoai",
+     "label": "Aortic EOA (indexed)",
+     "unit": "cm²/m²",
+     "sex": true,
+     "bands": {
+      "B0": [
+       {
+        "lo": 0.85,
+        "loInc": false,
+        "grade": "normal",
+        "printed": ">0.85"
+       },
+       {
+        "lo": 0.66,
+        "loInc": true,
+        "hi": 0.85,
+        "hiInc": true,
+        "round": 2,
+        "grade": "moderate",
+        "printed": "0.85-0.66"
+       },
+       {
+        "hi": 0.65,
+        "hiInc": true,
+        "grade": "severe",
+        "printed": "≤0.65"
+       }
+      ],
+      "B1": [
+       {
+        "lo": 0.7,
+        "loInc": false,
+        "grade": "normal",
+        "printed": ">0.70"
+       },
+       {
+        "lo": 0.56,
+        "loInc": true,
+        "hi": 0.7,
+        "hiInc": true,
+        "round": 2,
+        "grade": "moderate",
+        "printed": "0.70-0.56"
+       },
+       {
+        "hi": 0.55,
+        "hiInc": true,
+        "grade": "severe",
+        "printed": "≤0.55"
+       }
+      ]
+     },
+     "printed": {
+      "B0": [
+       ">0.85",
+       "0.85-0.66",
+       "≤0.65"
+      ],
+      "B1": [
+       ">0.70",
+       "0.70-0.56",
+       "≤0.55"
+      ]
+     },
+     "labels": {
+      "normal": "No PPM",
+      "moderate": "Moderate PPM",
+      "severe": "Severe PPM"
+     }
+    },
+    {
+     "id": "pmv_eoai",
+     "label": "Mitral EOA (indexed)",
+     "unit": "cm²/m²",
+     "sex": true,
+     "bands": {
+      "B0": [
+       {
+        "lo": 1.2,
+        "loInc": false,
+        "grade": "normal",
+        "printed": ">1.2"
+       },
+       {
+        "lo": 0.91,
+        "loInc": true,
+        "hi": 1.2,
+        "hiInc": true,
+        "round": 2,
+        "grade": "moderate",
+        "printed": "1.2-0.91"
+       },
+       {
+        "hi": 0.9,
+        "hiInc": true,
+        "grade": "severe",
+        "printed": "≤0.90"
+       }
+      ],
+      "B1": [
+       {
+        "lo": 1.0,
+        "loInc": false,
+        "grade": "normal",
+        "printed": ">1.0"
+       },
+       {
+        "lo": 0.76,
+        "loInc": true,
+        "hi": 1.0,
+        "hiInc": true,
+        "round": 2,
+        "grade": "moderate",
+        "printed": "1.0-0.76"
+       },
+       {
+        "hi": 0.75,
+        "hiInc": true,
+        "grade": "severe",
+        "printed": "≤0.75"
+       }
+      ]
+     },
+     "printed": {
+      "B0": [
+       ">1.2",
+       "1.2-0.91",
+       "≤0.90"
+      ],
+      "B1": [
+       ">1.0",
+       "1.0-0.76",
+       "≤0.75"
+      ]
+     },
+     "labels": {
+      "normal": "No PPM",
+      "moderate": "Moderate PPM",
+      "severe": "Severe PPM"
+     }
+    }
+   ]
+  }
+ ]
+}

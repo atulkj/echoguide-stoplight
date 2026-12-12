@@ -1,0 +1,165 @@
+// Simplified analysis (Atul, Nov 18): each row must come from the engine's own grades, with volume/BSA first
+// and a linear dimension as the fallback. Cases traced by hand. Run: node calc/summary.test.js
+const E = require('./engine.js'), S = require('./summary.js'), REF = require('./reference.json'), INPUTS = require('./inputs.json');
+let n = 0, fail = 0;
+const sum = (values, sex = 'M') => { const r = E.compute({ sex, values }, REF, INPUTS); const rows = S.summarize(r, values); return { r, rows, row: k => rows.find(x => x.key === k) }; };
+function expect(name, values, key, tone, word, detailRe, sex) {
+  n++; const x = sum(values, sex).row(key);
+  const ok = x && x.tone === tone && (word === undefined || x.word.includes(word)) && (!detailRe || detailRe.test(x.detail));
+  if (!ok) { fail++; console.log('FAIL', name, '→', x && `${x.tone} | ${x.word} | ${x.detail}`, '| expected', tone, word, detailRe); }
+}
+const BODY = { height: 175, weight: 80 };
+
+// every row is always present, in a fixed order
+{ n++; const keys = sum({ lvef: 55 }).rows.map(x => x.key).join(',');
+  if (keys !== 'lv_size,lv_fn,lv_wall,lv_dd,rv_size,rv_fn,la_size,ra_size,valves,aorta,peri,flags') { fail++; console.log('FAIL row order', keys); } }
+
+// LV size: LVEDV/BSA first (92 mL/m² → moderately dilated in men) even when LVIDd says normal
+expect('LV size uses LVEDV/BSA first', { ...BODY, lvedv: 180, lvidd: 5.0 }, 'lv_size', 'moderate', 'Moderately dilated', /^LVEDV\/BSA/);
+// no BSA → falls back to LVIDd (6.1 cm in men: 5.9–6.3 → mildly abnormal in the ASE table)
+expect('LV size falls back to LVIDd', { lvedv: 180, lvidd: 6.1 }, 'lv_size', 'mild', 'Mildly dilated', /^LVIDd 6.1/);
+expect('LV size not assessed', { lvef: 55 }, 'lv_size', 'na', 'Not assessed');
+expect('LV size needs sex → not graded', { lvidd: 5.0 }, 'lv_size', 'warn', 'Not graded', /LVIDd/, null);
+// LV function
+expect('LVEF 39 → moderately reduced', { lvef: 39 }, 'lv_fn', 'moderate', 'Moderately reduced');
+expect('LVEF 60 → normal', { lvef: 60 }, 'lv_fn', 'normal', 'Normal');
+// wall thickness: worst wall, geometry appended
+expect('walls: worst is septum 1.4', { ivsd: 1.4, lvpwd: 1.0 }, 'lv_wall', 'moderate', 'Moderately increased', /^septum 1\.4 cm, posterior 1\.0 cm/);
+// Atul (Nov 19): the wall row reports the engine's LV geometry. Remodelling and eccentric LVH are statements without a grade.
+// Man 175/80 (BSA 1.96): IVSd 1.0, PWd 1.0, LVIDd 4.4 → mass 148 g, index 76 (normal ≤115 men, ≤95 women); RWT 2×1.0/4.4 = 0.45
+expect('normal mass + RWT 0.45 → concentric LV remodelling', { ...BODY, ivsd: 1.0, lvpwd: 1.0, lvidd: 4.4 }, 'lv_wall', 'flag', 'Concentric LV remodelling', /^septum 1\.0 cm, posterior 1\.0 cm · LVMI 76 g\/m² \(normal\) · RWT 0\.45 \(increased\)$/);
+// same in a woman: walls 1.0 are mildly increased, but remodelling is a statement only (no grade)
+{ n++; const x = sum({ ...BODY, ivsd: 1.0, lvpwd: 1.0, lvidd: 4.4 }, 'F').row('lv_wall'); if (x.word !== 'Concentric LV remodelling' || x.tone !== 'flag') { fail++; console.log('FAIL remodelling woman no grade', x); } }
+// IVSd 1.0, PWd 0.9, LVIDd 6.0 → mass 0.832 × (7.9³ − 6.0³) + 0.6 = 231 g, index 118 (>115); RWT 1.8/6.0 = 0.30 → eccentric
+{ n++; const x = sum({ ...BODY, ivsd: 1.0, lvpwd: 0.9, lvidd: 6.0 }).row('lv_wall');
+  if (x.word !== 'Eccentric LV hypertrophy' || x.tone !== 'flag' || !/LVMI 118 g\/m² \(mildly increased\) · RWT 0\.30 \(normal\)$/.test(x.detail)) { fail++; console.log('FAIL eccentric LVH', x); } }
+// IVSd 1.4, PWd 1.3, LVIDd 5.0 → mass 0.832 × (7.7³ − 5.0³) + 0.6 = 276 g, index 141; RWT 2.6/5.0 = 0.52 → concentric LVH, septum 1.4 moderately increased
+// Atul (Nov 19): concentric LVH graded by the LV mass index (men, linear: 116–131 mild, 132–148 moderate, >148 severe)
+expect('concentric LVH, index 141 → moderate', { ...BODY, ivsd: 1.4, lvpwd: 1.3, lvidd: 5.0 }, 'lv_wall', 'moderate', 'Moderate concentric LV hypertrophy', /LVMI 141 g\/m² \(moderately increased\) · RWT 0\.52 \(increased\)$/);
+// IVSd 1.2, PWd 1.2, LVIDd 5.0 → 0.832 × (7.4³ − 5.0³) + 0.6 = 234 g, index 119 → mild; RWT 0.48
+expect('concentric LVH, index 119 → mild', { ...BODY, ivsd: 1.2, lvpwd: 1.2, lvidd: 5.0 }, 'lv_wall', 'mild', 'Mild concentric LV hypertrophy', /LVMI 119 g\/m² \(mildly increased\) · RWT 0\.48 \(increased\)$/);
+// IVSd 1.6, PWd 1.5, LVIDd 5.2 → 0.832 × (8.3³ − 5.2³) + 0.6 = 359 g, index 184 → severe; RWT 0.58
+expect('concentric LVH, index 184 → severe', { ...BODY, ivsd: 1.6, lvpwd: 1.5, lvidd: 5.2 }, 'lv_wall', 'severe', 'Severe concentric LV hypertrophy', /LVMI 184 g\/m² \(severely increased\)/);
+// Atul (Nov 19): walls abnormal but mass index and RWT normal → no wall grade.
+// Woman 175/80 (BSA 1.96): IVSd 1.0, PWd 1.0 (mildly increased for women, normal ≤0.9), LVIDd 5.0
+//   → mass 0.832 × (7.0³ − 5.0³) + 0.6 = 182 g, index 93 (normal ≤95); RWT 2.0/5.0 = 0.40 → normal geometry
+{ n++; const x = sum({ ...BODY, ivsd: 1.0, lvpwd: 1.0, lvidd: 5.0 }, 'F').row('lv_wall');
+  if (x.word !== 'Increased linear wall dimensions, normal LV mass index and RWT' || x.tone !== 'flag' || !/LVMI 93 g\/m² \(normal\) · RWT 0\.40 \(normal\)$/.test(x.detail) || /mildly increased,/i.test(x.word)) { fail++; console.log('FAIL walls abnormal, geometry normal', x); } }
+// RWT normal, mass normal → stays normal
+expect('normal geometry stays normal', { ...BODY, ivsd: 0.9, lvpwd: 0.9, lvidd: 5.0 }, 'lv_wall', 'normal', 'Normal', /^septum 0\.9 cm, posterior 0\.9 cm · LVMI 81 g\/m² \(normal\) · RWT 0\.36 \(normal\)$/);
+// no sex → no geometry → walls only (not graded without sex)
+{ n++; const x = sum({ ...BODY, ivsd: 1.0, lvpwd: 1.0, lvidd: 4.4 }, null).row('lv_wall'); if (/remodelling/.test(x.word)) { fail++; console.log('FAIL remodelling without sex', x); } }
+// diastolic: the engine's verdict word for word
+expect('diastolic normal (Step 1–2 not present)', { e_sept: 9, e_lat: 12, mv_e: 80, mv_a: 60, lavi: 25 }, 'lv_dd', 'normal', 'Normal diastolic function');
+// Atul (Dec 10): normal diastolic function gives the septal and lateral e′ in the small text; other grades don't
+expect('diastolic normal shows septal and lateral e′', { e_sept: 9, e_lat: 12, mv_e: 80, mv_a: 60, lavi: 25 }, 'lv_dd', 'normal', 'Normal diastolic function', /^Septal e′ 9 cm\/s, lateral e′ 12 cm\/s$/);
+expect('diastolic normal with lateral e′ only', { e_lat: 12, mv_e: 80, mv_a: 60, lavi: 25 }, 'lv_dd', 'normal', 'Normal diastolic function', /^Lateral e′ 12 cm\/s$/);
+{ n++; const x = sum({ mv_e: 120, mv_a: 50, e_sept: 5, e_lat: 6, trv: 3.2 }).row('lv_dd'); if (x.detail !== '') { fail++; console.log('FAIL diastolic grade 3 has no e′ line', x); } }
+expect('diastolic grade 3', { mv_e: 120, mv_a: 50, e_sept: 5, e_lat: 6, trv: 3.2 }, 'lv_dd', 'severe', 'Grade 3');
+expect('diastolic undetermined', { mv_e: 110, e_sept: 5, e_lat: 6, trv: 3.1 }, 'lv_dd', 'warn', 'grade undetermined');
+// LV size (Atul, Nov 19): LV volume index first, linear dimension second. His report: 181 cm, 90 kg, LVEDV biplane 162, LVIDd 5.6 (man)
+// → BSA 2.12, LVEDV/BSA 76.5 → mildly dilated (75–89), even though LVIDd 5.6 is normal
+expect('LV size: volume index beats a normal LVIDd', { height: 181, weight: 90, lvedv: 162, lvidd: 5.6 }, 'lv_size', 'mild', 'Mildly dilated', /LVEDV\/BSA 7\d mL\/m²/);
+expect('LV size: LVIDd only when there is no volume index', { lvedv: 162, lvidd: 5.6 }, 'lv_size', 'normal', 'Normal', /LVIDd 5\.6 cm/);
+// contrast (Atul, Nov 19): LV size from LVEDV/BSA vs 98/83 with no grade
+{ n++; const v = { ...BODY, lvedv: 200 }, r = E.compute({ sex: 'M', values: v, contrast: true }, REF, INPUTS), x = S.summarize(r, v).find(y => y.key === 'lv_size');
+  if (x.word !== 'Dilated LV' || x.tone !== 'flag' || !/with contrast \(cut-off 98 mL\/m² for men\)/.test(x.detail)) { fail++; console.log('FAIL contrast LV size', x); } }
+{ n++; const v = { ...BODY, lvedv: 150 }, r = E.compute({ sex: 'F', values: v, contrast: true }, REF, INPUTS), x = S.summarize(r, v).find(y => y.key === 'lv_size');
+  if (x.word !== 'Normal LV size' || x.tone !== 'normal') { fail++; console.log('FAIL contrast normal LV size', x); } }
+// RV size (Atul, Nov 19): ranked 3D EDV/BSA, then RV basal index, then RV basal diameter; small text grades each measured.
+expect('RV size: 3D EDV/BSA leads', { ...BODY, rv_3d_edv: 200, rv_basal: 4.5 }, 'rv_size', 'mild', 'Mildly dilated', /RV 3D EDV\/BSA 102\.2 mL\/m² \(mildly dilated\) · RV basal index 2\.3\d? cm\/m² \(normal\) · RV basal diameter 4\.5 cm \(moderately dilated\)/);
+// Table: basal <4.1 | 4.1–4.4 mild | >4.4–4.9 moderate | >4.9 severe; index <2.4 | 2.4–2.6 mild | >2.6–2.9 moderate | >2.9 severe.
+// BSA 1.96: basal 4.5 (moderate) → index 4.5/1.96 = 2.30 (normal) → rated normal, both shown
+expect('RV size rated by basal index, diameter shown too', { ...BODY, rv_basal: 4.5 }, 'rv_size', 'normal', 'Normal', /RV basal index 2\.3\d? cm\/m² \(normal\) · RV basal diameter 4\.5 cm \(moderately dilated\)/);
+// basal 5.5 → index 2.81 (moderate); diameter severe
+expect('RV size: index moderate, diameter severe', { ...BODY, rv_basal: 5.5 }, 'rv_size', 'moderate', 'Moderately dilated', /RV basal index 2\.8\d? cm\/m² \(moderately dilated\) · RV basal diameter 5\.5 cm \(severely dilated\)/);
+// no height/weight → falls back: 3D EDV/BSA not possible, basal diameter alone
+expect('RV size falls back to basal diameter without BSA', { rv_basal: 4.5 }, 'rv_size', 'moderate', 'Moderately dilated', /RV basal diameter 4\.5 cm \(moderately dilated\)/);
+// RV function: all normal / all reduced / disagree
+expect('RV function normal', { tapse: 2.2, rv_s: 12 }, 'rv_fn', 'normal', 'Normal');
+// Atul (Dec 3): TAPSE, S′ and FAC decide the row (one of them is enough)
+expect('RV function reduced', { tapse: 1.5, rv_fac: 30 }, 'rv_fn', 'mild', 'Mildly reduced', /TAPSE 1.5 cm \(mild\), FAC 30/);
+expect('RV function: same grade', { tapse: 1.5, rv_s: 9 }, 'rv_fn', 'mild', 'Mildly reduced');
+expect('RV function: one normal, one abnormal', { tapse: 1.5, rv_s: 12 }, 'rv_fn', 'warn', 'Not graded – measurements disagree', /Normal: S′.*reduced: TAPSE/);
+expect('RV function: both abnormal, different grades', { tapse: 1.5, rv_s: 5 }, 'rv_fn', 'flag', 'Reduced RV function – not graded', /all reduced, different grades/);
+expect('RV function: TAPSE 1.3 alone (two columns)', { tapse: 1.3 }, 'rv_fn', 'flag', 'Reduced RV function – not graded', /between two grades/);
+expect('RV function: TAPSE 1.3 agrees with a mild S′', { tapse: 1.3, rv_s: 9 }, 'rv_fn', 'mild', 'Mildly reduced');
+expect('RV function: TAPSE 1.3 agrees with a moderate S′', { tapse: 1.3, rv_s: 6.5 }, 'rv_fn', 'moderate', 'Moderately reduced');
+expect('RV function: FAC alone decides', { rv_fac: 30 }, 'rv_fn', 'mild', 'Mildly reduced', /FAC 30/);
+expect('RV function: abnormal FAC against a normal TAPSE', { tapse: 2.2, rv_fac: 30 }, 'rv_fn', 'warn', 'Not graded – measurements disagree', /Normal: TAPSE.*reduced: FAC/);
+expect('RV function: 3D RVEF alone does not decide', { rv_3d_ef: 30 }, 'rv_fn', 'na', 'Not assessed', /Needs TAPSE, S′ or FAC · Also measured/);
+expect('LVEF above the range → Hyperdynamic', { lvef: 76 }, 'lv_fn', 'normal', 'Hyperdynamic', /EchoGuide’s own word/);
+// atria
+expect('LA from LAVI', { ...BODY, lav: 82 }, 'la_size', 'moderate', 'Moderately enlarged', /^LAVI/);
+expect('LA volume without body size → not assessed, says why', { lav: 82 }, 'la_size', 'na', 'Not assessed', /add height and weight/);
+expect('RA from RAVI first', { ...BODY, rav: 70, ra_minor: 3.5 }, 'ra_size', 'mild', 'Mildly enlarged', /^RAVI \(disks\)/);
+expect('RA falls back to minor dimension', { ra_minor: 5.0 }, 'ra_size', 'moderate', 'Moderately enlarged', /RA minor dimension 5.0/);
+// valves
+expect('valves: severe MR listed', { mr_eroa: 0.45, mr_rvol: 65 }, 'valves', 'severe', 'Severe mitral regurgitation');
+expect('valves: single value → consider severe listed', { ar_rvol: 65 }, 'valves', 'severe', 'Consider severe');
+expect('valves: discordant → not graded, says which', { mr_vcw: 0.2, mr_cw: 1, mr_rvol: 65 }, 'valves', 'warn', 'findings disagree', /Mitral regurgitation/);
+expect('valves: normal AV → no moderate or more aortic stenosis', { av_vmax: 1.3, av_meangrad: 4 }, 'valves', 'normal', 'No moderate or more aortic stenosis', /^Valves assessed: aortic · Regurgitation not assessed/);
+// Atul (Dec 3): the green row names the lesions assessed
+expect('valves: AS and MS assessed', { av_vmax: 1.3, av_meangrad: 4, mva: 3.5 }, 'valves', 'normal', 'No moderate or more aortic or mitral stenosis', /^Valves assessed: aortic, mitral · /);
+{ n++; const v = { av_vmax: 1.3, av_meangrad: 4, mr_vcw: 0.2, mr_eroa: 0.1, mr_rvol: 15 }, x = sum(v).row('valves');
+  if (x.tone !== 'normal' || x.word !== 'No moderate or more aortic stenosis or mitral regurgitation' || /Regurgitation not assessed/.test(x.detail)) { fail++; console.log('FAIL valves AS + MR', x); } }
+// Atul (Dec 3): the LV size row shows both the volume index and LVIDd
+expect('LV size shows LVEDV/BSA and LVIDd', { ...BODY, lvedv: 180, lvidd: 5.0 }, 'lv_size', 'moderate', 'Moderately dilated', /^LVEDV\/BSA .* · LVIDd 5\.0 cm \((normal|mildly dilated)\)$/);
+expect('LV size from LVIDd alone says the index is not available', { lvidd: 5.0 }, 'lv_size', 'normal', 'Normal', /^LVIDd 5\.0 cm · LVEDV\/BSA not available$/);
+expect('LV size from LVIDd shows LVEDV beside it', { lvedv: 120, lvidd: 5.0 }, 'lv_size', 'normal', 'Normal', /LVIDd 5\.0 cm.* · LVEDV 120 mL/);
+expect('valves: none entered', { lvef: 55 }, 'valves', 'na', 'Not assessed');
+// aorta (Atul, Nov 19): root and proximal ascending aorta vs Table 14 ULN (mean + 2 SD); the worse one leads
+expect('aorta root mildly dilated', { ao_sinus: 4.3 }, 'aorta', 'mild', 'Mildly dilated (root)', /Root 4\.3 cm \(mildly dilated; ULN 4\.0 cm\)/);
+expect('aorta normal', { ao_sinus: 3.3, ao_asc: 3.0 }, 'aorta', 'normal', 'Aortic root/ascending aorta not dilated', /Root 3\.3 cm .* · Ascending 3\.0 cm/);
+expect('aorta: ascending worse than root leads (woman)', { ao_sinus: 3.7, ao_asc: 4.6 }, 'aorta', 'moderate', 'Moderately dilated (ascending)', /Root 3\.7 cm \(mildly dilated; ULN 3\.6 cm\) · Ascending 4\.6 cm \(moderately dilated; ULN 3\.5 cm\)/, 'F');
+// Atul (Dec 10): a normal aorta names what was measured
+expect('aorta: root alone not dilated', { ao_sinus: 3.3 }, 'aorta', 'normal', 'Aortic root not dilated');
+expect('aorta: ascending alone not dilated', { ao_asc: 3.0 }, 'aorta', 'normal', 'Ascending aorta not dilated');
+{ n++; const x = sum({ ao_sinus: 3.0, ao_asc: 3.7 }, null).row('aorta'); if (x.word !== 'Aortic root not dilated; ascending aorta not graded') { fail++; console.log('FAIL aorta partly graded', x); } }
+expect('aorta severe', { ao_asc: 5.1 }, 'aorta', 'severe', 'Severely dilated (ascending)');
+expect('aorta exactly at the ULN → borderline', { ao_sinus: 4.0, ao_asc: 3.5 }, 'aorta', 'borderline', 'Borderline dilated (root)', /Root 4\.0 cm \(borderline dilated; ULN 4\.0 cm\)/);
+expect('mild beats borderline', { ao_sinus: 4.0, ao_asc: 3.9 }, 'aorta', 'mild', 'Mildly dilated (ascending)');
+expect('aorta without sex, between the ULNs → not graded', { ao_sinus: 3.8 }, 'aorta', 'warn', 'Not graded', /needs sex/, null);
+expect('aorta: ascending alone is graded now', { ao_asc: 3.9 }, 'aorta', 'mild', 'Mildly dilated (ascending)');
+// pericardial effusion: as described
+expect('effusion moderate', { peri_eff: 4 }, 'peri', 'moderate', 'Moderate', /As described/);
+expect('effusion large', { peri_eff: 5 }, 'peri', 'severe', 'Large');
+expect('effusion small', { peri_eff: 3 }, 'peri', 'mild', 'Small');
+expect('effusion not described', { lvef: 55 }, 'peri', 'na', 'Not assessed');
+// red flags
+expect('red flags: RVSP and RA pressure', { trv: 3.2, ivc: 2.3, ivc_collapse: 30 }, 'flags', 'moderate', '2 found', /RVSP .*Estimated RA pressure 15/);
+expect('red flags: TR velocity when no RVSP', { trv: 3.2 }, 'flags', 'moderate', '1 found', /TR velocity 3.2/);
+expect('red flags: none', { lvef: 60, tapse: 2.2 }, 'flags', 'normal', 'None identified');
+// red flags never repeat what the LV row already shows (raw LV volumes)
+{ n++; const x = sum({ ...BODY, lvedv: 180, lvesv: 110 }).row('flags'); if (/LV systolic volume|LV diastolic volume/.test(x.detail)) { fail++; console.log('FAIL red flags repeat LV volumes', x.detail); } }
+// wording: no clinical recommendations
+{ n++; const bad = [];
+  for (const v of [{ ...BODY, age: 70, lvedv: 220, lvesv: 160, lvef: 25, ivsd: 1.6, lvpwd: 1.5, rv_basal: 5, tapse: 1.2, trv: 3.8, ivc: 2.5, ivc_collapse: 20, ao_sinus: 5, mr_eroa: 0.5, mr_rvol: 80, av_vmax: 4.5, av_meangrad: 50, ava: 0.7, peri_eff: 5 }])
+    for (const x of sum(v).rows) { const t = `${x.word} ${x.detail}`; if (/consider (?!(mild|moderate|severe))|TEE|CMR|refer|recommend|should/i.test(t)) bad.push(t); }
+  if (bad.length) { fail++; console.log('FAIL recommendation wording', bad); } }
+
+// Atul (Nov 26): LVEDV/BSA below the range with a normal LVIDd → Normal LV size, the low index flagged; otherwise still not graded
+// Atul (Nov 27): a small LV is normal unless the value is probably a measurement error
+expect('low LVEDV/BSA, normal LVIDd', { lvedv: 54, lvidd: 4.4, height: 170, weight: 113 }, 'lv_size', 'normal', 'Normal', /LVEDV\/BSA/);
+expect('low LVEDV/BSA, low LVIDd', { lvedv: 54, lvidd: 3.9, height: 170, weight: 113 }, 'lv_size', 'normal', 'Normal', /LVEDV\/BSA/);
+expect('LVIDd 2.6 cm alone: probably a measurement error', { lvidd: 2.6, height: 170, weight: 70 }, 'lv_size', 'warn', 'Not graded', /check the measurement/);
+expect('low LVEDV/BSA, no LVIDd', { lvedv: 54, height: 170, weight: 113 }, 'lv_size', 'normal', 'Normal', /LVEDV\/BSA/);
+
+// Atul (Nov 26): no lower limit for LAVI; below 10 mL/m² is a measurement check, not a grade
+expect('LAVI 13 is normal', { lavi: 13 }, 'la_size', 'normal', 'Normal');
+expect('LAVI 16 is normal', { lavi: 16 }, 'la_size', 'normal', 'Normal');
+expect('LAVI 9 → check the measurement', { lavi: 9 }, 'la_size', 'warn', 'Not graded', /check the measurement/);
+expect('LAVI 36 still mildly dilated', { lavi: 36 }, 'la_size', 'mild', 'Mildly');
+
+// Dec 2, 2026 (calculator review): "None moderate or more" only when every valve entered was graded below moderate
+expect('AV peak velocity 4.5 alone is not "none"', { av_vmax: 4.5 }, 'valves', 'warn', 'Not graded: not enough information', /Aortic stenosis \(peak velocity 4\.5 m\/s: severe\)/);
+expect('AVA 0.7 alone', { ava: 0.7 }, 'valves', 'warn', 'Not graded: not enough information', /AVA 0\.7 cm²: severe/);
+expect('prosthetic AV 4.5 m/s, flowchart incomplete', { pav_vmax: 4.5 }, 'valves', 'warn', 'Not graded: not enough information', /Prosthetic aortic valve \(peak velocity 4\.5 m\/s/);
+expect('MR vena contracta 0.8 alone', { mr_vcw: 0.8 }, 'valves', 'warn', 'Not graded: not enough information', /Mitral regurgitation/);
+expect('severe patient–prosthesis mismatch is listed', { pav_eoai: 0.5, bmi: 25 }, 'valves', 'severe', 'Severe PPM', null);
+expect('mild-column AS still reads none', { av_vmax: 2.0, av_meangrad: 8 }, 'valves', 'normal', 'No moderate or more aortic stenosis', /Valves assessed: aortic/);
+expect('normal prosthetic AV still reads none', { pav_vmax: 2.4, pav_meangrad: 12, pav_dvi: 0.5 }, 'valves', 'normal', 'No moderate or more prosthetic aortic valve stenosis', null);
+expect('a graded valve plus an ungraded one', { av_vmax: 4.5, mr_eroa: 0.45, mr_rvol: 65 }, 'valves', 'severe', 'Severe mitral regurgitation', /Not graded \(not enough information\): Aortic stenosis/);
+
+console.log(fail ? `${fail} of ${n} summary checks FAILED` : `all ${n} summary checks pass`);
+process.exit(fail ? 1 : 0);

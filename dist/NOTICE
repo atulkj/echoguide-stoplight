@@ -1,0 +1,52 @@
+Echo Stoplight (EchoGuide)
+Copyright 2026 Atul Jaidka
+
+Licensed under the Apache License, Version 2.0 (see LICENSE). The licence grants no right to use the names
+"EchoGuide" or "Echo Stoplight" for a changed copy (section 6).
+
+EchoGuide is not affiliated with, or endorsed by, the American Society of Echocardiography (ASE), the European
+Association of Cardiovascular Imaging, the European Society of Cardiology or any publisher named below.
+
+Reference values
+----------------
+The grading tables are typed by EchoGuide from the published guidelines below; the reference cards in the download
+show those typed values, not the published figures, and link to each guideline. Copyright in the guidelines and their
+figures remains with their publishers.
+
+- Lang RM et al. Recommendations for cardiac chamber quantification by echocardiography in adults (ASE/EACVI 2015).
+  J Am Soc Echocardiogr 2015;28:1-39.
+- Mukherjee M et al. Guidelines for the echocardiographic assessment of the right heart in adults (ASE 2025).
+  J Am Soc Echocardiogr 2025.
+- Nagueh SF et al. Recommendations for the evaluation of left ventricular diastolic function by echocardiography
+  (ASE 2025). J Am Soc Echocardiogr 2025;38:537-569.
+- Zoghbi WA et al. Recommendations for noninvasive evaluation of native valvular regurgitation (ASE 2017).
+  J Am Soc Echocardiogr 2017;30:303-371.
+- Baumgartner H et al. Recommendations on the echocardiographic assessment of aortic valve stenosis (EACVI/ASE 2017).
+  J Am Soc Echocardiogr 2017;30:372-392.
+- Baumgartner H et al. Echocardiographic assessment of valve stenosis (EAE/ASE 2009). J Am Soc Echocardiogr 2009;22:1-23.
+- Zoghbi WA et al. Guidelines for the evaluation of prosthetic valve function with cardiovascular imaging (ASE 2024).
+  J Am Soc Echocardiogr 2024.
+- Goldstein SA et al. Multimodality imaging of diseases of the thoracic aorta in adults (ASE/EACVI 2015).
+  J Am Soc Echocardiogr 2015;28:119-182.
+- Patel HN et al. Normal values of cardiac output and stroke volume according to measurement technique, age, sex and
+  ethnicity: results of the World Alliance of Societies of Echocardiography study. J Am Soc Echocardiogr
+  2021;34:1077-1085. doi:10.1016/j.echo.2021.05.012
+
+Figures included as they are
+----------------------------
+- 17-segment model: drawn by EchoGuide from the AHA 17-segment nomenclature (Cerqueira MD et al., Circulation
+  2002;105:539-542, doi:10.1161/hc0402.102975).
+- ESC/EACTS 2025 aortic stenosis flowchart: Praz F et al. 2025 ESC/EACTS Guidelines for the management of valvular
+  heart disease. Eur Heart J 2025. doi:10.1093/eurheartj/ehaf194. Licensed under CC BY 4.0
+  (https://creativecommons.org/licenses/by/4.0/).
+
+Word lists used by the built-in reader
+--------------------------------------
+Sources, what was taken and how are listed in calc/reader2/PROVENANCE.md.
+- VA EchoExtractor (Patterson OV et al., 2017), copy at github.com/wcmc-research-informatics/EchoExtractor.
+  Apache License 2.0.
+- medspaCy, resources/en/context_rules.json. MIT License, Copyright (c) 2020 medspacy.
+- pyConTextNLP, KB/lexical_kb_05042016.yml. Apache License 2.0.
+- Vocabulary (single words and terms, no sentences) from the ASE 2002 standardized report recommendations
+  (Gardin JM et al., J Am Soc Echocardiogr 2002) and the ASE 2025 reporting guideline (Taub CC et al.,
+  J Am Soc Echocardiogr 2025;38:735).

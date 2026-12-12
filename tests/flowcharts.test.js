@@ -1,0 +1,157 @@
+// Exhaustive flowchart tests.
+//  A. Regurgitation flowcharts (AR, MR, TR, PR, prosthetic AR/MR): every combination of the criterion inputs
+//     (absent / meets mild / meets severe / in between) x every quantitative band.
+//     - The test recounts the specific criteria itself from the typed criteria and checks the calculator's counts.
+//     - Same counts + same quantitative grade must always give the same verdict (no hidden dependence).
+//  B. Diastolic 2025 chart and prosthetic AV flowchart: every combination of the decision inputs.
+//  Every verdict is compared with tests/golden/flowcharts.json, a snapshot that Atul signs off
+//  from tests/golden/flowcharts-review.xlsx. Run with --update to rewrite the snapshot after a reviewed change.
+const fs = require('fs'), path = require('path');
+const E = require('../calc/engine.js'), VALVES = require('../calc/valves.js');
+const REF = require('../calc/reference.json'), INPUTS = require('../calc/inputs.json');
+const BY = Object.fromEntries(INPUTS.map(i => [i.id, i]));
+const GOLD = path.join(__dirname, 'golden', 'flowcharts.json');
+const UPDATE = process.argv.includes('--update');
+let fail = 0; const bad = {};
+const report = (k, m) => { fail++; (bad[k] = bad[k] || []).length < 8 && bad[k].push(m); };
+const OPS = { '<': (a, b) => a < b, '<=': (a, b) => a <= b, '>': (a, b) => a > b, '>=': (a, b) => a >= b, '==': (a, b) => a === b };
+const table = {};       // case key -> { verdict, tone, path, inputs }
+
+function verdictOf(groups, vid) {
+  const g = groups.find(x => x.key === 'v_' + vid); if (!g) return null;
+  const v = g.items.find(i => i.id === `${vid}:verdict`);
+  const cm = g.items.find(i => i.id === `${vid}:crit_mild`), cs = g.items.find(i => i.id === `${vid}:crit_severe`);
+  return v && { verdict: v.message, tone: v.status === 'warn' ? 'warn' : v.grades[0], path: v.how, mild: cm && parseInt(cm.shown), severe: cs && parseInt(cs.shown) };
+}
+
+/* ---------- A. regurgitation flowcharts ---------- */
+const EPS = { '<': -1, '<=': 0, '>': 1, '>=': 0, '==': 0 };
+for (const v of REF.valves.filter(x => x.method === 'zoghbi' || x.method === 'most')) {
+  const crits = [...v.mild.map(c => ({ ...c, kind: 'mild' })), ...v.severe.map(c => ({ ...c, kind: 'severe' }))];
+  const flat = crits.flatMap(c => c.any ? c.any.map(a => ({ ...a, kind: c.kind })) : (c.id ? [c] : []));
+  const ids = [...new Set(flat.map(c => c.id))];
+  // candidate values per input: absent, one meeting each criterion, and ones in between / meeting none
+  const cand = {};
+  for (const id of ids) {
+    const inp = BY[id];
+    if (inp.options) { cand[id] = [null, ...inp.options.map(o => o[0])]; continue; }
+    const cs = flat.filter(c => c.id === id), step = Math.pow(10, -Math.max(2, ...cs.map(c => (String(c.v).split('.')[1] || '').length + 1)));
+    const vals = new Set([null]);
+    for (const c of cs) { vals.add(+(c.v + EPS[c.op] * step).toFixed(6)); vals.add(+(c.v - (EPS[c.op] || 1) * step * (c.op.includes('<') ? -1 : 1)).toFixed(6)); }
+    const ts = cs.map(c => c.v).sort((a, b) => a - b); if (ts.length > 1) vals.add(+((ts[0] + ts[ts.length - 1]) / 2).toFixed(6));
+    cand[id] = [...vals];
+  }
+  const quantRows = v.rows.filter(r => r.quant);
+  const q = quantRows.find(r => !ids.includes(r.id)) || quantRows[0];   // vary a quantitative input that isn't also a criterion
+  const qvals = [null, ...q.bands['*'].map(b => b.lo !== undefined && b.hi !== undefined ? (b.lo + b.hi) / 2 : b.lo !== undefined ? b.lo * 1.2 + 0.01 : b.hi * 0.5)];
+  const extra = v.id === 'mr' || v.id === 'pmr' ? { alias_v: 35 } : {};
+  const seen = {}; let n = 0;
+  const walk = (i, vals) => {
+    if (i < ids.length) { for (const x of cand[ids[i]]) walk(i + 1, x === null ? vals : { ...vals, [ids[i]]: x }); return; }
+    for (const qx of qvals) {
+      const V = { ...extra, ...vals }; if (qx !== null) V[q.id] = qx;
+      const has = id => typeof V[id] === 'number';
+      const res = VALVES.evaluate(REF, { V, has, G: {}, calc: {}, pasp: null, inputs: INPUTS });
+      const out = verdictOf(res.groups, v.id); if (!out) continue;
+      n++;
+      // independent recount (derived criteria are absent here: no chamber data)
+      const AL = x => V[({ tr_pisa_r: 'tr_alias_v', pmr_pisa_r: 'pmr_alias_v' }[x.id]) || 'alias_v'];
+      const nyqOut = x => x.nyquist && (AL(x) < 30 || AL(x) > 40);
+      const met = k => crits.filter(c => c.kind === k).filter(c => {
+        const one = x => has(x.id) && !nyqOut(x) && OPS[x.op](V[x.id], x.v);
+        return c.any ? c.any.some(one) : c.id ? one(c) : false;
+      }).length;
+      const mM = met('mild'), mS = met('severe');
+      // distinct measurements the data actually decides (a measurement on both lists counts once; Nov 17)
+      const decided = new Set(crits.filter(c => {
+        const one = x => has(x.id) && !nyqOut(x);
+        if (c.any) return c.any.some(x => one(x) && OPS[x.op](V[x.id], x.v)) || c.any.every(one);
+        return c.id ? one(c) : false;
+      }).map(c => c.id || c.any.map(x => x.id).join('+'))).size;
+      if (out.mild !== mM || out.severe !== mS) report('counts', `${v.id} ${JSON.stringify(V)}: calculator counts mild ${out.mild}/severe ${out.severe}, recount ${mM}/${mS}`);
+      // quantitative grade(s) from every quantitative measurement present (e.g. TR vena contracta is both)
+      const inBand = (b, x) => (b.lo === undefined || (b.loInc ? x >= b.lo : x > b.lo)) && (b.hi === undefined || (b.hiInc ? x <= b.hi : x < b.hi));
+      const qg = quantRows.filter(r => has(r.id)).map(r => { const b = r.bands['*'].find(b => inBand(b, V[r.id])); return b ? b.grade : 'ungraded'; }).sort();
+      const qGrade = qg.length ? qg.join('+') : 'none';
+      const key = `${v.id}|mild ${mM}|severe ${mS}|quant ${qGrade}|assessed ${decided >= 3 ? '3+' : decided}`;
+      const sig = `${out.tone}|${out.verdict}`;
+      if (seen[key] && seen[key].sig !== sig) report('consistency', `${key}: "${seen[key].sig}" for ${seen[key].ex} but "${sig}" for ${JSON.stringify(V)}`);
+      if (!seen[key]) { seen[key] = { sig, ex: JSON.stringify(V) }; table[key] = { verdict: out.verdict, tone: out.tone, path: out.path, example: V }; }
+    }
+  };
+  walk(0, {});
+  console.log(`  ${v.title}: ${n} combinations → ${Object.keys(seen).length} distinct (criteria counts × quantitative grade)`);
+}
+
+/* ---------- B1. diastolic 2025 ---------- */
+{
+  const e = { 'reduced (septal 5)': { e_sept: 5 }, 'normal (septal 9)': { e_sept: 9 }, 'not given': {} };
+  const ee = { 'increased (avg 16)': { ee_avg: 16 }, 'normal (avg 9)': { ee_avg: 9 }, 'not given': {} };
+  const tr = { 'increased (3.0)': { trv: 3.0 }, 'normal (2.3)': { trv: 2.3 }, 'not given': {} };
+  const ea = { '≤0.8 (0.7)': { mv_ea: 0.7 }, '0.8–2 (1.3)': { mv_ea: 1.3 }, '≥2 (2.4)': { mv_ea: 2.4 }, 'not given': {} };
+  const lap = { 'present (LAVI 40)': { lavi: 40 }, 'absent (LAVI 28)': { lavi: 28 }, 'not given': {} };
+  let n = 0;
+  for (const [a, va] of Object.entries(e)) for (const [b, vb] of Object.entries(ee)) for (const [c, vc] of Object.entries(tr))
+    for (const [d, vd] of Object.entries(ea)) for (const [f, vf] of Object.entries(lap)) {
+      const V = { ...va, ...vb, ...vc, ...vd, ...vf }; if (!Object.keys(V).length) continue;
+      const r = E.compute({ sex: 'M', values: V }, REF, INPUTS);
+      const g = r.groups.find(x => x.key === 'dia'); if (!g) continue;
+      const it = id => g.items.find(i => i.id === id);
+      const G = it('dd_grade'), L = it('dd_lap');
+      n++;
+      // independent oracle of Atul's strict rule (Nov 17): Step 1–2 first, grading chart only if present; missing = not available
+      const e1 = 'e_sept' in V ? V.e_sept <= 6 : null, EAv = 'mv_ea' in V ? V.mv_ea : null, LAVIv = 'lavi' in V ? V.lavi : null;
+      const k = ['ee_avg' in V && V.ee_avg > 14, EAv !== null && (EAv <= 0.8 || EAv >= 2), LAVIv !== null && LAVIv > 34].filter(Boolean).length;
+      const pres = e1 === true ? k >= 1 : k >= 2;
+      const A = e1 === true, B = 'ee_avg' in V && V.ee_avg >= 14, D = 'trv' in V && V.trv >= 2.8, cnt = A + B + D;
+      const mark = LAVIv === null ? null : LAVIv > 34;
+      const GR = { N: 'Normal diastolic function', G1: 'Grade 1 (impaired relaxation, normal LAP)', G2: 'Grade 2 (mild/moderately increased LAP)', G3: 'Grade 3 (markedly increased LAP)', NC: 'Diastolic dysfunction – grade undetermined', NG: 'Diastolic dysfunction – grade undetermined' };
+      const incO = () => EAv === null ? ['NG', 'Increased'] : [EAv >= 2 ? 'G3' : 'G2', 'Increased'];
+      const purO = () => mark === null ? ['NG', ''] : mark ? incO() : (A ? ['G1', 'Normal'] : ['NC', 'Normal']);
+      let exp;
+      // Atul, Dec 3: EchoGuide's rule for missing measurements. Not positive → Normal only with a normal e′, or a reduced
+      // e′ with one Step 2 marker measured; never without e′; positive without e′ and nothing abnormal → undetermined
+      const meas = ['ee_avg' in V, EAv !== null, LAVIv !== null].filter(Boolean).length;
+      GR.INS = 'Insufficient measurements to assess';
+      if (!pres) exp = [e1 === false || (e1 === true && meas >= 1) ? 'N' : 'INS', ''];
+      else if (cnt === 0) exp = e1 === null ? ['NG', ''] : ['N', 'Normal'];
+      else if (cnt === 3) exp = incO();
+      else if (A && cnt === 1) exp = EAv === null ? (mark === false ? ['G1', 'Normal'] : ['NG', '']) : EAv <= 0.8 ? ['G1', 'Normal'] : purO();
+      else exp = purO();
+      const got = [G.status === 'warn' ? G.warnText : G.message, L ? L.shown : ''];
+      if (got[0] !== GR[exp[0]] || got[1] !== exp[1]) report('diastolic oracle', `${JSON.stringify(V)}: calculator "${got.join(' / ')}", oracle "${GR[exp[0]]} / ${exp[1]}"`);
+      table[`diastolic|e′ ${a}|E/e′ ${b}|TR ${c}|E/A ${d}|LAP marker ${f}`] = { verdict: G.status === 'warn' ? (G.warnText === 'Indeterminate' ? 'Indeterminate' : G.warnText) : G.message, tone: G.status === 'warn' ? 'warn' : G.grades[0],
+        lap: L ? L.shown : '', path: G.how, example: V };
+    }
+  console.log(`  Diastolic function: ${n} combinations`);
+}
+
+/* ---------- B2. prosthetic aortic valve ---------- */
+{
+  let n = 0;
+  for (const vmax of [2.5, 3.5]) for (const [ct, cv] of Object.entries({ 'early (AT 70)': { pav_at: 70 }, 'late (AT 120)': { pav_at: 120 }, 'not given': {} }))
+    for (const [dl, dv] of Object.entries({ 'DVI 0.36': { pav_dvi: 0.36 }, 'DVI 0.32': { pav_dvi: 0.32 }, 'DVI 0.27': { pav_dvi: 0.27 }, 'DVI 0.22': { pav_dvi: 0.22 }, 'DVI not given': {} }))
+      for (const [ml, mv] of Object.entries({ 'MG 15': { pav_meangrad: 15 }, 'MG 25': { pav_meangrad: 25 }, 'MG 38': { pav_meangrad: 38 }, 'MG not given': {} })) {
+        const V = { pav_vmax: vmax, ...cv, ...dv, ...mv };
+        const res = VALVES.evaluate(REF, { V, has: id => typeof V[id] === 'number', G: {}, calc: {}, pasp: null, inputs: INPUTS });
+        const out = verdictOf(res.groups, 'pav'); if (!out) continue;
+        n++;
+        table[`prosthetic AV|Vmax ${vmax}|contour ${ct}|${dl}|${ml}`] = { verdict: out.verdict, tone: out.tone, path: out.path, example: V };
+      }
+  console.log(`  Prosthetic aortic valve: ${n} combinations`);
+}
+
+/* ---------- golden snapshot ---------- */
+const now = Object.fromEntries(Object.entries(table).map(([k, x]) => [k, `${x.tone} | ${x.verdict}${x.lap ? ' | LAP ' + x.lap : ''}`]));
+if (UPDATE || !fs.existsSync(GOLD)) {
+  fs.mkdirSync(path.dirname(GOLD), { recursive: true });
+  fs.writeFileSync(GOLD, JSON.stringify(now, null, 1));
+  fs.writeFileSync(path.join(path.dirname(GOLD), 'flowcharts-detail.json'), JSON.stringify(table, null, 1));
+  console.log(`  snapshot written: ${Object.keys(now).length} flowchart outcomes`);
+} else {
+  const gold = JSON.parse(fs.readFileSync(GOLD, 'utf8'));
+  for (const k of new Set([...Object.keys(gold), ...Object.keys(now)])) if (gold[k] !== now[k]) report('snapshot', `${k}\n      signed-off: ${gold[k]}\n      now:        ${now[k]}`);
+}
+for (const [k, list] of Object.entries(bad)) { console.log(`FAIL [${k}]`); list.forEach(m => console.log('   ', m)); }
+console.log(fail ? `${fail} flowchart problems` : `all flowchart checks pass (${Object.keys(now).length} distinct outcomes match the snapshot)`);
+process.exit(fail ? 1 : 0);

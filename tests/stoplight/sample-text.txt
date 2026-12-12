@@ -1,0 +1,14 @@
+[LEFT VENTRICLE]
+Normal left ventricular size. Normal left ventricular wall thickness. Normal left ventricular systolic function, LVEF 60-65%. Normal diastolic function.
+[RIGHT VENTRICLE]
+Normal right ventricular size and systolic function.
+[ATRIA]
+Mildly dilated left atrium. Normal right atrial size.
+[VALVES]
+Trace mitral regurgitation. Trace tricuspid regurgitation. The estimated RVSP is 26 mmHg.
+[AORTA]
+Normal aortic root size.
+[PERICARDIUM]
+No pericardial effusion.
+[CONCLUSION]
+Normal LV size and systolic function. No significant valve disease.

@@ -1,0 +1,72 @@
+name: Release
+
+# Pushing a tag such as beta-2026-12-12a builds the download from dist/, checks it, and opens a DRAFT release with the
+# zip, SHA256SUMS.txt and a build attestation. Nothing is public until the maker presses Publish on the draft.
+# dist/ and this repository are written by EchoGuide's release script (tools/release/make_stoplight.py); the tag must
+# match the VERSION file.
+
+on:
+  push:
+    tags: ["beta-*", "v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  id-token: write
+  attestations: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: The tag matches the version of dist/
+        if: startsWith(github.ref, 'refs/tags/')
+        run: test "$(cat VERSION)" = "${GITHUB_REF_NAME}"
+
+      - name: Tests
+        run: bash tools/release/test-release.sh
+
+      - name: Browser test of the release page
+        run: |
+          npm install --no-save --no-package-lock playwright@1.63.0
+          npx playwright install --with-deps chromium
+          node tools/release/stoplight-release.test.mjs dist
+
+      - name: Zip and checksums
+        run: |
+          tag="$(cat VERSION)"
+          name="EchoGuide-Stoplight-${tag}"
+          mkdir -p out "out/${name}"
+          cp dist/* "out/${name}/"
+          (cd out && zip -X -r "${name}.zip" "${name}")
+          (cd out && sha256sum "${name}.zip" > SHA256SUMS.txt && sed "s#  #  ${name}/#" "../dist/SHA256SUMS.txt" >> SHA256SUMS.txt)
+          cat out/SHA256SUMS.txt
+          echo "ZIP=out/${name}.zip" >> "$GITHUB_ENV"
+          echo "TITLE=Echo Stoplight ${tag/beta-/beta }" >> "$GITHUB_ENV"
+
+      - name: Build attestation
+        uses: actions/attest-build-provenance@v2
+        with:
+          subject-path: ${{ env.ZIP }}
+
+      - name: Draft release
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          name: ${{ env.TITLE }}
+          body_path: RELEASE_NOTES.md
+          draft: true
+          prerelease: true
+          files: |
+            ${{ env.ZIP }}
+            out/SHA256SUMS.txt

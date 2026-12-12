@@ -1,0 +1,92 @@
+HR - 2003 (bpm)
+68
+
+Height - 2010 (cm)
+175
+
+Weight - 2011 (kg)
+82
+
+BSA - 2001 (m2)
+1.98
+
+BP - 2184 (mmHg)
+132/78
+
+LVIDd - 1613 (mm)
+50
+
+LVIDs - 1615 (mm)
+32
+
+IVSd - 1612 (mm)
+13
+
+PWd - 1614 (mm)
+12
+
+LV mass index - 1583 (g/m2)
+125
+
+RWT - 1727 ()
+0.48
+
+LVEDV (Simp., Biplane) - 1651 (ml)
+118
+
+LVESV biplane (Simp.) - 1654 (ml)
+46
+
+EF (Simp.) - 1646 (%)
+61
+
+LA Volume (Simps. biplane) - 2332 (ml)
+88
+
+RVSP - 2194 (mmHG)
+26
+
+RVIDD - 2196 (mm)
+36
+
+TAPSE - 2208 (mm)
+22
+
+RAVI - 2567 (ml/m2)
+24
+
+e' sep - 970 (cm/s)
+9
+
+e' lat - 969 (cm/s)
+12
+
+E/e' avg - 3642 ()
+7.1
+
+E/A ratio - 972 ()
+1.07
+
+E Velocity - 966 (m/s)
+0.75
+
+A Velocity - 971 (m/s)
+0.70
+
+Peak AV Velocity - 737 (m/s)
+1.3
+
+Peak Gradient - 724 (mmHG)
+7
+
+TV PG - 1216 (mmHG)
+23
+
+TV Peak Velocity - 1223 (m/s)
+2.4
+
+Aortic Root Diameter - 57 (mm)
+42
+
+Asc. Aorta - 54 (mm)
+36

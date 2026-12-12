@@ -1,0 +1,325 @@
+"""Build the EchoGuide Netlify site from the spreadsheet.
+Usage (from the repo root): python3 -I src/build.py data/EchoGuide_References.xlsx .
+"""
+import json, re, sys, os, shutil, urllib.parse
+import openpyxl
+
+xlsx, outdir = sys.argv[1], sys.argv[2]
+here = os.path.dirname(os.path.abspath(__file__))
+
+GUIDELINES = {
+    "S0894-7317%2814%2900745-7": "ASE/EACVI 2015 · Chamber Quantification",
+    "S0894-7317%2825%2900157-9": "ASE 2025 · Diastolic Function",
+    "PIIS0894731725000379": "ASE 2025 · Right Heart",
+    "S0894-7317%2814%2900859-1": "ASE/EACVI 2015 · Thoracic Aorta",
+    "2017VavularRegurgitationGuideline": "ASE 2017 · Valvular Regurgitation",
+    "2017ValveStenosisGuideline": "EACVI/ASE 2017 · Aortic Stenosis",
+    "2009_Echo-Assessment-of-Valve-Stenosis": "EAE/ASE 2009 · Valve Stenosis",
+    "PIIS0894731723005333": "ASE 2024 · Prosthetic Valves",
+}
+PROSTHETIC_URL = "https://www.asecho.org/wp-content/uploads/2024/01/PIIS0894731723005333.pdf"
+# Nov 29, 2026 (beta review): the spreadsheet links the three native stenosis topics to the 2017 regurgitation guideline,
+# which doesn't contain these tables. The AS table is Table 3 of the 2017 EACVI/ASE aortic stenosis focused update
+# (J Am Soc Echocardiogr 2017;30:372-92); the MS and TS tables are from the 2009 EAE/ASE valve stenosis recommendations
+# (J Am Soc Echocardiogr 2009;22:1-23).
+LINK_FIX = {
+    "aortic-stenosis": "https://www.asecho.org/wp-content/uploads/2017/04/2017ValveStenosisGuideline.pdf",
+    "mitral-stenosis": "https://www.asecho.org/wp-content/uploads/2014/05/2009_Echo-Assessment-of-Valve-Stenosis.pdf",
+    "tricuspid-stenosis": "https://www.asecho.org/wp-content/uploads/2014/05/2009_Echo-Assessment-of-Valve-Stenosis.pdf",
+}
+# Version shown on the About page, the Stoplight footer and in copied reading details. Change it with each deploy.
+VERSION = "beta 2026-12-12a"
+WHATS_NEW = [
+    "Echo Stoplight is now a download: one file you open in Chrome or Edge on your own computer, published with release notes and checksums at github.com/atulkj/echoguide-stoplight. The main page's Echo Stoplight links and echoguide.ca/stoplight/ go to its latest release.",
+    "In the download, each \"ASE table\" button opens an EchoGuide reference card: the values the calculator grades with, typed from the published table or flowchart, with a link to the guideline. The website keeps the original ASE figures.",
+    "Echo Stoplight no longer works with the Chrome extension: every Stoplight page brings a report in with the bookmark and the Paste button. The extension's parts (Pull from report, the extension card and setup, and its Help column) are gone from the pages and the code, and the privacy page no longer describes it.",
+    "Echo Stoplight's built-in reader: a sentence that only gives measurements (peak and mean gradient pairs, a method in brackets) is no longer listed as unread, and \"borderline mild\" stenosis is read as mild.",
+    "Echo Stoplight: Show sits beside Report brought in and opens the report panel on the left, where it is before a report is in (it replaces Show report contents, which opened it above the results).",
+    "Echo Stoplight, Simplified analysis: normal diastolic function shows the septal and lateral e′ underneath for reference; LV wall thickness shows the septum and posterior wall with the LV mass index (LVMI) and relative wall thickness (RWT), each with its grade, in place of \"normal geometry\"; and a normal aorta says which part was measured: aortic root, ascending aorta, or both.",
+    "Echo Stoplight's built-in reader reads more sentences: a contrast lead-in (After administration of contrast, …) is passed over, \"appear\" is read like \"appears\", \"there were\" and \"no evident\" are read, double or non-breaking spaces between words no longer stop a sentence being read, and two other findings in one sentence are quoted as one.",
+    "Echo Stoplight: the review row (flagged items left, Previous, Next, Mark as reviewed, Approve text) sits under the tabs, and the reminder about unread sentences has a Check unread sentences button.",
+    "Echo Stoplight's identifier check, after an outside security review: Remove now takes out a flagged label together with its value (Name: and the name, MRN: and the number); it also finds a record, patient ID, accession or health card number written without a colon, a date of birth spaced out from its label, a phone number written (416)555-0123, an address line, and names in capital letters after Patient or Reviewed by. Spell check is off in every box that holds report text, so the browser's online spell check never sees it. A second paste can't take a box past the size limit, and the page says so if the clipboard could not be cleared.",
+    "Diastolic function follows the ASE 2025 exclusion list (Figure 3 legend): in atrial fibrillation, mitral stenosis of any degree, severe primary MR, moderate or severe mitral annular calcification, mitral repair, replacement or TEER, heart transplant, noncardiac pulmonary hypertension, pericardial constriction or an LV assist device, the general algorithm gives no grade or LA pressure estimate. In Echo Stoplight's Detailed analysis you can tick these conditions; the ones the report text states plainly, a mitral valve area in the moderate or severe column and prosthetic mitral valve measurements are ticked for you. Moderate MR no longer adds a note; severe MR adds one, since the measurements don't say whether it is primary.",
+    "Calculator checks after an outside code review: an A velocity of 0 no longer counts as an E/A of 2 or more in the diastolic chart (E/A is left out and says why); an LVEF above 100% or at 0 is \"check the measurement\" instead of Hyperdynamic; a BSA of 0 or below indexes nothing; and in Echo Stoplight's typed measurements a second, different value of the same measurement is listed instead of dropped silently.",
+    "Echo Stoplight: Reset is at the left end of the line above the results, and Findings lists the aorta above the valves.",
+    "The line under results now reads: \"For informational purposes only: a cross-check against reference tables, not a diagnosis. It does not replace clinical judgement. EchoGuide can make mistakes: verify each result against the report and the measurements. You remain responsible for the report.\" A shorter form is on the footer, Help, the tours and the calculator. The terms of use say more exactly what Echo Stoplight works on and shows, and that it does not replace clinical judgement. Because the terms changed, you are asked to agree again.",
+    "The terms of use, the About box and the privacy page now describe what EchoGuide is for in plain words: Echo Stoplight is a reference calculator and consistency check, each result can be verified against the table or flowchart it used, and the reporting physician remains responsible for the report. Use it with patient reports only as your institution permits. Because the terms changed, you are asked to agree again.",
+    "Echo Stoplight: the Copy details to send feedback button is removed, so nothing copies the report text out of the page. The Chrome extension's code is now loaded only on the two test pages, not on Echo Stoplight itself.",
+    "Echo Stoplight, Findings: pressures (RVSP, RA pressure) now have their own section, before the valves, and a section where nothing was compared with a measurement is folded to its title to cut clutter. Click the title to open it. An open row is more compact: Mark as reviewed and Remove statement sit at the top, with the proposed wording or Change grade beside Type your own.",
+    "Echo Stoplight: something that might identify the patient now keeps Check report off until you remove it or mark it as not an identifier (one button clears the whole list); a date stops the check only beside a birth label. The check also finds dates written like 14-Mar-2024 and a name after Patient, reviewed by or discussed with. After Paste, the page empties the clipboard.",
+    "Echo Stoplight has a new layout. After Check report the page opens on Measurements (Simplified or Detailed), then Findings: one row per finding, your report's words beside what the measurements say, with the report text alongside and a review bar at the bottom (Previous, Next flagged item, Mark as reviewed). Approve text then gives proposed summary statements you can rearrange and copy. The report is brought in with the bookmark and the Paste button. The grading and the built-in reader are unchanged; results are for informational purposes only. Take the tour, at the top, walks through it on a made-up sample report.",
+    "New look: EchoGuide and Echo Stoplight now use Graphite, a neutral dark look, in place of the navy one. The sun or moon button in the header switches to Paper, a light look, and back; your choice is remembered in this browser. Nothing else changes: the same pages, tables and results.",
+    "Echo Stoplight: a reading workspace is being tested on a separate, unlisted page. It lists the findings in a table, your report's words beside the measurements, with a review bar. Its text is larger and the page uses more of a wide monitor. With version 1.5 of the Chrome extension, Pull from report sits beside Paste there. It opens on Measurements (Simplified first), then Findings, then Summary statements, and Findings always lists the same core rows, starting with LV size, systolic function, diastolic function and wall thickness, even when the report text doesn't state one.",
+    "Echo Stoplight: Change statement is on every item, including ones that agree with the measurements, and has a new Change grade list beside Use this. Pick a grade for the finding (for example moderately or severely dilated) and the wording follows it. A grade you choose that differs from the measurements is marked \"Graded by you\" in blue with the measurement still beside it; the measurements and the calculator's own grades never change.",
+    "Echo Stoplight no longer reads a study quality section (\"Study quality\", \"Image quality\", \"Technical quality\", or a line starting \"Study quality:\"): its sentences are shown faint, aren't compared and aren't listed as unread.",
+    "Echo Stoplight's built-in reader keeps a number written beside a finding, in brackets or after \"of\": \"Normal RVSP [34mmHg]\" is checked for both the grade and the number (RVSP, RA pressure, LVEF and the aorta); a bracket like \"[LVEF 60%]\" is read on its own, and quotation marks no longer stop a sentence being read.",
+    "Calculator (main page and Echo Stoplight's Calculate other measurements): lengths are now in millimetres, like the rest of Echo Stoplight. Diameters, wall thicknesses, PISA radii and other lengths are typed and shown in mm (VTIs stay in cm); typing \"2.1 cm\" or \"21 mm\" both go in as 21 mm. Before, \"LVOT diameter 21 mm\" went into the box as 21 cm. The formulas still show the arithmetic in cm, with the conversion written under the result. Echo Stoplight's \"measurements edited\" line and copied details now give edited lengths in mm too.",
+    "Echo Stoplight's built-in reader reads more template layouts: a \"--\" or bullet at the start of a line, plurals such as \"Normal atrial sizes\" (\"atrial\" alone means both atria), \"Tricuspid aortic valve\" and \"intra-atrial shunt\".",
+    "Echo Stoplight: the box that opens when you click a sentence has a Remove statement button, which takes the sentence out of the text here (with Undo; your report does not change). After you change, remove or mark a flagged item as reviewed, a Next flagged item button takes you to the next one. The Edit report text button was removed for now: edit a sentence in its box.",
+    "Echo Stoplight: the Simplified analysis line under a section heading now opens when you click the heading, one section at a time, with the left ventricle open first. Section headings are bolder, each on a band across the report text. A \"Reason for test\" (or indication, history) section is no longer brought in with a report: the check never used it, and it can contain identifiers.",
+    "Echo Stoplight's built-in reader now reads \"is not dilated\", \"not enlarged\" and \"non-dilated\" as normal size (EchoGuide's own reading convention). When matching an unread sentence, no suggestion is offered if the sentence holds a \"not\", \"no longer\", \"probably\" or similar word the reader passed over: before, \"LV systolic function is not reduced\" was offered as Reduced.",
+    "Echo Stoplight's built-in reader reads more ways of writing the same thing: a hyphen between words (\"Grade-I diastolic dysfunction\"), a grade repeated in brackets (\"Grade I (mild)\") and \"BSA-indexed\" or \"indexed to BSA\" before a size (the grade is still compared with EchoGuide's own, by absolute diameter and sex for the aorta).",
+    "Echo Stoplight: under each heading of the report text (left ventricle, right ventricle, atria, valves, aorta) one line now gives the Simplified analysis for that structure, with the measurement in brackets and abnormal readings in bold, so you no longer flip between Simplified analysis and the Stoplight. These lines are not Stoplight colours. The report text takes the full width; Review flagged items opens the list of items in a window, and clicking a sentence still shows how it compares.",
+    "Echo Stoplight checks calculated values against their own measurements: when a printed value such as LV mass, RWT, AVA, E/e′ or an indexed volume doesn’t match what the report’s measurements give (for example LVIDd was changed but LV mass wasn’t recalculated), a Measurement discrepancy box shows your value and EchoGuide’s, with Use EchoGuide’s value or Keep the report’s. Update the value in your reporting app too: EchoGuide never changes your report.",
+    "Behind the scenes: the pages can also be packaged as standalone files that open without a web server (the terms-of-use agreement is then kept for the tab instead of in a cookie). The privacy page names the six side-panel boxes the IntelliSpace bookmark reads.",
+    "Echo Stoplight: a very long paste (over 60,000 characters) is not brought in, so the page can't freeze; the privacy page now says what the bookmarks read; and a few lines say \"your reporting app\" instead of naming one.",
+    "Behind-the-scenes cleanup, nothing you see changes: the code for the old AI analysis was removed, the site no longer uses Cloudflare Web Analytics, every image comes from echoguide.ca itself, and the pages' scripts are served as separate files.",
+    "Echo Stoplight is set up with a bookmark: a new setup box, shown after the terms of use (and from Set up at the top), asks which reading software you use (Philips IntelliSpace or Cerebrum) and shows four picture steps: show the bookmarks bar, drag the bookmark to it, click it on your echo report, then press the new big Paste button here. The Chrome extension's Pull from report now works only on the physician test page.",
+    "Echo Stoplight's built-in reader now reads study quality, contrast use and rhythm lines (sinus, bradycardia, extra beats) and lists them under No measurement to compare.",
+    "Echo Stoplight: click any sentence of the report text to open a box with what the Stoplight says about it. Its Edit button lets you change the sentence (read or not read) and confirm: EchoGuide reads it again at once and the box shows the new colour. Edits stay in Echo Stoplight only; your report does not change and nothing is saved or sent.",
+    "Echo Stoplight: \"Insufficient tricuspid regurgitation to determine pulmonary pressure\" (and similar wording) is yellow when the report has a TR velocity, and gives the RVSP: TR gradient (4V², or as printed) + RA pressure, with the numbers.",
+    "Echo Stoplight, Simplified analysis: the LV size row shows both the LV volume index (LVEDV/BSA) and the LV diastolic diameter (LVIDd), each with its own grade; the volume index still decides the row. The valve row now names the lesions it actually assessed, for example \"No moderate or more aortic stenosis\", and says when regurgitation wasn't assessed (it is graded only when its own measurements, such as vena contracta, EROA or regurgitant volume, are entered). On the Stoplight, \"Reviewed by you\" is now a folder that starts closed, like Agrees and No measurement to compare. \"Indeterminate diastolic function\" in the report text is green when the measurements are insufficient to assess diastolic function. The aortic and mitral stenosis rows on the Stoplight list the measured values (peak velocity, mean gradient, AVA, indexed AVA, velocity ratio) instead of the parameter names in each column.",
+    "Echo Stoplight: a physician view, with summary statements you can build and rearrange, is being tested separately.",
+    "Calculator rules from Atul's review of the open questions (EchoGuide's own rules, labelled as such in the results): an LVEF above the normal range reads \"Hyperdynamic\" and counts as normal function. RV systolic function is decided by TAPSE, S′ and FAC: when they agree, that grade; all reduced but in different grades, \"Reduced RV function – not graded\"; one normal and one reduced, \"Not graded – measurements disagree\". The diastolic chart rounds LAVI to a whole number, as the LA table does. RA pressure is abnormal only at 15 mmHg or more (5 or less normal, between them intermediate). RVSP is also calculated from a printed TR peak gradient plus RA pressure. An RA volume index (area-length) of 39 is graded moderate. A mean gradient is never calculated: only the one measured on the echo or typed in is used.",
+    "The echo calculator on this page is now the formula calculator from Echo Stoplight (AVA, PISA, LV mass, RVSP and about 40 more): open it with Calculator at the top. Grading a full set of measurements against the ASE tables and flowcharts now lives in Echo Stoplight, which is linked from this page.",
+    "Calculator, diastolic function: \"Normal diastolic function\" is no longer reported when too few measurements were entered to say so. It is reported with a normal e′, or with a reduced e′ when at least one of the chart's Step 2 markers was measured and none is abnormal. Without e′ (unless two Step 2 markers are abnormal, which goes to the grading chart), or with a reduced e′ and nothing else, the result reads \"Insufficient measurements to assess\". This is EchoGuide's own rule for missing measurements; the ASE 2025 chart itself is applied as before.",
+    "Echo Stoplight's built-in reader now knows more stock report wording (valve prostheses, shunts, pleural effusions, study quality, right atrial pressure, LV mass), from the St. Joseph's echo lab reading templates.",
+    "Echo Stoplight: Edit measurements and Calculate other measurements are now two big buttons at the top of Detailed analysis, just above the measurements. Calculate other measurements also stays in the left panel, where it works before a report is checked.",
+    "Calculator, from a full review of the calculators: in Simplified analysis, \"Valve disease (moderate or more)\" says \"None moderate or more\" only when every valve entered was graded below moderate. A valve that could not be graded (for example a single measurement) now reads \"Not graded: not enough information\" and names any measurement in a moderate or severe range. In the left ventricle and left atrium tables, a value is graded as the rounded number shown, so a LAVI of 48.4 (48) is moderate and an LVEF of 29.5% (30%) is moderate.",
+    "Echo Stoplight ends at the Stoplight: it flags where the report text and the measurements differ (green, yellow, red), and you mark an item as reviewed or change the statement. There is no Approve step and Echo Stoplight no longer proposes summary statements. Your edits to the report text are listed under the Stoplight, each changed section in full with the edited sentences highlighted, to copy into your report. Matching unread sentences works as before.",
+    "Echo Stoplight: sentences the built-in reader doesn't read are still listed under the report text, and can now be matched by you if you want: Match unread sentences opens a window. Where the reader can make a suggestion from words written in the sentence, one click confirms it; otherwise pick what the sentence describes and what it says from a list, keep it as a Finding with no measurement, or mark it Not a finding. The measurements are then compared with it as usual. Matches are for the report you're checking only: nothing is saved or sent.",
+    "Echo Stoplight has a new built-in reader, rebuilt from published echo terminology and its maker's own template wording, with every word source recorded. It reads \"greater than 55%\" as a lower bound for the LVEF. The earlier reader is retired.",
+    "Echo Stoplight: when the report text says the study was done in atrial fibrillation, the calculator is set to atrial fibrillation and says so (the diastolic grading chart is not applied).",
+    "Echo Stoplight now runs entirely in your browser: no report text is sent anywhere. Sentences the built-in reader doesn't know yet are listed for you to check. Terms of use (version 5) and the Privacy page updated.",
+    "Echo Stoplight: the result tabs mark where you are the same way everywhere (blue outline) and the next step with a dashed outline; the Change statement panel says plainly what each proposed wording does.",
+    "Echo Stoplight: the hint under Check report follows the numbered steps and names only what is still missing (bring in a report, step 1; Male or Female and the de-identified tick, step 2).",
+    "Echo Stoplight correction loop: on a red or yellow item, Change statement lets you pick a proposed wording (written by fixed code from the calculator's result, and only when the calculator has a definite grade) or type your own; the item is checked again at once and can be undone. Your edits to the report text shows each section you changed in full with the edited sentences highlighted, so you can make the same edits in your reporting app.",
+    "Echo Stoplight's tour is now a guided first run: Start tour loads a made-up sample report and each step shows its real results (Simplified and Detailed analysis, then the Stoplight).",
+    "The calculator's example buttons now calculate in one click (they set Male or Female and the de-identified tick, since the examples are made up). Echo Stoplight wording: \"built-in reader\" replaces \"phrase library\" and \"No measurement to compare\" replaces \"Nothing to compare\"; the terms of use are version 4 for that wording, so you are asked to agree once more.",
+    "Echo Stoplight after Check report: the result tabs continue the numbered steps (4 Measurements, 5 Stoplight); the Stoplight tab lights up with its red and yellow counts; clearer buttons (Edit report text, Edit this sentence, Mark as reviewed); a reminder that edits here do not change your report; a shorter tour; the tabs fit on phones.",
+    "Echo Stoplight is easier to start with: the left panel is three numbered steps (bring in the report, confirm, check) with the report boxes below; the Chrome extension is offered on the opening screen; Try a sample report checks a made-up study in one click; the header buttons are now Take the tour and Help and setup.",
+    "Echo Stoplight flags in yellow a chamber size, aortic size or RVSP stated in the text with no correlating measurement (for example a template's \"normal ascending aorta\" on a study where it wasn't measured).",
+    "EchoGuide now counts visits to the main page as well as Echo Stoplight, with active and returning browsers, still without cookies, visitor IDs or IP addresses (Privacy page updated).",
+    "Echo Stoplight rows read \"Report text: … in section …\" and \"Measurements:\" with the grade and value in bold; more report sentences read without AI.",
+    "Echo Stoplight's How it works links the Chrome extension, with a setup button beside the bookmarks.",
+    "Echo Stoplight is faster: the measurements and the sentences the built-in reader reads appear at once.",
+    "Echo Stoplight: lengths in millimetres with a space before the unit; extra calculations show their ASE grade and table; more export codes and report phrases read; Grade I/II/III (mild/moderate/severe) wording; stricter LV size and hypertrophy colours.",
+    "Echo Stoplight: the RVSP check uses the report's own TR gradient, so it no longer flags most studies; prosthetic valve sentences are read by the built-in reader.",
+    "Echo Stoplight: results open on Simplified analysis, then the Stoplight.",
+    "Echo Stoplight: Pull from report brings the echo report straight in; Cerebrum reading-list and daysheet tabs are ignored, and several open echo reports are noted.",
+    "Atrial fibrillation can be entered; the diastolic chart is then not applied.",
+    "Typed measurements: ranges use the middle value, “<20” is flagged, septal and lateral E/e′ and e′ are told apart, height in feet and inches is read.",
+    "Aortic, mitral and tricuspid stenosis now link to the stenosis guidelines they come from.",
+    "On phones: results open in the Simplified view, the list of values is folded, and buttons are larger.",
+]
+# Figures drawn by EchoGuide in place of a third-party image (Nov 29): {topic id: {image number: {...}}}
+OWN = {"lv-regional-wall-segments": {1: {"file": "lv-regional-wall-segments-1.png", "cap": "17-segment model",
+        "credit": "Drawn by EchoGuide.ca from the AHA 17-segment nomenclature (Cerqueira et al., Circulation 2002;105:539–42).",
+        "url": "https://doi.org/10.1161/hc0402.102975"}}}
+
+CAPTIONS = {
+    "ASE_LV_Size.png": "Reference ranges",
+    "gr6_lrg.jpg|lv-size-and-function": "LV geometry",
+    "segmentation-left-ventricle-17-segments-basal-mid-apixal-apex-echocardiography-1-1024x785.jpg": "17-segment model",
+    "gr5_lrg.jpg|lv-regional-wall-segments": "Coronary territories",
+    "Aortic Dimensions.png": "Aortic root dimensions",
+    "Aorta BSA.jpg": "By age and BSA",
+    "Aortic Height Index.jpg": "Aortic height index",
+    "Aortic Regurgitation.jpg": "Algorithm",
+    "Ai_Parameters.png": "Grading table",
+    "Mitral Regurgitation.jpg": "Algorithm",
+    "MR_Parameters.png": "Grading table",
+    "Tricuspid Regurgitation.jpg": "Algorithm",
+    "TR.png": "Grading table",
+    "gr13_lrg.jpg|prosthetic-av-stenosis": "Jet velocity >3 m/s algorithm",
+    "ASE Prosthetic AV.png": "Doppler parameters table",
+    "ASE Prosthetic MR 2.png": "Findings in mechanical valves",
+    "ASE Prosthetic MR.png": "Algorithm",
+}
+
+def slug(s):
+    return re.sub(r"[^a-z0-9]+", "-", s.lower()).strip("-")
+
+def group_of(tags):
+    if "Prosthetic" in tags: return "prosthetic"
+    if "Valve" in tags: return "valve"
+    return "chamber"
+
+ws = openpyxl.load_workbook(xlsx)["Echo References"]
+topics, downloads = [], []
+for order, filt, name, link, imgs, _ in list(ws.iter_rows(values_only=True))[1:]:
+    if not name: continue
+    tags = [t.strip() for t in (filt or "").split(",") if t.strip() and t.strip() != "All"]
+    tid = slug(name)
+    link = LINK_FIX.get(tid, link)
+    if not link and "Prosthetic" in tags:
+        link = PROSTHETIC_URL
+    label = next((v for k, v in GUIDELINES.items() if link and k in link), "ASE guideline")
+    urls = [u.strip() for u in re.split(r",\s*(?=https?://)", imgs)]
+    images = []
+    for i, u in enumerate(urls, 1):
+        raw = urllib.parse.unquote(u.rsplit("/", 1)[1])
+        ext = os.path.splitext(raw)[1].lower() or ".png"
+        local = f"images/{tid}-{i}{ext}"
+        m = re.match(r"gr(\d+)_lrg", raw)
+        cap = CAPTIONS.get(f"{raw}|{tid}") or CAPTIONS.get(raw) or (f"Guideline figure {m.group(1)}" if m else "")
+        own = OWN.get(tid, {}).get(i)
+        if own:
+            images.append({"src": "images/" + own["file"], "thumb": f"images/thumbs/{tid}-{i}.jpg", "peek": f"images/peek/{tid}-{i}.jpg", "cap": own["cap"], "credit": own["credit"], "url": own["url"]})
+            continue
+        # Nov 29: every guideline figure names its source in the viewer; copyright stays with the publisher
+        images.append({"src": local, "thumb": f"images/thumbs/{tid}-{i}.jpg", "peek": f"images/peek/{tid}-{i}.jpg", "cap": cap,
+                       "credit": f"Source: {label}. Copyright remains with the publisher.", "url": link or ""})
+        downloads.append(local)   # Dec 4, 2026: no fallback to the publisher's copy; the page loads only its own images
+    topics.append({"id": tid, "name": name.replace(" And ", " and "), "group": group_of(tags),
+                   "tags": [t.lower() for t in tags], "ref": label, "url": link or "", "images": images})
+
+# Extra figures not in the spreadsheet (Atul, Nov 27): the ESC/EACTS 2025 AS flowchart, published open access under
+# CC BY 4.0 (Praz et al., Eur Heart J 2025; doi:10.1093/eurheartj/ehaf194), shown with attribution.
+EXTRA = {"aortic-stenosis": [{"file": "aortic-stenosis-2.png", "cap": "ESC/EACTS 2025 flowchart (CC BY 4.0)",
+                              "credit": "Praz F et al. 2025 ESC/EACTS Guidelines for the management of valvular heart disease. Eur Heart J 2025. doi:10.1093/eurheartj/ehaf194. CC BY 4.0.",
+                              "url": "https://doi.org/10.1093/eurheartj/ehaf194"}]}
+for t in topics:
+    for x in EXTRA.get(t["id"], []):
+        n = os.path.splitext(x["file"])[0]
+        t["images"].append({"src": "images/" + x["file"], "thumb": f"images/thumbs/{n}.jpg", "peek": f"images/peek/{n}.jpg", "cap": x["cap"], "credit": x["credit"], "url": x["url"]})
+
+# fix display names
+for t in topics:
+    t["name"] = t["name"].replace("Size and Function", "Size & Function")
+
+site = os.path.join(outdir, "site")
+os.makedirs(site, exist_ok=True)
+repo = os.path.dirname(here)
+calc = os.path.join(repo, "calc")
+rd = lambda n: open(os.path.join(calc, n)).read()
+compact = lambda n: json.load(open(os.path.join(calc, n)))
+sj = lambda o: json.dumps(o, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
+
+# Scripts are served as separate files (Dec 4, 2026, for the code audit): each source file is copied unchanged to
+# site/js/<its path in the repo> (calc/engine.js → /js/calc/engine.js), so every served script can be checked against its source,
+# and the pages need no inline script (Content-Security-Policy script-src 'self'). The data the pages need is written to
+# site/js/data/*.js. Each <script> tag carries ?h=<first 10 hex of the file's SHA-256> so a browser never mixes old and new files.
+import hashlib
+js_dir = os.path.join(site, "js")
+if os.path.isdir(js_dir): shutil.rmtree(js_dir)
+def serve(rel):
+    src = os.path.join(repo, rel); data = open(src, "rb").read()
+    dst = os.path.join(js_dir, rel); os.makedirs(os.path.dirname(dst), exist_ok=True); open(dst, "wb").write(data)
+    return f'<script src="/js/{rel}?h={hashlib.sha256(data).hexdigest()[:10]}"></script>'
+def serve_data(name, obj):
+    data = ("// Written by src/build.py; do not edit.\nwindow.EchoData = " + sj(obj) + ";\n").encode()
+    dst = os.path.join(js_dir, "data", name); os.makedirs(os.path.dirname(dst), exist_ok=True); open(dst, "wb").write(data)
+    return f'<script src="/js/data/{name}?h={hashlib.sha256(data).hexdigest()[:10]}"></script>'
+CALC_JS = ["calc/classify.js", "calc/valves.js", "calc/engine.js"]
+
+tpl = open(os.path.join(here, "index.tpl.html")).read()
+esc = lambda t: t.replace("&", "&amp;").replace("<", "&lt;")
+srcs = []
+for t in topics:
+    if t["url"] and (t["ref"], t["url"]) not in srcs: srcs.append((t["ref"], t["url"]))
+assert tpl.count("__SOURCES__") == 1 and tpl.count("__WHATSNEW__") == 1
+html = tpl.replace("__SOURCES__", "".join(f'<li><a href="{u}" target="_blank" rel="noopener">{esc(r)}</a></li>' for r, u in srcs))
+html = html.replace("__WHATSNEW__", "".join(f"<li>{esc(w)}</li>" for w in WHATS_NEW))
+# main page scripts, in order: data, the figures viewer, terms, calculator engine, the calculator pop-up (Dec 3: Stoplight's
+# "Calculate other measurements", src/ocpop.js), the tour, the visit counter, and the calculator button wiring
+main_scripts = "\n".join([serve_data("main-data.js", {"topics": topics, "inputs": compact("inputs.json"), "ref": compact("reference.json")}),
+    serve("src/main.js"), serve("src/terms.js")] + [serve(f) for f in CALC_JS] +
+    [serve("calc/othercalcs.js"), serve("src/ocpop.js"), serve("src/tour.js"), serve("src/count.js"), serve("src/main-calc.js")])
+LOOK_CSS = open(os.path.join(here, "look.css")).read()
+LOOK_JS = serve("src/look.js")  # in the <head>: the page is drawn once, in the chosen look (Graphite or Paper; Atul, Dec 8, 2026)
+for k, v in {"__CALC_CSS__": rd("ui.css"), "__SCRIPTS__": main_scripts, "__LOOK_CSS__": LOOK_CSS, "__LOOK_JS__": LOOK_JS,
+             "__TOUR_HTML__": open(os.path.join(here, "tour.html")).read(), "__TOUR_CSS__": open(os.path.join(here, "tour.css")).read(),
+             "__OCPOP_CSS__": open(os.path.join(here, "ocpop.css")).read()}.items():
+    assert html.count(k) == 1, k
+    html = html.replace(k, v)
+assert "__VERSION__" in html
+open(os.path.join(site, "index.html"), "w").write(html.replace("__VERSION__", VERSION))
+
+# Echo Stoplight (Atul, Nov 24): echoguide.ca/stoplight/ (sonographer page) and echoguide.ca/stoplight/physician/
+# (unlisted test page, the sandbox for new features since Dec 4, 2026). One template; the physician page also loads
+# calc/summary-statements.js and src/stoplight-physician.js. In the template, <!--phys-->…<!--/phys--> and /*phys*/…/*/phys*/
+# appear on the physician page only, <!--sono-->…<!--/sono--> on /stoplight/ only.
+sample = {"meas": open(os.path.join(repo, "tests", "stoplight", "sample-meas.txt")).read().strip(),
+          "text": open(os.path.join(repo, "tests", "stoplight", "sample-text.txt")).read().strip()}
+bm = open(os.path.join(repo, "tools", "bookmarklet", "copy-for-echo-stoplight.bookmark.txt")).read().strip()
+bmi = open(os.path.join(repo, "tools", "bookmarklet", "copy-for-echo-stoplight-iscv.bookmark.txt")).read().strip()
+# the ASE reference images, so Stoplight can show a table in a pop-up instead of opening EchoGuide (Atul, Nov 26)
+ase_images = sorted(f for f in os.listdir(os.path.join(site, "images")) if re.match(r"^[a-z0-9-]+-\d+\.(png|jpe?g|webp)$", f))
+sl_data = serve_data("stoplight-data.js", {"inputs": compact("inputs.json"), "ref": compact("reference.json"), "sample": sample,
+                                           "bookmark": bm, "bookmarkISCV": bmi, "images": ase_images})
+def stoplight_scripts(ws, tour=True):
+    files = CALC_JS + ["calc/summary.js", "calc/sanitize.js", "src/terms.js", "calc/structured.js", "calc/freetext.js",
+             "calc/reporttext.js", "calc/reader2/guard.js", "calc/reader2/measures.js", "calc/reader2/lexicon.js", "calc/reader2/reader.js",
+             "calc/othercalcs.js", "src/ocpop.js", "calc/stoplight.js", "calc/corrections.js", "calc/grade-choice.js", "calc/matching.js", "calc/recalc-check.js", "src/count.js"]
+    files += ["calc/summary-statements.js", "src/stoplight-physician.js"]
+    if ws: files += ["src/stoplight-workspace.js"]
+    files += ["src/stoplight.js"] + (["src/stoplight-tour.js"] if tour else [])
+    return "\n".join([sl_data] + [serve(f) for f in files])
+# Since Dec 9, 2026 every Stoplight page has Approve and Summary statements (the template's phys parts; the old sono parts are
+# dropped). The Chrome extension's parts were removed on Dec 11, 2026 (Atul); every page is the same template.
+def for_page(html):
+    html = re.sub(r"<!--sono-->.*?<!--/sono-->", "", html, flags=re.S)
+    html = re.sub(r"<!--/?phys-->|/\*/?phys\*/", "", html)
+    assert not re.search(r"<!--/?(phys|sono)-->|/\*/?phys\*/", html)
+    return html
+sl = open(os.path.join(here, "stoplight.tpl.html")).read()
+for k, v in {"__LOOK_CSS__": LOOK_CSS, "__LOOK_JS__": LOOK_JS, "__CALC_CSS__": rd("ui.css"), "__TOUR_HTML__": open(os.path.join(here, "tour.html")).read(), "__TOUR_CSS__": open(os.path.join(here, "tour.css")).read(),
+             "__OCPOP_CSS__": open(os.path.join(here, "ocpop.css")).read()}.items():
+    assert sl.count(k) == 1, k
+    sl = sl.replace(k, v)
+assert sl.count("__SCRIPTS__") == 1 and "__VERSION__" in sl
+# The audit release (tools/release/make_local.py) leaves out the physician and reading pages and the stats page: they are
+# built only where src/stats.html is (the release leaves the private and unlisted pages out together).
+HAS_STATS = os.path.exists(os.path.join(here, "stats.html"))
+HAS_PHYS = HAS_STATS
+WS_CSS = open(os.path.join(here, "stoplight-workspace.css")).read()
+# the amber bar at the top of the two unlisted test pages
+def testbar(html, name, what):
+    a = '<body>'
+    assert html.count(a) == 1, a
+    return html.replace(a, a + '\n<div class="testbar" role="note"><div class="wrap"><b>%s</b><span>%s</span><a href="/stoplight/">Open Echo Stoplight</a></div></div>' % (name, what))
+def with_ws(html, title=None):
+    css = WS_CSS
+    for a, b in ((("<title>Echo Stoplight (beta) — EchoGuide</title>", title),) if title else ()) + (("</style>\n</head>", css + "</style>\n</head>"),):
+        assert html.count(a) == 1, a
+        html = html.replace(a, b)
+    return html
+os.makedirs(os.path.join(site, "stoplight"), exist_ok=True)
+# /stoplight/ (Atul, Dec 9, 2026): the reading workspace UI (src/stoplight-workspace.js and .css: Findings table, review bar,
+# Approve text, Summary statements), bookmark Paste.
+open(os.path.join(site, "stoplight", "index.html"), "w").write(with_ws(for_page(sl).replace("__SCRIPTS__", stoplight_scripts(True, True)).replace("__VERSION__", VERSION)))
+if HAS_PHYS:
+  # /stoplight/physician/ (unlisted): the earlier layout (tabs 4 Measurements, 5 Stoplight, 6 Summary statements), bookmark Paste
+  os.makedirs(os.path.join(site, "stoplight", "physician"), exist_ok=True)
+  open(os.path.join(site, "stoplight", "physician", "index.html"), "w").write(testbar(for_page(sl), "PHYSICIAN VIEW · TESTING", "The earlier layout. Unlisted.").replace("__SCRIPTS__", stoplight_scripts(False)).replace("__VERSION__", VERSION)
+      .replace("<title>Echo Stoplight (beta) — EchoGuide</title>", "<title>Echo Stoplight, physician view (beta) — EchoGuide</title>", 1))
+  # /stoplight/reading/ (unlisted): the page for experimental features and drastic UI changes (Atul, Dec 9, 2026); today it is
+  # the /stoplight/ UI. No tour.
+  os.makedirs(os.path.join(site, "stoplight", "reading"), exist_ok=True)
+  open(os.path.join(site, "stoplight", "reading", "index.html"), "w").write(
+      with_ws(testbar(for_page(sl), "READING WORKSPACE · TESTING", "The page for experimental features and layout changes. Unlisted.").replace("__SCRIPTS__", stoplight_scripts(True, False)).replace("__VERSION__", VERSION), "<title>Echo Stoplight, reading workspace (test) — EchoGuide</title>"))
+# privacy policy for the Stoplight and main pages
+os.makedirs(os.path.join(site, "stoplight", "privacy"), exist_ok=True)
+pv = open(os.path.join(here, "stoplight-privacy.html")).read()
+assert pv.count("__LOOK_CSS__") == 1 and pv.count("__LOOK_JS__") == 1
+open(os.path.join(site, "stoplight", "privacy", "index.html"), "w").write(pv.replace("__LOOK_CSS__", LOOK_CSS).replace("__LOOK_JS__", LOOK_JS))
+# EchoGuide's own visit counts (Atul, Nov 29; both pages since Dec 1): private page echoguide.ca/stats/, needs STATS_KEY
+# (netlify/functions/stats.mjs). The old address /stoplight/stats/ forwards there (netlify.toml).
+if HAS_STATS:
+    st = open(os.path.join(here, "stats.html")).read()
+    assert st.count("__COUNT_JS__") == 1
+    os.makedirs(os.path.join(site, "stats"), exist_ok=True)
+    open(os.path.join(site, "stats", "index.html"), "w").write(st.replace("__COUNT_JS__", open(os.path.join(here, "count.js")).read()))
+if os.path.exists(os.path.join(site, "stoplight", "stats", "index.html")): os.remove(os.path.join(site, "stoplight", "stats", "index.html"))
+os.makedirs(os.path.join(site, "images"), exist_ok=True)
+
+# _headers (Nov 29, 2026, beta review; Dec 4, 2026: scripts in files). Netlify applies every rule whose path matches; when two
+# rules set the same header, the later, more specific rule's value is the one sent (checked on the live site, Dec 5, 2026:
+# /stoplight/ gets one Content-Security-Policy, its own). So the stricter rules must stay BELOW the baseline (/*). The baseline
+# still allows inline scripts for the small private stats page; the main page and Echo Stoplight run only EchoGuide's own script
+# files (script-src 'self', no inline script). No page loads anything from another site or can send anything to one
+# (connect-src 'self'). After a deploy, check with: curl -sI https://echoguide.ca/ | grep -i content-security
+CSP_BASE = "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'"
+CSP_STRICT = CSP_BASE.replace("script-src 'self' 'unsafe-inline'", "script-src 'self'")
+open(os.path.join(site, "_headers"), "w").write(
+    "/images/*\n  Cache-Control: public, max-age=31536000, immutable\n"
+    "/*\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: strict-origin-when-cross-origin\n  X-Frame-Options: DENY\n"
+    "  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()\n"
+    f"  Content-Security-Policy: {CSP_BASE}\n"
+    f"/\n  Content-Security-Policy: {CSP_STRICT}\n"
+    f"/index.html\n  Content-Security-Policy: {CSP_STRICT}\n"
+    f"/stoplight/*\n  Content-Security-Policy: {CSP_STRICT}\n  Cache-Control: no-store\n"
+    "/stats/*\n  Cache-Control: no-store\n  X-Robots-Tag: noindex, nofollow\n")
+
+print(len(topics), "topics,", len(downloads), "images")

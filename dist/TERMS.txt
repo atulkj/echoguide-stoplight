@@ -1,0 +1,23 @@
+ECHO STOPLIGHT: TERMS OF USE
+
+Before you use EchoGuide
+EchoGuide is a reference for health professionals trained in echocardiography: the original ASE reference tables, a calculator for standard echo formulas, and Echo Stoplight.
+Echo Stoplight is a reference calculator and consistency check for health professionals trained in echocardiography. It works only on the measurements and report text you enter. It grades the measurements against published reference tables and flowcharts, mainly those of the American Society of Echocardiography, and a small number of EchoGuide’s own conventions, each labelled where it is used. It then flags where the report text differs from those grades. Each result shows the measurements used, what was left out or could not be graded, and a link to the table or flowchart applied, so you can review the basis yourself and rely on your own judgement.
+
+- What it does not do. EchoGuide does not acquire or analyze images or signals, and does not recommend tests or treatment. A grade is the published criteria applied to the numbers entered, not a diagnosis. It supports your review and does not replace your clinical judgement.
+
+- You remain responsible. The reporting physician remains responsible for the report and for all clinical decisions.
+
+- Beta, and not reviewed by a regulator. EchoGuide is in beta testing. It has not been reviewed or licensed by Health Canada or any other regulator, and it can make mistakes: check results against the original guideline images and your own measurements.
+
+- Your institution’s rules apply. Use EchoGuide with patient reports only as your institution permits.
+
+- Do not enter patient identifiers. Enter only measurements and report text, with identifiers removed: no names, dates of birth, health card or record numbers, addresses, or anything else that could identify a patient.
+
+- We don’t store your data. Measurements and report text are read and graded in your browser and are never sent or kept. (see privacy.html)
+
+- No liability. EchoGuide is provided “as is”, without warranty of any kind. To the extent the law allows, its authors accept no liability for any loss or harm arising from its use or from reliance on its results. These terms are governed by the laws of Ontario, Canada.
+
+Terms version 7 · December 9, 2026
+
+The Apache License 2.0 (LICENSE) also applies: the software is provided "as is", without warranty of any kind.

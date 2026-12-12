@@ -1,0 +1,10 @@
+# Atul's stress echo template (resting findings part), sent Dec 8, 2026. His own hand-made template wording; no patient data. XX = a value filled in per study.
+--Normal left ventricular cavity size and systolic function. Biplane LVEF XX %. 
+--Normal right ventricular size and function. 
+--Normal atrial sizes.
+--Tricuspid aortic valve. No significant aortic stenosis or regurgitation. 
+--Normal mitral valve appearance. Trace regurgitation. 
+--Normal tricuspid valve appearance. Trace regurgitation. 
+--No significant pulmonary valvular stenosis. Trace pulmonic regurgitation.
+--Normal aortic root and ascending aorta size. Normal aortic arch.
+--No evidence of an intra-atrial shunt. No pericardial effusion. Inferior vena cava is normal size with more than a 50% collapse with a right atrial pressure of 3 mmHg.

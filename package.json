@@ -1,0 +1,12 @@
+{
+  "name": "echoguide",
+  "private": true,
+  "type": "module",
+  "description": "EchoGuide site and its calculator reader function",
+  "dependencies": {
+    "@netlify/blobs": "^11.1.9"
+  },
+  "engines": {
+    "node": ">=22.12.0"
+  }
+}

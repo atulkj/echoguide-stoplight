@@ -1,0 +1,34 @@
+/* EchoGuide looks (Atul, Dec 8, 2026): the colour variables of every page. Graphite (neutral dark) is the default; Paper (light) is
+   chosen with the header's Look button (src/look.js, remembered in this browser as echoguide.look). src/build.py puts this file
+   at the top of each page's style block. A page's own CSS uses these variables only: no colour written for one look. */
+:root{
+  color-scheme:dark;
+  --bg:#0e0e0f; --card:#17171a; --card-h:#1f1f23; --well:#111113; --band:#1c1c20; --line:#2a2a2f; --line-2:#3b3b42; --top-line:#2a2a2f;
+  --ink:#ececee; --text:#ececee; --muted:#a1a1aa; --faint:#8b8b94;
+  --navy:#131315; --navy-l:#1f1f23; --accent:#9ab8f5; --accent-2:#5c7fc4;
+  --hi:#fff; --hi-h:#dedee2; --on-hi:#131315; --on-hi-2:#4b4b55;
+  --red:#ef5f5f; --yellow:#e7b556; --green:#4fc3a1; --grey:#7f7f8a;
+  --red-t:#ffb4b4; --yellow-t:#ffd38a; --green-t:#bff0de;
+  --g-normal:#4fc3a1; --g-mild:#e7b556; --g-moderate:#f0904b; --g-severe:#ef5f5f;
+  --c-chamber:#6fa8ff; --c-valve:#4fc3a1; --c-prosthetic:#e7b556;
+  --lamp:#000; --scrim:rgba(0,0,0,.72); --scrim-2:rgba(8,8,9,.96);
+  --bg-rgb:14,14,15; --card-rgb:23,23,26; --cardh-rgb:31,31,35; --hi-rgb:255,255,255;
+  --accent-rgb:154,184,245; --accent2-rgb:92,127,196; --red-rgb:239,95,95; --yellow-rgb:231,181,86; --green-rgb:79,195,161; --grey-rgb:127,127,138;
+}
+html[data-look="paper"]{
+  color-scheme:light;
+  --bg:#f5f4f1; --card:#ffffff; --card-h:#f0efeb; --well:#fbfaf8; --band:#efeee9; --line:#e3e1db; --line-2:#cbc8c0; --top-line:#e3e1db;
+  --ink:#1b1b1f; --text:#1b1b1f; --muted:#5b5d66; --faint:#6f717a;
+  --navy:#ffffff; --navy-l:#f0efeb; --accent:#1f55c9; --accent-2:#1f55c9;
+  --hi:#1b1b1f; --hi-h:#33343a; --on-hi:#ffffff; --on-hi-2:#c9cad1;
+  --red:#cf3b3b; --yellow:#b97a12; --green:#178565; --grey:#8b909a;
+  --red-t:#a82424; --yellow-t:#8a5a00; --green-t:#0f6149;
+  --g-normal:#178565; --g-mild:#a86a08; --g-moderate:#c2571a; --g-severe:#c62f2f;
+  --c-chamber:#2563c9; --c-valve:#178565; --c-prosthetic:#a86a08;
+  --lamp:#26262b; --scrim:rgba(30,30,36,.5); --scrim-2:rgba(245,244,241,.97);
+  --bg-rgb:245,244,241; --card-rgb:255,255,255; --cardh-rgb:240,239,235; --hi-rgb:27,27,31;
+  --accent-rgb:31,85,201; --accent2-rgb:31,85,201; --red-rgb:207,59,59; --yellow-rgb:185,122,18; --green-rgb:23,133,101; --grey-rgb:139,144,154;
+}
+.lookbtn{white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;padding:6px 8px!important;line-height:0}
+.lookbtn svg{display:block}
+[data-looknav] .lookbtn{font:inherit;font-size:14px;font-weight:600;color:var(--hi);background:transparent;border:1px solid rgba(var(--hi-rgb),.55);border-radius:6px;padding:6px 12px;cursor:pointer}

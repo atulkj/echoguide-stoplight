@@ -1,0 +1,22 @@
+/* first-visit guided tour (same design as CV Guidelines and the Lipid Decision Tool) */
+.tour[hidden]{display:none}
+.tour{position:fixed;inset:0;z-index:1000}
+.tour-block{position:fixed;inset:0;background:transparent}
+.tour-spot{position:fixed;border-radius:10px;box-shadow:0 0 0 3px #fff,0 0 0 9999px rgba(3,6,10,.66);pointer-events:none;transition:top .2s,left .2s,width .2s,height .2s}
+.tour-spot[hidden]{display:block;top:50%;left:50%;width:0;height:0;box-shadow:0 0 0 9999px rgba(3,6,10,.66)}
+.tour-card{position:fixed;width:340px;max-width:calc(100vw - 24px);background:#fff;border-radius:12px;padding:16px 18px 14px;box-shadow:0 12px 36px rgba(0,0,0,.45);color:#1b2430}
+.tour-card.centered{left:50%;top:50%;transform:translate(-50%,-50%);width:420px}
+.tour-card.sheet{left:12px;right:12px;bottom:12px;top:auto;width:auto}
+.tour-card h2{margin:0 0 6px;font-size:18px;color:#1b1b1f}
+.tour-card p{margin:0;font-size:14.5px;line-height:1.45}
+.tour-foot{display:flex;align-items:center;gap:8px;margin-top:14px}
+.tour-n{font-size:12.5px;color:#4a5462;margin-right:auto}
+.tbtn{font:inherit;font-size:14px;font-weight:600;border-radius:6px;padding:7px 14px;min-height:40px;cursor:pointer;border:1px solid #b8c0cb;background:#fff;color:#1b2430}
+.tbtn:hover{border-color:#1b1b1f;color:#1b1b1f}
+.tbtn.primary{background:#1b1b1f;border-color:#1b1b1f;color:#fff}
+.tbtn.primary:hover{background:#33343a;color:#fff}
+.tour-skip{font:inherit;background:none;border:0;color:#4a5462;font-weight:600;font-size:14px;padding:7px 6px;min-height:40px;cursor:pointer}
+.tour-skip:hover{color:#1b2430;text-decoration:underline}
+.tour-card :focus-visible{outline:2px solid var(--accent-2);outline-offset:2px}
+body.touring{overflow-x:hidden}
+@media print{.tour{display:none !important}}

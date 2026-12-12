@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<title>Echo Stoplight privacy (downloaded copy)</title>
+<style>
+/* EchoGuide looks (Atul, Dec 8, 2026): the colour variables of every page. Graphite (neutral dark) is the default; Paper (light) is
+   chosen with the header's Look button (src/look.js, remembered in this browser as echoguide.look). src/build.py puts this file
+   at the top of each page's style block. A page's own CSS uses these variables only: no colour written for one look. */
+:root{
+  color-scheme:dark;
+  --bg:#0e0e0f; --card:#17171a; --card-h:#1f1f23; --well:#111113; --band:#1c1c20; --line:#2a2a2f; --line-2:#3b3b42; --top-line:#2a2a2f;
+  --ink:#ececee; --text:#ececee; --muted:#a1a1aa; --faint:#8b8b94;
+  --navy:#131315; --navy-l:#1f1f23; --accent:#9ab8f5; --accent-2:#5c7fc4;
+  --hi:#fff; --hi-h:#dedee2; --on-hi:#131315; --on-hi-2:#4b4b55;
+  --red:#ef5f5f; --yellow:#e7b556; --green:#4fc3a1; --grey:#7f7f8a;
+  --red-t:#ffb4b4; --yellow-t:#ffd38a; --green-t:#bff0de;
+  --g-normal:#4fc3a1; --g-mild:#e7b556; --g-moderate:#f0904b; --g-severe:#ef5f5f;
+  --c-chamber:#6fa8ff; --c-valve:#4fc3a1; --c-prosthetic:#e7b556;
+  --lamp:#000; --scrim:rgba(0,0,0,.72); --scrim-2:rgba(8,8,9,.96);
+  --bg-rgb:14,14,15; --card-rgb:23,23,26; --cardh-rgb:31,31,35; --hi-rgb:255,255,255;
+  --accent-rgb:154,184,245; --accent2-rgb:92,127,196; --red-rgb:239,95,95; --yellow-rgb:231,181,86; --green-rgb:79,195,161; --grey-rgb:127,127,138;
+}
+html[data-look="paper"]{
+  color-scheme:light;
+  --bg:#f5f4f1; --card:#ffffff; --card-h:#f0efeb; --well:#fbfaf8; --band:#efeee9; --line:#e3e1db; --line-2:#cbc8c0; --top-line:#e3e1db;
+  --ink:#1b1b1f; --text:#1b1b1f; --muted:#5b5d66; --faint:#6f717a;
+  --navy:#ffffff; --navy-l:#f0efeb; --accent:#1f55c9; --accent-2:#1f55c9;
+  --hi:#1b1b1f; --hi-h:#33343a; --on-hi:#ffffff; --on-hi-2:#c9cad1;
+  --red:#cf3b3b; --yellow:#b97a12; --green:#178565; --grey:#8b909a;
+  --red-t:#a82424; --yellow-t:#8a5a00; --green-t:#0f6149;
+  --g-normal:#178565; --g-mild:#a86a08; --g-moderate:#c2571a; --g-severe:#c62f2f;
+  --c-chamber:#2563c9; --c-valve:#178565; --c-prosthetic:#a86a08;
+  --lamp:#26262b; --scrim:rgba(30,30,36,.5); --scrim-2:rgba(245,244,241,.97);
+  --bg-rgb:245,244,241; --card-rgb:255,255,255; --cardh-rgb:240,239,235; --hi-rgb:27,27,31;
+  --accent-rgb:31,85,201; --accent2-rgb:31,85,201; --red-rgb:207,59,59; --yellow-rgb:185,122,18; --green-rgb:23,133,101; --grey-rgb:139,144,154;
+}
+.lookbtn{white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;padding:6px 8px!important;line-height:0}
+.lookbtn svg{display:block}
+[data-looknav] .lookbtn{font:inherit;font-size:14px;font-weight:600;color:var(--hi);background:transparent;border:1px solid rgba(var(--hi-rgb),.55);border-radius:6px;padding:6px 12px;cursor:pointer}
+
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+header{background:var(--navy);border-bottom:1px solid var(--top-line);padding:14px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px}header a{color:var(--hi);font-weight:700;text-decoration:none;font-size:18px}
+main{max-width:760px;margin:0 auto;padding:24px 20px 48px}
+h1{font-size:26px;margin:0 0 4px}h2{font-size:18px;margin:28px 0 6px;color:var(--ink)}
+p,li{color:var(--text)}a{color:var(--accent)}.meta{color:var(--faint);font-size:14px}
+ul{padding-left:22px}li{margin:4px 0}
+</style></head><body>
+<header><a href="echo-stoplight.html">Echo Stoplight</a></header>
+<main>
+<h1>Echo Stoplight privacy (downloaded copy)</h1>
+<p class="meta">Covers the downloaded copy of Echo Stoplight, version beta 2026-12-12a. The website echoguide.ca has its own privacy page.</p>
+<p>Echo Stoplight is a reference calculator and consistency check made by a cardiologist, for health professionals trained in echocardiography. Everything runs in your browser: the report text is read by EchoGuide's built-in reader and the measurements are graded by fixed code. It does not acquire or analyze images or signals, does not recommend tests or treatment and does not replace clinical judgement; the reporting physician remains responsible for the report. It has not been reviewed or licensed by Health Canada, and it can make mistakes. Use it with patient reports only as your institution permits.</p>
+
+<h2>What the bookmarks read</h2>
+<ul>
+<li>Echo Stoplight brings a report in with a bookmark you click on your own echo report, then the Paste button. A bookmark runs only when you click it, reads only the page it is clicked on, and puts what it read on your clipboard. It sends nothing anywhere.</li>
+<li>Cerebrum bookmark: it reads only the measurement boxes and the report text boxes of the echo report, and skips any box whose title looks personal (for example a name, date of birth, record number, address or phone number).</li>
+<li>Philips IntelliSpace bookmark: it reads only six boxes in the side panel (height, weight, body surface area, heart rate, systolic and diastolic blood pressure) and the report text from the interpretation summary (or, when there is none yet, the first clinical section heading) down to the signature block. Patient-header lines are dropped and the signature block is not read.</li>
+<li>When you press Paste, Echo Stoplight takes the report into the page and then empties the clipboard. If you paste with Ctrl+V instead, what was copied stays on your clipboard until you copy something else. Your computer's own clipboard history, if it is turned on, is outside the page's reach.</li>
+</ul>
+
+<h2>What this copy sends</h2>
+<ul>
+<li>Nothing. The page carries its own security policy (<code>connect-src 'none'</code>): it cannot send anything to, or load anything from, any address. It has no usage counter and never checks for updates.</li>
+<li>The measurements and the report text are read, graded and compared inside your browser. They are never sent or stored. The page checks the text for possible identifiers, and you must confirm the data is de-identified. Do not include patient identifiers.</li>
+<li>Links you choose to open (the EchoGuide website, a guideline) open in your browser like any other link.</li>
+</ul>
+
+<h2>What this copy keeps</h2>
+<ul>
+<li>A few settings in your browser's local storage, for example that you've seen the setup steps or the tour, which reading software you chose, and whether you chose the Graphite or Paper look.</li>
+<li>Your agreement to the terms of use, kept for the browser tab only. No cookies.</li>
+</ul>
+
+<h2>Contact</h2>
+<p>echoguide.feedback@gmail.com. Please never send patient information.</p>
+</main></body></html>

@@ -1,0 +1,201 @@
+/* ---------- calculator panel ---------- */
+:root{--cw:440px;--hh:64px}
+.calc{position:fixed;inset:0;z-index:15;background:var(--bg);display:flex;flex-direction:column;transform:translateX(-102%);visibility:hidden;transition:transform .22s ease,visibility 0s .22s}
+.calc.on{transform:none;visibility:visible;transition:transform .22s ease}
+body.dock .calc{top:var(--hh);right:auto;width:var(--cw);height:calc(100% - var(--hh));transform:none;visibility:visible;border-right:1px solid var(--line);background:var(--well);transition:none;z-index:4}
+body.dock main,body.dock footer{margin-left:var(--cw);max-width:none}
+body.dock #calcClose,body.dock .askbar{display:none}
+.calch{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--line)}
+.calch h2{margin:0;font-size:17px;display:flex;align-items:center;gap:8px;flex:1}
+.calch h2 svg{color:var(--accent)}
+.cb2{flex:1;overflow:auto;padding:12px 16px 24px;overscroll-behavior:contain}
+.cintro{font-size:13.5px;color:var(--muted);margin:0 0 10px}
+#calcQ{width:100%;background:var(--card);color:var(--ink);border:1px solid var(--line-2);border-radius:8px;padding:9px 11px;font:inherit;font-size:15px;resize:vertical;min-height:76px}
+#calcQ:focus{outline:2px solid var(--accent-2);outline-offset:1px}
+#calcQ::placeholder{color:var(--faint)}
+.crow{display:flex;align-items:center;gap:12px;margin-top:8px;flex-wrap:wrap}
+.ccount{margin-left:auto;font-size:12px;color:var(--faint);font-variant-numeric:tabular-nums}
+.ccount.over{color:var(--g-severe);font-weight:600}
+.linkbtn{background:none;border:0;color:var(--accent);font-size:13.5px;cursor:pointer;padding:4px 0;text-decoration:underline;text-underline-offset:3px}
+.cex{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.cex button{background:var(--card);border:1px solid var(--line-2);color:var(--muted);border-radius:8px;padding:6px 9px;font-size:12.5px;text-align:left;cursor:pointer;line-height:1.35}
+.cex button:hover{color:var(--ink);border-color:var(--accent)}
+.calc.hasres .cex{display:none}
+#calcMsg .cmsg{margin-top:12px;font-size:14px;border-radius:8px;padding:9px 11px;background:var(--card);border:1px solid var(--line-2)}
+#calcMsg .cmsg.err{border-color:rgba(var(--red-rgb),.5)}
+#calcMsg .wait{color:var(--muted);font-size:14px;margin-top:12px;display:flex;align-items:center;gap:8px}
+#calcMsg .wait::before{content:"";width:14px;height:14px;border-radius:50%;border:2px solid var(--line-2);border-top-color:var(--accent);animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.cvals{margin-top:16px}
+.cvals h3,.cres h3{font-size:12.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);margin:0 0 8px;font-weight:700}
+.cvals h3 span{text-transform:none;letter-spacing:0;font-weight:500;color:var(--faint);margin-left:6px}
+.seg{display:inline-flex;border:1px solid var(--line-2);border-radius:8px;overflow:hidden;margin-bottom:8px}
+.seg button{background:var(--card);border:0;color:var(--muted);padding:6px 12px;font-size:13.5px;font-weight:600;cursor:pointer}
+.seg button+button{border-left:1px solid var(--line-2)}
+.seg button[aria-checked="true"]{background:var(--ink);color:var(--on-hi)}
+.vrow{display:grid;grid-template-columns:minmax(0,1fr) 92px 56px 26px;gap:6px;align-items:center;padding:4px 0;border-bottom:1px solid var(--line)}
+.vrow label{font-size:13.5px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.vrow.opt{grid-template-columns:minmax(0,1fr) 170px 0 26px}
+.vsel{width:100%;background:var(--well);color:var(--ink);border:1px solid var(--line-2);border-radius:6px;padding:5px 4px;font:inherit;font-size:13px}
+.vrow input{width:100%;background:var(--well);color:var(--ink);border:1px solid var(--line-2);border-radius:6px;padding:5px 7px;font:inherit;font-size:14px;font-variant-numeric:tabular-nums}
+.vrow input:focus{outline:2px solid var(--accent-2);outline-offset:0}
+.vrow .u{font-size:12px;color:var(--faint);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vrow .x{background:none;border:0;color:var(--faint);cursor:pointer;font-size:16px;line-height:1;padding:2px}
+.vrow .x:hover{color:var(--ink)}
+.vrow .vnote{grid-column:1/-1;font-size:12px;color:var(--g-mild);margin:-2px 0 2px}
+#calcAdd{margin-top:8px;width:100%;background:var(--card);color:var(--muted);border:1px dashed var(--line-2);border-radius:8px;padding:6px 8px;font:inherit;font-size:13.5px}
+.cres{margin-top:18px}
+.cnotes{list-style:none;margin:0 0 12px;padding:0}
+.cnotes li{font-size:13px;color:var(--muted);padding:6px 10px;border-left:3px solid var(--g-mild);background:rgba(var(--yellow-rgb),.07);border-radius:0 6px 6px 0;margin-bottom:5px}
+.cgrp{background:var(--card);border:1px solid var(--line);border-radius:10px;margin-bottom:10px;overflow:hidden}
+.cgh{display:flex;align-items:center;gap:8px;padding:8px 12px;border-bottom:1px solid var(--line);background:rgba(var(--hi-rgb),.015)}
+.cgh b{flex:1;font-size:13px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+.cgh button{background:none;border:1px solid var(--line-2);color:var(--accent);border-radius:6px;font-size:12.5px;font-weight:600;padding:3px 8px;cursor:pointer;display:inline-flex;align-items:center;gap:5px}
+.cgh button:hover{border-color:var(--accent);color:var(--hi)}
+.citem{padding:8px 12px;border-top:1px solid var(--line)}
+.cgh+.citem{border-top:0}
+.cl{display:flex;align-items:baseline;gap:8px}
+.cl .nm{flex:1;min-width:0;font-size:14px}
+.cl .val{font-weight:700;font-size:15px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.cl .val small{font-weight:500;color:var(--muted);font-size:12px;margin-left:2px}
+.badge2{display:inline-block;font-size:12px;font-weight:700;border-radius:999px;padding:1px 8px;margin-top:4px;border:1px solid currentColor}
+.b-normal{color:var(--g-normal)}.b-mild{color:var(--g-mild)}.b-moderate{color:var(--g-moderate)}.b-severe{color:var(--g-severe)}
+.b-warn{color:var(--g-mild);border-style:dashed}
+.cmeta{font-size:12.5px;color:var(--muted);margin-top:3px}
+.chow{font-size:12px;color:var(--faint);margin-top:2px;font-variant-numeric:tabular-nums}
+.cleft{font-size:12px;color:var(--faint);margin:8px 0 0}
+.cdisc{font-size:12px;color:var(--faint);margin:16px 0 0;line-height:1.5}
+.cdisc p{margin:0 0 8px}
+.cdisc strong{color:var(--muted)}
+.askbar{display:flex;align-items:center;gap:10px;width:100%;margin:0 0 10px;background:var(--card);border:1px solid var(--line-2);border-radius:8px;padding:10px 12px;color:var(--muted);font:inherit;font-size:15px;cursor:pointer;text-align:left}
+.askbar svg{color:var(--accent);flex:none}
+.askbar b{color:var(--ink);font-weight:600}
+@media (max-width:1099px){#calcToggle{display:none}}
+@media print{.calc,.askbar{display:none}body.dock main,body.dock footer{margin-left:0}}
+body.dock .row .nm{white-space:normal;line-height:1.25}
+.gnotes{margin:8px 12px 4px}
+.gnotes li{font-size:12.5px}
+
+/* beta label + full-page view */
+.calch .beta{font-size:12.5px;font-weight:600;color:var(--g-mild);letter-spacing:.02em}
+.cexp{height:32px;font-size:13px;padding:0 10px}
+.cexp .i-col{display:none}
+body.calcfull .cexp .i-exp{display:none}
+body.calcfull .cexp .i-col{display:inline}
+@media (max-width:899px){.cexp{display:none}}
+body.calcfull{overflow:hidden}
+body.calcfull .calc{top:var(--hh);left:0;right:0;bottom:0;width:auto;height:auto;transform:none;visibility:visible;transition:none;z-index:16;background:var(--well);border-right:0}
+body.calcfull #calcClose{display:none}
+body.calcfull .cb2{display:grid;grid-template-columns:minmax(360px,420px) minmax(0,1fr);grid-auto-rows:min-content;gap:0 28px;align-items:start;padding:16px 24px 32px}
+body.calcfull .cb2>*{grid-column:1}
+body.calcfull #calcRes{grid-column:2;grid-row:1 / span 40;margin-top:0;column-width:340px;column-gap:16px}
+body.calcfull #calcRes>h3,body.calcfull #calcRes>.cnotes,body.calcfull #calcRes>.cleft,body.calcfull #calcRes>.cdisc,body.calcfull #calcRes>.cfeed{column-span:all}
+body.calcfull #calcRes .cgrp{break-inside:avoid;display:inline-block;width:100%;margin-bottom:12px}
+body.calcfull #calcRes:empty::before{content:"Results appear here.";color:var(--faint);font-size:14px}
+body.calcfull .calc:not(.hasres) .cb2{grid-template-columns:minmax(360px,680px) minmax(0,1fr)}
+.csum{font-size:13px;color:var(--ink);margin-top:5px;line-height:1.5;opacity:.88}
+.ctabtn{display:inline-flex;align-items:center;gap:6px;margin-top:7px;background:none;border:1px solid var(--line-2);color:var(--accent);border-radius:6px;font:inherit;font-size:12.5px;font-weight:600;padding:4px 9px;cursor:pointer}
+.ctabtn:hover{border-color:var(--accent);color:var(--hi)}
+.b-warn{color:var(--accent);border-color:var(--accent)}
+.b-lean{border-style:dashed}
+
+/* question-first results (Nov 16) */
+.cres .cfocus{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent) inset}
+.cres h3.cother{margin-top:22px;padding-top:14px;border-top:1px solid var(--line)}
+.cres .cdisc{font-size:12.5px;color:var(--muted);margin:-2px 0 10px;padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:var(--card)}
+.cres .cfeed{font-size:12px;color:var(--faint);margin:6px 0 0}
+
+/* Detailed / Simplified analysis switch and summary rows (Nov 18) */
+.cres .cview{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;margin:0 0 10px}
+.cres .cview button{background:transparent;color:var(--muted);border:0;padding:6px 12px;font:inherit;font-size:12.5px;cursor:pointer}
+.cres .cview button+button{border-left:1px solid var(--line)}
+.cres .cview button.on{background:var(--card);color:var(--text);font-weight:600}
+.cres .csimple{border:1px solid var(--line);border-radius:10px;background:var(--card);overflow:hidden}
+.cres .srow{display:grid;grid-template-columns:minmax(120px,30%) 1fr auto;gap:10px;align-items:start;padding:9px 12px;border-top:1px solid var(--line)}
+.cres .srow:first-child{border-top:0}
+.cres .srow .sl{font-size:13px;color:var(--muted);padding-top:2px}
+.cres .srow .sv{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;min-width:0}
+.cres .srow .sd{font-size:12px;color:var(--muted)}
+.cres .srow.s-na .sl,.cres .srow.s-na .sd{opacity:.7}
+.cres .srow.sfocus{box-shadow:inset 3px 0 0 var(--accent)}
+.cres .sgo{background:transparent;border:1px solid var(--line);color:var(--muted);border-radius:6px;font:inherit;font-size:11.5px;padding:3px 8px;cursor:pointer}
+.cres .sgo:hover{color:var(--text);border-color:var(--accent)}
+.cres .badge2.b-na{background:transparent;color:var(--muted);border:1px dashed var(--line)}
+.cres .snote{font-size:11.5px;color:var(--faint);margin:8px 0 0}
+.cres .cflash{outline:2px solid var(--accent);outline-offset:2px;transition:outline-color .4s}
+body.calcfull #calcRes>.cview,body.calcfull #calcRes>.csimple,body.calcfull #calcRes>.snote{column-span:all}
+@media (max-width:520px){.cres .srow{grid-template-columns:1fr auto}.cres .srow .sv{grid-column:1/-1;grid-row:2}}
+/* routine calculations menu (Atul, Nov 19) */
+.crow{position:relative}
+.rmw{position:static}
+#calcRoutine svg{opacity:.8}
+#calcRoutine[aria-expanded="true"]{border-color:var(--accent)}
+.rmenu{position:absolute;left:0;right:0;top:calc(100% + 5px);z-index:30;max-height:min(62vh,520px);overflow:auto;background:var(--card);border:1px solid var(--line-2);border-radius:10px;padding:4px;box-shadow:0 12px 32px rgba(0,0,0,.5)}
+.rmh{font-size:11.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--faint);font-weight:700;padding:9px 10px 3px}
+.rmenu [role=menuitem]{display:block;width:100%;text-align:left;background:none;border:0;border-radius:7px;padding:6px 10px;cursor:pointer;color:var(--ink)}
+.rmenu [role=menuitem] b{display:block;font-size:14px;font-weight:600}
+.rmenu [role=menuitem] span{display:block;font-size:12px;color:var(--muted);margin-top:1px}
+.rmenu [role=menuitem]:hover,.rmenu [role=menuitem]:focus{background:var(--card-h);outline:none}
+.rmenu [role=menuitem]:focus-visible{box-shadow:inset 0 0 0 2px var(--accent-2)}
+.rmenu [role=menuitem].on b::after{content:" ✓";color:var(--accent)}
+.croutine{display:flex;align-items:baseline;gap:10px}
+.croutine h3{flex:1;color:var(--ink)!important}
+.croutine .linkbtn{font-size:12.5px}
+.cmiss li{border-left-color:var(--line-2);background:rgba(var(--hi-rgb),.03)}
+.cnone{font-size:13.5px;color:var(--muted);margin:4px 0 12px}
+.csex{margin-top:12px;border:1px solid var(--accent-2);background:rgba(var(--accent2-rgb),.12);border-radius:10px;padding:10px 12px}
+.csex p{margin:0 0 8px;font-size:14px;color:var(--muted)}
+.csex p b{color:var(--ink)}
+.csex .seg{margin:0 8px 0 0}
+.csex .seg button{padding:7px 16px;font-size:14px}
+.csex .seg button:hover,.csex .seg button:focus-visible{background:var(--ink);color:var(--on-hi);outline:none}
+.csex .khint{font-size:12px;color:var(--faint)}
+body.calcfull .csex{grid-column:1}
+@media (hover:none){.csex .khint{display:none}}
+/* geometry statement without a grade (Atul, Nov 19) */
+.badge2.b-flag{color:var(--g-mild)}
+.badge2.b-step{color:var(--muted);border-style:dashed}
+.badge2.b-borderline{color:var(--g-mild)}
+/* report-export reader, not-read check, copy details (Atul, Nov 19) */
+.cread{font-size:13px;color:var(--muted);margin:6px 0}
+.cunread{margin:8px 0;border:1px solid var(--g-mild);background:rgba(var(--yellow-rgb),.08);border-radius:9px;padding:9px 12px;font-size:13.5px}
+.cunread ul{margin:6px 0;padding:0;list-style:none}
+.cunread li{display:flex;justify-content:space-between;gap:10px;padding:3px 0;border-top:1px solid var(--line)}
+.cunread li:first-child{border-top:0}
+.caddhint{font-size:12.5px;color:var(--g-mild);margin-top:4px}
+.caddhint:empty{display:none}
+.cdetails{white-space:pre-wrap;font-size:12px;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px;user-select:all}
+/* required before calculating: sex and de-identified confirmation (Atul, Nov 19) */
+.creq{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:10px}
+.creq .seg{margin:0}
+.cdeid{display:inline-flex;align-items:center;gap:7px;font-size:13.5px;color:var(--ink);cursor:pointer}
+.cdeid input{width:16px;height:16px;accent-color:var(--accent);margin:0}
+.creqhint{font-size:12.5px;color:var(--g-mild);margin:6px 0 0}
+.creqhint:empty{display:none}
+#calcGo:disabled{opacity:.5;cursor:not-allowed}
+#calcReq.cflash{animation:reqflash 1.2s ease-out}
+@keyframes reqflash{0%,40%{box-shadow:0 0 0 2px var(--g-mild)}100%{box-shadow:0 0 0 2px transparent}}
+#calcReq{border-radius:8px;padding:2px}
+#calcClear{display:inline-flex;align-items:center;gap:6px}
+#calcClear:disabled{opacity:.45;cursor:default}
+/* optional contrast toggle (Atul, Nov 19) */
+.ccontrast{background:var(--card);border:1px solid var(--line-2);color:var(--muted);border-radius:8px;padding:6px 12px;font-size:13.5px;font-weight:600;cursor:pointer}
+.ccontrast[aria-pressed="true"]{background:var(--ink);color:var(--on-hi);border-color:var(--ink)}
+.badge2.b-abnormal{color:var(--g-mild)}
+.cunread li span{flex:1;min-width:0}
+.cunread select{max-width:46%;font:inherit;font-size:13px;background:var(--bg2,var(--card));color:inherit;border:1px solid var(--line);border-radius:6px;padding:2px 4px}
+
+/* Nov 29 (beta review): values list folded on phones after a reading; larger touch targets; readable disclaimers */
+.cfold{display:none;margin:0 0 8px}
+.cvals.folded #calcRows,.cvals.folded #calcAdd,.cvals.folded #calcAddHint{display:none}
+@media (max-width:899px){.cfold{display:block;min-height:40px}.cfold[hidden]{display:none}}
+.cdisc{font-size:13px;color:var(--muted)}
+.cdisc strong{color:var(--ink)}
+.cres .cfeed,.cres .snote,.chow,.cleft{color:var(--muted)}
+@media (pointer:coarse){
+  .vrow .x{min-width:40px;min-height:40px;font-size:20px}
+  .cres .sgo,.linkbtn,.cex button,.seg button,.cres .cview button,#calcAdd,.vsel{min-height:40px}
+  .cdeid{min-height:40px;display:inline-flex;align-items:center;gap:8px}.cdeid input{width:22px;height:22px}
+  #calcMsg button,#calcMsg select{min-height:40px}
+  .vrow input,.ccontrast{min-height:40px}
+}
