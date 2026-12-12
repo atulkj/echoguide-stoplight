@@ -119,18 +119,20 @@ notes = f"""# Echo Stoplight {version}
 
 ## How to use it
 
-1. Download `EchoGuide-Stoplight-{tag}.zip` below and unzip it.
-2. Open `echo-stoplight.html` in Chrome or Edge. Nothing is installed, and the page cannot send or load anything.
+1. Download `echo-stoplight.html` below (or the zip, which adds the privacy policy, terms and checksums).
+2. Keep it in one folder, for example Documents\\EchoGuide, and open it in Chrome or Edge. Nothing is installed, and the page cannot send or load anything.
 3. Agree to the terms of use, then press Try a sample report, or set up the bookmark and Paste a report.
+
+**Updating:** download the new `echo-stoplight.html` and save it over the old one (same name, same folder): your bookmark keeps working. The zip has no folder inside, so it can be extracted into the same folder, replacing the files.
 
 ## Check your download
 
-`SHA256SUMS.txt` below lists the SHA-256 of the zip and of every file in it.
+`SHA256SUMS.txt` below lists the SHA-256 of the zip and of every file in it, including `echo-stoplight.html`.
 
 ```
 sha256sum -c SHA256SUMS.txt                                        # macOS, Linux
-certutil -hashfile EchoGuide-Stoplight-{tag}.zip SHA256            # Windows
-gh attestation verify EchoGuide-Stoplight-{tag}.zip -R atulkj/echoguide-stoplight
+certutil -hashfile echo-stoplight.html SHA256                       # Windows
+gh attestation verify echo-stoplight.html -R atulkj/echoguide-stoplight
 ```
 
 ## Known limits

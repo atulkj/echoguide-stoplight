@@ -28,8 +28,9 @@ LINK_FIX = {
     "tricuspid-stenosis": "https://www.asecho.org/wp-content/uploads/2014/05/2009_Echo-Assessment-of-Valve-Stenosis.pdf",
 }
 # Version shown on the About page, the Stoplight footer and in copied reading details. Change it with each deploy.
-VERSION = "beta 2026-12-12c"
+VERSION = "beta 2026-12-12d"
 WHATS_NEW = [
+    "Echo Stoplight updates keep your bookmark: every release has the single file echo-stoplight.html, and the download page at echoguide.ca/stoplight/ downloads the latest one. Keep it in one folder (for example Documents › EchoGuide) and save each new one over it. The zip has no folder inside, so it can be extracted over the same folder.",
     "Echo Stoplight: Change grade on Add statement too; Use this and Use my wording close the finding's row, and Use my wording marks it as reviewed; the Paste button turns green when a report is pasted; \"borderline\" chamber and aorta size agrees within 5% above the upper limit (EchoGuide's own band), other \"borderline\" findings read as mild; a sentence with a few unknown words is read in part and marked so.",
     "Echo Stoplight has a download page at echoguide.ca/stoplight/: a Download button for the latest release and four picture steps (download, unzip and open, bookmark it, set up the report bookmark), with how to get an email when a new release comes out. The main page's Echo Stoplight links go there; GitHub keeps the release notes and checksums.",
     "Echo Stoplight is now a download: one file you open in Chrome or Edge on your own computer, published with release notes and checksums at github.com/atulkj/echoguide-stoplight. The main page's Echo Stoplight links and echoguide.ca/stoplight/ go to its latest release.",
@@ -293,15 +294,12 @@ if HAS_PHYS:
       with_ws(testbar(for_page(sl), "READING WORKSPACE · TESTING", "The page for experimental features and layout changes. Unlisted.").replace("__SCRIPTS__", stoplight_scripts(True, False)).replace("__VERSION__", VERSION), "<title>Echo Stoplight, reading workspace (test) — EchoGuide</title>"))
 # Get Echo Stoplight (Atul, Dec 12, 2026: "an intermediate step between the main site and the GitHub"): the download page,
 # built into site/stoplight/get/ and shown at /stoplight/ by netlify.toml (a rewrite: site/stoplight/index.html is still
-# written above because the release generators read it, but nobody is served it). Update STOPLIGHT_RELEASE with every release.
-STOPLIGHT_RELEASE = {"tag": "beta-2026-12-12a", "name": "beta 2026-12-12a", "date": "Dec 12, 2026", "size": "0.7 MB"}
+# written above because the release generators read it, but nobody is served it). Its Download button is
+# releases/latest/download/echo-stoplight.html (every release attaches the page on its own under that name, Atul, Dec 12),
+# so a new release needs no site deploy.
 gp = open(os.path.join(here, "stoplight-get.html")).read()
-_rel = "https://github.com/atulkj/echoguide-stoplight/releases"
-for k, v in {"__LOOK_CSS__": LOOK_CSS, "__LOOK_JS__": LOOK_JS, "__VERSION__": VERSION, "__SL_TAG__": STOPLIGHT_RELEASE["name"],
-             "__SL_DATE__": STOPLIGHT_RELEASE["date"], "__SL_SIZE__": STOPLIGHT_RELEASE["size"],
-             "__SL_NOTES__": f"{_rel}/tag/{STOPLIGHT_RELEASE['tag']}",
-             "__SL_ZIP__": f"{_rel}/download/{STOPLIGHT_RELEASE['tag']}/EchoGuide-Stoplight-{STOPLIGHT_RELEASE['tag']}.zip"}.items():
-    assert gp.count(k) >= 1, k
+for k, v in {"__LOOK_CSS__": LOOK_CSS, "__LOOK_JS__": LOOK_JS, "__VERSION__": VERSION}.items():
+    assert gp.count(k) == 1, k
     gp = gp.replace(k, v)
 os.makedirs(os.path.join(site, "stoplight", "get"), exist_ok=True)
 open(os.path.join(site, "stoplight", "get", "index.html"), "w").write(gp)

@@ -18,11 +18,14 @@ anywhere. It is made by Dr. Atul Jaidka, a cardiologist.
 
 ## Download and open
 
-1. Open the [latest release](../../releases/latest) and download `EchoGuide-Stoplight-<version>.zip`.
-2. Unzip it anywhere and open `echo-stoplight.html` in Chrome or Edge.
+1. Download [`echo-stoplight.html`](../../releases/latest/download/echo-stoplight.html) from the latest release (the
+   release also has a zip with the privacy policy, terms and checksums).
+2. Keep it in one folder, for example `Documents\EchoGuide`, and open it in Chrome or Edge.
 3. Agree to the terms of use, then press **Try a sample report**, or bring in your own report with the bookmark
    and **Paste** (the page walks you through setting up the bookmark).
 
+**Updating:** download the new `echo-stoplight.html` and save it over the old one, same name and same folder, so
+your bookmark keeps working. The zip has no folder inside: extract it into the same folder and replace the files.
 A downloaded copy does not update itself. Its version is in its footer; new versions are published on the
 [Releases](../../releases) page, each with notes on what changed. The ASE reference tables and flowcharts on
 [echoguide.ca](https://echoguide.ca/) stay online.
@@ -30,12 +33,12 @@ A downloaded copy does not update itself. Its version is in its footer; new vers
 ## Check your download
 
 Each release lists the SHA-256 of the zip and of every file in it (`SHA256SUMS.txt`), and carries a GitHub build
-attestation that ties the zip to the commit and the workflow run that built it.
+attestation that ties the zip and `echo-stoplight.html` to the commit and the workflow run that built them.
 
 ```
 sha256sum -c SHA256SUMS.txt                                  # macOS and Linux
-certutil -hashfile EchoGuide-Stoplight-<version>.zip SHA256    # Windows
-gh attestation verify EchoGuide-Stoplight-<version>.zip -R atulkj/echoguide-stoplight
+certutil -hashfile echo-stoplight.html SHA256                  # Windows
+gh attestation verify echo-stoplight.html -R atulkj/echoguide-stoplight
 ```
 
 ## What it sends

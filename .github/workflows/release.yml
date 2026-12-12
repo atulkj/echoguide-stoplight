@@ -45,13 +45,19 @@ jobs:
           node tools/release/stoplight-release.test.mjs dist
 
       - name: Zip and checksums
+        # The zip has no folder inside (Atul, Dec 12, 2026: extracting over the user's one folder replaces the files),
+        # and echo-stoplight.html is also attached on its own under that fixed name, so
+        # releases/latest/download/echo-stoplight.html is always the newest and saving it over the old copy keeps
+        # the user's bookmark working.
         run: |
           tag="$(cat VERSION)"
           name="EchoGuide-Stoplight-${tag}"
-          mkdir -p out "out/${name}"
-          cp dist/* "out/${name}/"
-          (cd out && zip -X -r "${name}.zip" "${name}")
-          (cd out && sha256sum "${name}.zip" > SHA256SUMS.txt && sed "s#  #  ${name}/#" "../dist/SHA256SUMS.txt" >> SHA256SUMS.txt)
+          mkdir -p out
+          (cd dist && zip -X -r "../out/${name}.zip" .)
+          cp dist/echo-stoplight.html out/echo-stoplight.html
+          (cd out && sha256sum "${name}.zip" > SHA256SUMS.txt && cat ../dist/SHA256SUMS.txt >> SHA256SUMS.txt)
+          (cd out && sha256sum -c --ignore-missing SHA256SUMS.txt)
+          unzip -l "out/${name}.zip"
           cat out/SHA256SUMS.txt
           echo "ZIP=out/${name}.zip" >> "$GITHUB_ENV"
           echo "TAG=${tag}" >> "$GITHUB_ENV"
@@ -60,7 +66,9 @@ jobs:
       - name: Build attestation
         uses: actions/attest-build-provenance@v2
         with:
-          subject-path: ${{ env.ZIP }}
+          subject-path: |
+            ${{ env.ZIP }}
+            out/echo-stoplight.html
 
       - name: Draft release
         uses: softprops/action-gh-release@v2
@@ -72,5 +80,6 @@ jobs:
           draft: true
           prerelease: false
           files: |
+            out/echo-stoplight.html
             ${{ env.ZIP }}
             out/SHA256SUMS.txt

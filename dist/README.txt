@@ -1,10 +1,11 @@
-ECHO STOPLIGHT beta 2026-12-12c
+ECHO STOPLIGHT beta 2026-12-12d
 ==========================
 
 Echo Stoplight checks an echo report against its own measurements, on your own computer. Made by Dr. Atul Jaidka.
 
 HOW TO OPEN IT
-1. Open echo-stoplight.html in Chrome or Edge (double-click it, or drag it onto an open browser window).
+1. Keep echo-stoplight.html in one folder, for example Documents\EchoGuide, and open it in Chrome or Edge
+   (double-click it, or drag it onto an open browser window).
 2. Agree to the terms of use.
 3. Press "Try a sample report", or set up the bookmark (the page shows you how) and bring in your own report
    with Paste.
@@ -41,7 +42,9 @@ Compare with the release page: https://github.com/atulkj/echoguide-stoplight/rel
 
 UPDATES
 This copy does not update itself and never checks for updates. New versions, with notes on what changed, are at
-https://github.com/atulkj/echoguide-stoplight/releases
+https://github.com/atulkj/echoguide-stoplight/releases and https://echoguide.ca/stoplight/
+To update, download the new echo-stoplight.html and save it over this one (same name, same folder), so your
+bookmark keeps working. The zip has no folder inside: extract it into this folder and replace the files.
 
 FILES
   echo-stoplight.html   Echo Stoplight
