@@ -1,7 +1,9 @@
 name: Release
 
-# Pushing a tag such as beta-2026-12-12a builds the download from dist/, checks it, and opens a DRAFT release with the
-# zip, SHA256SUMS.txt and a build attestation. Nothing is public until the maker presses Publish on the draft.
+# Pushing a tag such as beta-2026-12-12a, or pressing "Run workflow" on this workflow in the Actions tab, builds the
+# download from dist/, checks it, and opens a DRAFT release with the zip, SHA256SUMS.txt and a build attestation.
+# Nothing is public until the maker presses Publish on the draft; when the run was started by hand, publishing the
+# draft creates the tag (the VERSION file's) on the commit that was built.
 # dist/ and this repository are written by EchoGuide's release script (tools/release/make_stoplight.py); the tag must
 # match the VERSION file.
 
@@ -52,6 +54,7 @@ jobs:
           (cd out && sha256sum "${name}.zip" > SHA256SUMS.txt && sed "s#  #  ${name}/#" "../dist/SHA256SUMS.txt" >> SHA256SUMS.txt)
           cat out/SHA256SUMS.txt
           echo "ZIP=out/${name}.zip" >> "$GITHUB_ENV"
+          echo "TAG=${tag}" >> "$GITHUB_ENV"
           echo "TITLE=Echo Stoplight ${tag/beta-/beta }" >> "$GITHUB_ENV"
 
       - name: Build attestation
@@ -60,13 +63,14 @@ jobs:
           subject-path: ${{ env.ZIP }}
 
       - name: Draft release
-        if: startsWith(github.ref, 'refs/tags/')
         uses: softprops/action-gh-release@v2
         with:
+          tag_name: ${{ env.TAG }}
+          target_commitish: ${{ github.sha }}
           name: ${{ env.TITLE }}
           body_path: RELEASE_NOTES.md
           draft: true
-          prerelease: true
+          prerelease: false
           files: |
             ${{ env.ZIP }}
             out/SHA256SUMS.txt

@@ -29,4 +29,4 @@ gh attestation verify EchoGuide-Stoplight-beta-2026-12-12a.zip -R atulkj/echogui
 - The ASE figures are not included. Each "ASE table" button opens an EchoGuide reference card: the values the calculator grades with, typed from the published table or flowchart, with a link to the guideline.
 - A downloaded copy does not update itself. New versions are published here.
 
-Built from commit `a93cd0e6c2113448618fbec39e18237c1d50e4f3` of EchoGuide's main repository. Apache License 2.0, provided "as is", without warranty. Credits in NOTICE. Feedback: echoguide.feedback@gmail.com (never send patient information).
+Built from commit `c32ce91a9976d90ea946510860572e8da90f3e49` of EchoGuide's main repository. Apache License 2.0, provided "as is", without warranty. Credits in NOTICE. Feedback: echoguide.feedback@gmail.com (never send patient information).
