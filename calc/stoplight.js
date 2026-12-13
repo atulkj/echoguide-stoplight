@@ -141,7 +141,8 @@
       if (!x || x.tone === 'na') return null;
       const o = { word: x.word, detail: x.detail, group: x.group, k };
       if (x.tone === 'warn') return Object.assign(o, { unclear: true }, extra ? extra(x) : {});
-      if (x.tone === 'flag' && /^(Dilated LV$|Reduced RV function)/.test(x.word)) return Object.assign(o, { any: true }); // contrast cut-off: dilated, no grade
+      if (x.tone === 'flag' && /^(Dilated LV$|Dilated [LR]V – not graded|Reduced RV function)/.test(x.word))
+        return Object.assign(o, { any: true }); // dilated or reduced with no grade (contrast cut-off; two measurements with different grades)
       return Object.assign(o, { ord: RANK[x.tone] !== undefined ? RANK[x.tone] : 1, band: inBand(x.src) }, extra ? extra(x) : {});
     };
     const M = {};

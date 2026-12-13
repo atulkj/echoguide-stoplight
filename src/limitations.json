@@ -1,0 +1,397 @@
+{
+ "kinds": {
+  "own": "EchoGuide's own rule",
+  "source": "Source unclear",
+  "limit": "Known limit"
+ },
+ "areas": [
+  "Left ventricle",
+  "Right ventricle",
+  "Atria",
+  "Diastolic function",
+  "Valves",
+  "Aorta",
+  "Pressures and flow",
+  "Report text check",
+  "Built-in reader",
+  "General"
+ ],
+ "entries": [
+  {
+   "id": "C1",
+   "kind": "own",
+   "area": "Aorta",
+   "title": "Aorta: mild, moderate and severe",
+   "text": "The ASE table gives the normal range only. The upper limit used is the mean + 2 SD by sex: aortic root 40 mm in men and 36 mm in women, ascending aorta 38 mm and 35 mm. Above it, EchoGuide calls under 45 mm mild, 45 to 49 mm moderate and 50 mm or more severe. Exactly at the upper limit reads \"Borderline dilated\".",
+   "src": "ASE/EACVI 2015 chamber quantification, Table 14 (normal values only)"
+  },
+  {
+   "id": "C2",
+   "kind": "own",
+   "area": "Aorta",
+   "title": "The aorta is graded by absolute diameter and sex",
+   "text": "The annulus, the sinotubular junction, the indexed values and the age and body-size nomogram are shown for reference and are not graded. Without sex, a diameter between the women's upper limit and 45 mm is not graded.",
+   "src": "ASE/EACVI 2015 chamber quantification, Table 14"
+  },
+  {
+   "id": "C3",
+   "kind": "own",
+   "area": "Left ventricle",
+   "title": "A small left ventricle is graded normal",
+   "text": "An LV diameter or volume below the table's range is not a finding. Very low values read \"check the measurement\" instead: LVIDd under 30 mm, LVIDd/BSA under 15 mm/m², LVEDV under 30 mL, LVEDV/BSA under 20 mL/m².",
+   "src": "ASE/EACVI 2015 chamber quantification, LV table (prints a lower limit)"
+  },
+  {
+   "id": "C4",
+   "kind": "own",
+   "area": "Left ventricle",
+   "title": "An LVEF above the normal range reads \"Hyperdynamic\"",
+   "text": "It counts as normal function. An LVEF above 100%, or of 0 or below, is not graded: \"check the measurement\".",
+   "src": "ASE/EACVI 2015 chamber quantification, LV table (prints an upper limit and no name for values above it)"
+  },
+  {
+   "id": "C5",
+   "kind": "own",
+   "area": "Left ventricle",
+   "title": "LV size: volume index and diameter must agree, biplane only",
+   "text": "LV size uses LVEDV/BSA and LVIDd. When both are measured they must give the same grade: both dilated with different grades reads \"Dilated LV – not graded\", and one normal with one dilated reads \"Not graded – measurements disagree\". When only one is measured, it decides. An LVEDV that is not indexed decides only when neither of the others is available. Where a report gives a measurement by several methods, the biplane value is used. A single-plane LV volume alone is never used for LV size.",
+   "src": "ASE/EACVI 2015 chamber quantification"
+  },
+  {
+   "id": "C6",
+   "kind": "own",
+   "area": "Left ventricle",
+   "title": "LV size with contrast",
+   "text": "When the study is marked as done with contrast, LVEDV/BSA is compared with the contrast cut-offs printed on the LV table (98 mL/m² in men, 83 in women). At or above the cut-off reads \"Dilated LV\" with no mild, moderate or severe; the cut-off itself counts as dilated.",
+   "src": "ASE/EACVI 2015 chamber quantification, LV table (contrast cut-offs, no severity grades)"
+  },
+  {
+   "id": "C7",
+   "kind": "own",
+   "area": "Left ventricle",
+   "title": "LV wall thickness reports the geometry",
+   "text": "Concentric hypertrophy is graded mild, moderate or severe by the linear-method LV mass index. Concentric remodelling and eccentric hypertrophy are stated without a grade. Thick walls with a normal mass index and relative wall thickness read \"Increased linear wall dimensions\", with no grade.",
+   "src": "ASE/EACVI 2015 chamber quantification, LV geometry figure and LV mass table"
+  },
+  {
+   "id": "C8",
+   "kind": "own",
+   "area": "Left ventricle",
+   "title": "Values that round into the next printed range",
+   "text": "On the LV and LA tables an open-ended cell such as \"over 48\" starts at the next printed step, so a value that rounds into the printed range beside it takes that grade (LAVI 48.4 is moderate). Rows printed with ≤ or ≥ signs, and all valve values, are compared exactly.",
+   "src": "ASE/EACVI 2015 chamber quantification (ranges printed as whole numbers)"
+  },
+  {
+   "id": "C9",
+   "kind": "own",
+   "area": "Right ventricle",
+   "title": "RV size: which measurement decides",
+   "text": "3D RV end-diastolic volume/BSA and the basal diameter (its index when there is one) must give the same grade when both are measured, as for the LV; otherwise RV size reads \"not graded\". When only one is measured, it decides. The mid diameter is used only as a last resort. An RV diastolic diameter with no level stated is taken as the basal diameter.",
+   "src": "ASE/EACVI 2015 chamber quantification, RV size table (no order of preference given)"
+  },
+  {
+   "id": "C10",
+   "kind": "own",
+   "area": "Right ventricle",
+   "title": "RV systolic function: TAPSE, S′ and FAC decide",
+   "text": "One of the three is enough. When they give the same grade, that grade is reported. Abnormal with different grades reads \"Reduced RV function – not graded\". One normal and one abnormal reads \"Not graded – measurements disagree\". 3D RVEF and free-wall strain are listed but do not decide.",
+   "src": "ASE/EACVI 2015 chamber quantification, RV function table (no rule for combining measurements)"
+  },
+  {
+   "id": "C11",
+   "kind": "source",
+   "area": "Right ventricle",
+   "title": "TAPSE 13 mm and S′ 7.2 cm/s sit in two columns",
+   "text": "The RV function table prints these two values at the edge of two neighbouring grades. EchoGuide accepts either grade in the report text; on its own such a value reads \"Reduced RV function – not graded\".",
+   "src": "ASE/EACVI 2015 chamber quantification, RV function table as printed"
+  },
+  {
+   "id": "C12",
+   "kind": "own",
+   "area": "Atria",
+   "title": "A small left atrium is graded normal",
+   "text": "The table's lower limit for LA volume index (16 mL/m²) is not applied. Below 10 mL/m² the value reads \"check the measurement\".",
+   "src": "ASE/EACVI 2015 chamber quantification, LA table (normal 16 to 34 mL/m²)"
+  },
+  {
+   "id": "C13",
+   "kind": "own",
+   "area": "Diastolic function",
+   "title": "Diastolic function when measurements are missing",
+   "text": "A measurement that is not entered is left out: it is not counted as abnormal, and not as normal. Without e′, a screen that is not positive reads \"Insufficient measurements to assess\", never Normal. A normal e′ alone is enough for \"Normal diastolic function\".",
+   "src": "ASE 2025 diastolic function guideline, Figure 3 (does not say what to do with missing values)"
+  },
+  {
+   "id": "C14",
+   "kind": "own",
+   "area": "Diastolic function",
+   "title": "Diastolic dysfunction with the grade undetermined",
+   "text": "When the first steps show dysfunction but the chart lacks the measurements to choose a grade, the result is \"Diastolic dysfunction – grade undetermined\". EchoGuide does not try the chart both ways.",
+   "src": "ASE 2025 diastolic function guideline, Figure 3"
+  },
+  {
+   "id": "C15",
+   "kind": "own",
+   "area": "Diastolic function",
+   "title": "LA volume index and PASP are rounded in the diastolic chart",
+   "text": "The chart's \"LAVI over 34\" and \"PASP 35 or more\" are applied to the whole number, as the LA and RV tables print them: LAVI 34.4 is not over 34, and a PASP of 34.6 mmHg counts as 35. Other diastolic values are not rounded.",
+   "src": "ASE 2025 diastolic function guideline; ASE/EACVI 2015 LA table"
+  },
+  {
+   "id": "C16",
+   "kind": "own",
+   "area": "Diastolic function",
+   "title": "How a diastolic exclusion is confirmed",
+   "text": "The nine exclusions are the guideline's. EchoGuide treats one as confirmed when it is entered or ticked, when the report text states it plainly, or from the measurements only where there is no doubt: a mitral valve area in the moderate or severe column, or any prosthetic mitral valve measurement. The result is then \"Not graded\", with the reason.",
+   "src": "ASE 2025 diastolic function guideline, Figure 3 legend"
+  },
+  {
+   "id": "L1",
+   "kind": "limit",
+   "area": "Diastolic function",
+   "title": "No diastolic grading in the excluded groups",
+   "text": "The guideline's separate methods for atrial fibrillation, mitral annular calcification, mitral stenosis, heart transplant and noncardiac pulmonary hypertension are not built. In these patients EchoGuide gives no diastolic grade and no left atrial pressure estimate.",
+   "src": "ASE 2025 diastolic function guideline, Table 7 and Figure 8"
+  },
+  {
+   "id": "C17",
+   "kind": "own",
+   "area": "Valves",
+   "title": "One measurement alone gives \"Consider\", not a grade",
+   "text": "A single quantitative value with nothing disagreeing reads \"Consider mild\" (or moderate, severe). \"Probably moderate\" needs at least three criteria assessed. Aortic stenosis needs at least two parameters that agree.",
+   "src": "ASE valve guidelines (give no minimum number of parameters)"
+  },
+  {
+   "id": "C18",
+   "kind": "own",
+   "area": "Valves",
+   "title": "When valve findings disagree, no grade is given",
+   "text": "A definite criterion against an opposite one, or against a quantitative value above mild, reads \"findings disagree\" with the values listed and a link to the flowchart. EchoGuide does not pick a side.",
+   "src": "ASE valve regurgitation flowcharts"
+  },
+  {
+   "id": "C19",
+   "kind": "own",
+   "area": "Valves",
+   "title": "\"Most criteria\" means more than half",
+   "text": "The tricuspid and pulmonic regurgitation flowcharts ask whether most criteria are met. EchoGuide counts that as more than half of the criteria assessed.",
+   "src": "ASE valve regurgitation flowcharts (\"most\" is not defined)"
+  },
+  {
+   "id": "C20",
+   "kind": "own",
+   "area": "Valves",
+   "title": "Aortic and mitral stenosis have a table, not a flowchart",
+   "text": "Where the figure has no flowchart (aortic stenosis, mitral stenosis, prosthetic mitral valve), the result says which grade the parameters favour. Values that fall only in the mild column read \"No significant stenosis\", because that column includes normal valves.",
+   "src": "2017 EACVI/ASE aortic stenosis update; 2009 EAE/ASE valve stenosis recommendations"
+  },
+  {
+   "id": "C21",
+   "kind": "own",
+   "area": "Valves",
+   "title": "The ESC/EACTS aortic stenosis row is shown beside the ASE grade",
+   "text": "For suspected aortic stenosis a second row applies the ESC/EACTS 2025 flowchart. Steps that need information echo cannot give read \"Consider\". The ASE grade is the one Echo Stoplight compares with the report text.",
+   "src": "ESC/EACTS 2025 valvular heart disease guideline, aortic stenosis flowchart (CC BY 4.0)"
+  },
+  {
+   "id": "C22",
+   "kind": "own",
+   "area": "Valves",
+   "title": "A mean gradient is never calculated",
+   "text": "Only a mean gradient measured on the echo or typed in is used. An aortic valve area by peak velocity is set aside when one by VTI can be calculated from the same report.",
+   "src": "EchoGuide"
+  },
+  {
+   "id": "L2",
+   "kind": "limit",
+   "area": "Valves",
+   "title": "A valve is graded only from its own measurements",
+   "text": "Regurgitation is graded only when regurgitation measurements are entered. Many reports print none, so the valve row then says \"Regurgitation not assessed\". Echo Stoplight still compares the grade written in the text where it can.",
+   "src": ""
+  },
+  {
+   "id": "L3",
+   "kind": "limit",
+   "area": "Valves",
+   "title": "Mitral and tricuspid stenosis follow the 2009 document",
+   "text": "The stenosis tables are from the 2009 EAE/ASE recommendations, the most recent ASE document with those tables.",
+   "src": "Baumgartner et al., EAE/ASE 2009"
+  },
+  {
+   "id": "C23",
+   "kind": "own",
+   "area": "Pressures and flow",
+   "title": "RA pressure: only 15 mmHg or more is \"Elevated\"",
+   "text": "Up to 5 mmHg reads Normal. Above 5 and below 15 mmHg reads \"Intermediate\", with no flag.",
+   "src": "IVC and RA pressure table (3, 8 and 15 mmHg)"
+  },
+  {
+   "id": "C24",
+   "kind": "own",
+   "area": "Pressures and flow",
+   "title": "RVSP: the printed value is checked against its parts",
+   "text": "A printed RVSP is used as printed. When it differs by 2 mmHg or more from the report's own TR gradient plus RA pressure, it reads \"Discrepancy: not graded\" with both values. With no printed RVSP, EchoGuide uses the printed TR gradient (or 4 × velocity²) plus RA pressure.",
+   "src": "EchoGuide"
+  },
+  {
+   "id": "C25",
+   "kind": "own",
+   "area": "Pressures and flow",
+   "title": "Stroke volume is compared with the WASE lower limit",
+   "text": "EchoGuide does not calculate stroke volume in the analysis. A printed stroke volume index below the WASE lower limit of normal for the sex and age group is flagged. There is no upper limit, and no comparison under 18 years.",
+   "src": "WASE normal values study, Patel et al., JASE 2021;34:1077–85, Table 3 (a reference study, not an ASE guideline)"
+  },
+  {
+   "id": "C26",
+   "kind": "own",
+   "area": "General",
+   "title": "Printed values are used as printed",
+   "text": "A calculated value the report prints (LV mass, LAVI, E/e′, valve area…) is used as printed. Echo Stoplight recalculates each from the report's own measurements and flags a difference beyond the rounding of the printed numbers plus 5%.",
+   "src": "EchoGuide"
+  },
+  {
+   "id": "C27",
+   "kind": "own",
+   "area": "General",
+   "title": "BSA worked back from the report",
+   "text": "When a report has no BSA, height or weight, BSA is back-calculated from its own value and index pairs (for example LA volume and LAVI), and used only if all pairs agree within 0.03 m². It is labelled \"Back-calculated\".",
+   "src": "EchoGuide"
+  },
+  {
+   "id": "C28",
+   "kind": "own",
+   "area": "General",
+   "title": "Values that are not possible are not used",
+   "text": "An A velocity of 0 (or an E/A of 0 or below) is left out of the diastolic chart and the valve criteria. A LAVI below 10 mL/m² reads \"check the measurement\" and is left out of the diastolic chart. A BSA of 0 or below indexes nothing.",
+   "src": "EchoGuide"
+  },
+  {
+   "id": "C29",
+   "kind": "own",
+   "area": "Report text check",
+   "title": "\"Borderline dilated\" in the report text",
+   "text": "For LV, RV, LA, RA and aortic size, \"borderline\" agrees when the deciding measurement is above the upper limit by no more than 5% (for the aorta, also exactly at the limit). Normal, or more than 5% above, is yellow. For any other graded finding, \"borderline\" is read as mild.",
+   "src": "No published definition of borderline"
+  },
+  {
+   "id": "C30",
+   "kind": "own",
+   "area": "Report text check",
+   "title": "A size or pressure with no measurement behind it is yellow",
+   "text": "A sentence that sizes a chamber or the aorta, or grades the RVSP, with no matching value in the measurements reads \"No correlating measurement\". It is yellow, not red: a visual assessment is legitimate.",
+   "src": "EchoGuide"
+  },
+  {
+   "id": "C31",
+   "kind": "own",
+   "area": "Report text check",
+   "title": "How far apart is red",
+   "text": "LV size one grade apart from the measurements is red; other chambers one grade apart are yellow. Mild aortic stenosis in the text against \"No significant AS\" is yellow. \"Indeterminate\" diastolic function agrees when the measurements are insufficient.",
+   "src": "EchoGuide"
+  },
+  {
+   "id": "C32",
+   "kind": "own",
+   "area": "Report text check",
+   "title": "\"RVSP not assessed\" when a TR velocity is in the report",
+   "text": "If the text says the RVSP could not be assessed but the report has a TR velocity, a TR gradient or a printed RVSP, the row is yellow and shows the value.",
+   "src": "EchoGuide"
+  },
+  {
+   "id": "L4",
+   "kind": "limit",
+   "area": "Report text check",
+   "title": "Stress findings are not compared",
+   "text": "Sentences from a stress section, or worded \"at peak stress\", are shown grey. They are never compared with resting measurements. Transesophageal and paediatric reports are not covered: the reference values are for adult transthoracic studies.",
+   "src": ""
+  },
+  {
+   "id": "C33",
+   "kind": "own",
+   "area": "Built-in reader",
+   "title": "Every word must be known",
+   "text": "The reader has no AI. It reads a sentence only when it knows every word, from published reporting vocabularies and template phrases. Anything else is listed as unread for you to check, or marked \"Read in part\" when a few words were passed over.",
+   "src": "ASE 2002 and 2025 reporting documents; open negation and hedge lists; the author's own template phrases"
+  },
+  {
+   "id": "C34",
+   "kind": "own",
+   "area": "Built-in reader",
+   "title": "How some common wordings are read",
+   "text": "\"Trace to mild\" is mild. \"Upper limit of normal\" is normal. \"Massive\" and \"critical\" are severe. Mild, moderate and severe diastolic dysfunction are Grade I, II and III. \"No significant\" regurgitation or stenosis is none. \"Not dilated\" is normal size. \"LVEF greater than 55%\" agrees when the measured LVEF is above 55.",
+   "src": "EchoGuide's reading conventions"
+  },
+  {
+   "id": "C35",
+   "kind": "own",
+   "area": "Valves",
+   "title": "Chamber size in the valve flowcharts follows the Simplified analysis",
+   "text": "Flowchart criteria such as \"Normal LV size\", \"Enlarged LV with normal function\", \"Normal RV/RA\" and \"Dilated RV with preserved function\" use the same LV size, RV size, RV function and RA size results as the Simplified analysis. When that result is not graded, the criterion is listed as not usable; it counts neither for nor against.",
+   "src": "ASE 2017 native valvular regurgitation (the criteria); EchoGuide's own convention for which measurement decides"
+  },
+  {
+   "id": "C36",
+   "kind": "own",
+   "area": "Atria",
+   "title": "RA size: the volume index decides",
+   "text": "RA size uses the RA volume index (method of disks, then area-length). A dimension or the RA area decides only when no volume was measured. Other RA measurements are shown beside it with their own grades.",
+   "src": "ASE/EACVI 2015 chamber quantification (RA volume preferred); EchoGuide's own convention for the order"
+  },
+  {
+   "id": "C37",
+   "kind": "own",
+   "area": "Pressures and flow",
+   "title": "Other red flags: RVSP, TR velocity and RA pressure",
+   "text": "When the RVSP is graded, only the RVSP is listed, because it already includes the TR velocity. With no RVSP, or an RVSP discrepancy, an abnormal TR velocity is listed. An RA pressure of 15 mmHg or more is listed whether it was entered or estimated from the IVC.",
+   "src": "EchoGuide's own convention"
+  },
+  {
+   "id": "L5",
+   "kind": "limit",
+   "area": "Built-in reader",
+   "title": "Hedged and historical sentences stay unread",
+   "text": "\"Cannot exclude\", \"suspected\", \"possible\", \"not reduced\", \"not severe\", and anything after \"history of\", \"status post\" or \"prior\" are left unread. So is a lesion with no valve named (\"Trace regurgitation.\"). They appear in the unread list.",
+   "src": ""
+  },
+  {
+   "id": "L6",
+   "kind": "limit",
+   "area": "Built-in reader",
+   "title": "Names with no title or cue cannot be found",
+   "text": "The identifier check finds labels, dates of birth, record and health card numbers, phone numbers, and names after a cue such as \"Patient\", \"Dr.\" or \"reviewed by\". A bare name cannot be found by a pattern. Remove identifiers before bringing a report in.",
+   "src": ""
+  },
+  {
+   "id": "L7",
+   "kind": "limit",
+   "area": "General",
+   "title": "EchoGuide sees numbers and text, never images",
+   "text": "It does not acquire or analyze images or signals. A grade is the published criteria applied to the numbers entered, so a wrong or missing measurement gives a wrong or missing grade.",
+   "src": ""
+  },
+  {
+   "id": "L8",
+   "kind": "limit",
+   "area": "General",
+   "title": "Sex is needed for sex-specific tables",
+   "text": "Male or Female is chosen before a check. Tables whose ranges differ by sex are not graded without it.",
+   "src": ""
+  },
+  {
+   "id": "L9",
+   "kind": "limit",
+   "area": "General",
+   "title": "Report formats",
+   "text": "The bookmarks bring a report in from two reporting systems. A report from any other software can be typed or pasted, and measurement names EchoGuide does not recognise are listed for you to match or ignore.",
+   "src": ""
+  },
+  {
+   "id": "L10",
+   "kind": "limit",
+   "area": "General",
+   "title": "Tested, not clinically validated",
+   "text": "The grading is checked by EchoGuide's own tests: every flowchart combination, an independent check of each cut-off, and hand-worked cases. It has not been validated in a clinical study, and it has not been reviewed or licensed by Health Canada.",
+   "src": ""
+  }
+ ]
+}

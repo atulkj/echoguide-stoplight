@@ -68,8 +68,11 @@
     const eeA = has('ee_avg') ? V.ee_avg : E !== null && eA ? E / eA : null;
     // E/A only from a positive A velocity (or a positive printed E/A): an A of 0 made E/A infinite, read as "E/A ≥2" (ChatGPT review, Dec 9)
     const EA = has('mv_ea') ? (V.mv_ea > 0 ? V.mv_ea : null) : E !== null && has('mv_a') && V.mv_a > 0 ? E / V.mv_a : null;
+    // Atul (Dec 13; EchoGuide's own convention): the chart compares PASP as a whole number, the way the RV table grades RVSP
+    // (34.6 mmHg is 35 in both places), like LAVI (Dec 3). Before, the table read "mildly abnormal" and the chart "not increased".
     const trv = has('trv') ? V.trv : null,
-      pasp = ctx.paspVal,
+      paspRaw = ctx.paspVal,
+      pasp = paspRaw === null || paspRaw === undefined ? null : Math.round(paspRaw + 1e-9),
       lavi = ctx.laviVal;
     const lars = has('lars') ? Math.abs(V.lars) : null,
       pvsd = has('pv_sd') ? V.pv_sd : null,
@@ -132,7 +135,8 @@
       .join(', ');
     const why3 = [
       trv !== null && `TR ${trv} m/s`,
-      pasp !== null && `PASP ${Math.abs(pasp - Math.round(pasp)) > 1e-9 ? f(pasp, 1) : f(pasp, 0)} mmHg`
+      pasp !== null &&
+        `PASP ${f(pasp, 0)} mmHg${Math.abs(paspRaw - pasp) > 1e-9 ? ` (${f(paspRaw, 1)}, rounded to a whole number as in the RV table: EchoGuide\u2019s convention)` : ''}`
     ]
       .filter(Boolean)
       .join(', ');
@@ -381,6 +385,8 @@
           `Not available: ${missing.join(', ')}. Only the measurements entered are used; one that isn't entered is left out: it is not counted as abnormal, and not as normal.`
         );
     }
+    if (ctx.laviBad)
+      note.push('LAVI is below 10 mL/m², probably a measurement error, so it is not used in this chart: check the measurement.');
     if (ctx.sex && ctx.massLinI !== null && ctx.massLinI !== undefined && Math.round(ctx.massLinI) > (ctx.sex === 'F' ? 95 : 115))
       note.push('LV mass index is increased, another finding consistent with diastolic dysfunction (after excluding athletes).');
     note.push(
@@ -390,6 +396,61 @@
     const ORDER = ['dd_grade', 'dd_screen', 'dd_lap', 'dd_v1', 'dd_v2', 'dd_v3'];
     out.dia.sort((x, y) => (ORDER.indexOf(x.id) + 1 || 99) - (ORDER.indexOf(y.id) + 1 || 99));
     return note;
+  }
+
+  /* One answer per chamber (Atul, Dec 13; EchoGuide's own rule, the ASE documents print none): the Simplified analysis shows it
+     and the valve flowcharts' chamber criteria ("Normal LV size", "Dilated RV with preserved function"…) use the same one, so the
+     two can't disagree. Before, the valve criteria counted any abnormal measurement while the Simplified row followed one.
+     LV size: LVEDV/BSA and LVIDd (an absolute LVEDV only when neither is there). RV size: 3D RV EDV/BSA and the RV basal diameter (its index when there is one; the mid
+     diameter only as a last resort). When both of a pair are graded: the same grade → that grade; both dilated with different
+     grades → dilated, not graded ('abn'); one normal and one dilated → not graded, the measurements disagree ('disagree').
+     When only one is graded the first one measured decides, as before. RV function: TAPSE, S′ and FAC (Dec 3 rule; a value
+     printed in two columns agrees with either). RA size: the first measured of the Simplified row's list (its own flowchart is
+     still to be decided). kind: 'na' nothing measured, 'ungraded', 'grade' (with grade), 'abn', 'disagree'. */
+  function decide(sets) {
+    const common = sets.reduce((a, b) => a.filter(g => b.includes(g)));
+    if (common.length === 1) return { kind: 'grade', grade: common[0] };
+    if (common.length > 1) return { kind: 'abn' };
+    return sets.some(g => g.includes('normal')) ? { kind: 'disagree' } : { kind: 'abn' };
+  }
+  function chamberResults(G) {
+    const ok = it => !!(it && it.status === 'graded' && it.grades && it.grades.length);
+    const first = ids => ids.map(id => G[id]).find(Boolean);
+    const one = it =>
+      !it
+        ? { kind: 'na', ids: [] }
+        : ok(it)
+          ? it.contrast && it.grades[0] !== 'normal'
+            ? { kind: 'abn', ids: [it.id], contrast: true }
+            : { kind: 'grade', grade: it.grades[0], ids: [it.id] }
+          : { kind: 'ungraded', ids: [it.id] };
+    // lead: which single measurement decides when the pair can't be compared: the first measured (LV), or the first graded (RV)
+    const pair = (vol, lin, rest, lead) => {
+      if (ok(vol) && ok(lin)) {
+        // with contrast the volume index is "dilated" or "normal" with no grade, so only normal against dilated can be compared
+        const cs = it => (it.contrast && it.grades[0] !== 'normal' ? ['mild', 'moderate', 'severe'] : it.grades);
+        let d = decide([cs(vol), cs(lin)]);
+        if (vol.contrast && d.kind === 'grade' && d.grade !== 'normal') d = { kind: 'abn' }; // dilated by both: the contrast wording has no grade
+        return Object.assign(d, { ids: [vol.id, lin.id], both: true, contrast: !!vol.contrast });
+      }
+      const all = [vol, lin].concat(rest || []).filter(Boolean);
+      return one(lead === 'graded' ? all.find(ok) || all[0] : all[0]);
+    };
+    const fnSet = it => ((it.status === 'graded' || it.status === 'boundary') && it.grades && it.grades.length ? it.grades : null);
+    const P = ['tapse', 'rv_s', 'rv_fac'].map(id => G[id]).filter(Boolean),
+      GS = P.filter(fnSet);
+    const rvFn = !P.length
+      ? { kind: 'na', ids: [] }
+      : !GS.length
+        ? { kind: 'ungraded', ids: P.map(it => it.id) }
+        : Object.assign(decide(GS.map(fnSet)), { ids: GS.map(it => it.id) });
+    return {
+      lv_size: pair(G.lvedv_i, G.lvidd, [G.lvedv]), // Atul (Dec 13): an absolute LVEDV decides only when there is no index and no LVIDd
+      rv_size: pair(G.rv_3d_edv_i, G.rv_basal_i || G.rv_basal, [G.rv_basal_i && G.rv_basal, G.rv_mid], 'graded'),
+      rv_fn: rvFn,
+      ra_size: one(first(['ravi_disks', 'ravi_al', 'ra_minor', 'ra_major', 'ra_area'])),
+      la_size: one(G.lavi)
+    };
   }
 
   function compute(state, REF, INPUTS) {
@@ -602,7 +663,9 @@
     }
     // Atul (Dec 3): the diastolic chart rounds LAVI to a whole number, as the LA table does (34.4 → 34, not >34; 34.5 → 35)
     const laviRaw = has('lavi') ? V.lavi : has('lav') && bsa ? V.lav / bsa : null;
-    const laviVal = laviRaw === null ? null : Math.round(laviRaw + 1e-9);
+    // Atul (Dec 13): a LAVI flagged as a probable measurement error (below 10 mL/m²) is left out of the diastolic chart, like an A velocity of 0
+    const laviBad = out.la.some(i => i.id === 'lavi' && i.status === 'invalid');
+    const laviVal = laviRaw === null || laviBad ? null : Math.round(laviRaw + 1e-9);
     for (const id of ['ra_major', 'ra_minor', 'ra_area', 'ravi_al', 'ra_3d_esvi', 'ra_3d_edvi']) if (has(id)) graded(id, V[id]);
     if (has('ravi_disks')) graded('ravi_disks', V.ravi_disks);
     else if (has('rav')) {
@@ -995,7 +1058,7 @@
     } else if (has('pisa_r') || has('alias_v')) notes.push('PISA needs the radius, aliasing velocity and MR peak velocity.');
 
     // ---------- Diastolic function (ASE 2025 algorithm, typed in refdata.py) ----------
-    const diaNotes = diastolic(V, has, out, rules.diastology_2025, { laviVal, paspVal, sex, massLinI }) || [];
+    const diaNotes = diastolic(V, has, out, rules.diastology_2025, { laviVal, laviBad, paspVal, sex, massLinI }) || [];
 
     // anything still ungraded that has a typed row
     for (const id of Object.keys(V)) if (rows[id] && !done.has(id) && has(id)) graded(id, V[id]);
@@ -1055,6 +1118,33 @@
     // ---------- Valves (batch 2, typed in valvedata.py) ----------
     const G = {};
     for (const list of Object.values(out)) for (const it of list) if (it && it.id && !G[it.id]) G[it.id] = it;
+    const chambers = chamberResults(G);
+    // Atul (Dec 13): when the two size measurements don't give the same grade, Detailed analysis says why (the Simplified row
+    // only shows the two values); the rule is EchoGuide's own
+    for (const [k, grp, name, label] of [
+      ['lv_size', 'lv', 'LV', 'LV size (LVEDV/BSA and LVIDd together)'],
+      ['rv_size', 'rv_size', 'RV', 'RV size (3D EDV/BSA and basal diameter together)']
+    ]) {
+      const c = chambers[k];
+      if (!c.both || c.kind === 'grade' || (c.contrast && c.kind === 'abn')) continue;
+      const said = c.ids
+        .map(id => `${G[id].label} ${G[id].shown}${G[id].unit ? ' ' + G[id].unit : ''} (${G[id].message.toLowerCase()})`)
+        .join(', ');
+      out[grp].push({
+        id: k + '_together',
+        label,
+        value: null,
+        shown: '',
+        unit: '',
+        status: 'warn',
+        grades: [],
+        message: '',
+        normal: '',
+        derived: true,
+        warnText: c.kind === 'abn' ? `Dilated ${name} – not graded` : 'Not graded – measurements disagree',
+        how: `${said}: ${c.kind === 'abn' ? 'both dilated, different grades' : 'one normal, one dilated'}. EchoGuide’s own rule (the ASE documents print none): when both are measured they must give the same grade for one ${name} size grade.`
+      });
+    }
     const bmi = has('bmi') ? V.bmi : has('height') && has('weight') ? V.weight / Math.pow(V.height / 100, 2) : null;
     const paspHow = has('rvsp')
       ? 'PASP/RVSP as entered'
@@ -1063,7 +1153,7 @@
         : '';
     const eoai = has('pav_eoai') ? V.pav_eoai : calc.pav_eoai ? calc.pav_eoai.v : null;
     const vres = VALVES
-      ? VALVES.evaluate(REF, { V, has, G, calc, methods, pasp: paspVal, paspHow, bmi, bsa, eoai, sex, inputs: INPUTS || [] })
+      ? VALVES.evaluate(REF, { V, has, G, chambers, calc, methods, pasp: paspVal, paspHow, bmi, bsa, eoai, sex, inputs: INPUTS || [] })
       : { groups: [], used: new Set() };
     for (const k of ['av', 'ms', 'mr'])
       out[k] = out[k].filter(
@@ -1169,10 +1259,10 @@
     );
     const at = base.findIndex(g => ['av', 'ms', 'mr', 'dia'].includes(g.key));
     const groups = at < 0 ? base.concat(vres.groups) : [...base.slice(0, at), ...vres.groups, ...base.slice(at)];
-    return { groups, notes: [...new Set(notes)], bsa };
+    return { groups, notes: [...new Set(notes)], bsa, chambers };
   }
 
-  const api = { compute, GROUPS };
+  const api = { compute, GROUPS, decide, chamberResults };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.EchoEngine = api;
 })(typeof window !== 'undefined' ? window : this);

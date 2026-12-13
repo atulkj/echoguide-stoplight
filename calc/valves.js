@@ -142,49 +142,48 @@
       const g = gradesOf(ids);
       return g.length ? g.every(x => x === 'normal') : null;
     };
-    const anyAbn = ids => {
-      const g = gradesOf(ids);
-      return g.length ? g.some(x => x !== 'normal') : null;
-    };
-    const LV_SIZE = ['lvedv_i', 'lvidd_i', 'lvedv', 'lvidd'],
-      LA = ['lavi'];
-    const RV_SIZE = ['rv_basal', 'rv_basal_i', 'rv_mid', 'rv_long', 'rv_eda', 'rv_eda_i', 'rv_3d_edv', 'rv_3d_edv_i'];
-    const RV_FN = ['tapse', 'rv_s', 'rv_fac', 'rv_3d_ef'],
-      RA = ['ravi_disks', 'ravi_al', 'ra_area', 'ra_major', 'ra_minor', 'ra_3d_esvi'];
+    const LA = ['lavi'];
     const and = (a, b) => (a === false || b === false ? false : a === true && b === true ? true : null);
     const ea = has('mv_ea') ? (V.mv_ea > 0 ? V.mv_ea : null) : has('mv_e') && has('mv_a') && V.mv_a > 0 ? V.mv_e / V.mv_a : null; // A of 0: not used (Dec 9)
+    // Atul (Dec 13): the chamber criteria follow the Simplified analysis's answer for that chamber (ctx.chambers, from the engine);
+    // where it gives no single answer (not graded, or its measurements disagree) the criterion can't be used (null).
+    // Before, any abnormal measurement of the chamber counted, so a criterion could contradict the Simplified row.
+    const CH = ctx.chambers || {};
+    const isNormal = k => (!CH[k] ? null : CH[k].kind === 'grade' ? CH[k].grade === 'normal' : CH[k].kind === 'abn' ? false : null);
+    const isAbn = k => {
+      const n = isNormal(k);
+      return n === null ? null : !n;
+    };
     const DERIVED = {
-      lv_size_normal: () => allNormal(LV_SIZE),
+      lv_size_normal: () => isNormal('lv_size'),
       lv_enlarged_normal_fn: () => {
-        const enl = anyAbn(LV_SIZE);
+        const enl = isAbn('lv_size');
         if (enl === false) return false;
         const fn = allNormal(['lvef']);
         return enl === true && fn !== null ? fn : null;
       },
-      lv_la_normal: () => and(allNormal(LV_SIZE), allNormal(LA)),
-      rv_ra_normal: () => and(allNormal(RV_SIZE), allNormal(RA)),
-      rv_size_normal: () => allNormal(RV_SIZE),
+      lv_la_normal: () => and(isNormal('lv_size'), allNormal(LA)),
+      rv_ra_normal: () => and(isNormal('rv_size'), isNormal('ra_size')),
+      rv_size_normal: () => isNormal('rv_size'),
       rv_dilated_preserved: () => {
-        const d = anyAbn(RV_SIZE);
+        const d = isAbn('rv_size');
         if (d === false) return false;
-        const fn = allNormal(RV_FN);
+        const fn = isNormal('rv_fn');
         return d === true && fn !== null ? fn : null;
       },
-      ra_moderate_plus: () => {
-        const g = gradesOf(RA);
-        return g.length ? g.some(x => x === 'moderate' || x === 'severe') : null;
-      },
+      ra_moderate_plus: () =>
+        !CH.ra_size || CH.ra_size.kind !== 'grade' ? null : CH.ra_size.grade === 'moderate' || CH.ra_size.grade === 'severe',
       ivc_dilated: () => (has('ivc') ? r2(V.ivc, 1) > 2.1 : null),
       mv_a_dominant: () => (ea === null ? null : ea < 1)
     };
     const DERIVED_HOW = {
-      lv_size_normal: 'from the LV size results',
-      lv_enlarged_normal_fn: 'from the LV size and EF results',
-      lv_la_normal: 'from the LV and LA size results',
-      rv_ra_normal: 'from the RV and RA size results',
-      rv_size_normal: 'from the RV size results',
-      rv_dilated_preserved: 'from the RV size and function results',
-      ra_moderate_plus: 'from the RA size results',
+      lv_size_normal: 'the LV size result, as in the Simplified analysis',
+      lv_enlarged_normal_fn: 'the LV size result, as in the Simplified analysis, and the EF',
+      lv_la_normal: 'the LV and LA size results, as in the Simplified analysis',
+      rv_ra_normal: 'the RV and RA size results, as in the Simplified analysis',
+      rv_size_normal: 'the RV size result, as in the Simplified analysis',
+      rv_dilated_preserved: 'the RV size and function results, as in the Simplified analysis',
+      ra_moderate_plus: 'the RA size result, as in the Simplified analysis',
       ivc_dilated: 'IVC >2.1 cm',
       mv_a_dominant: ea === null ? '' : `E/A ${f(ea, 2)}`
     };

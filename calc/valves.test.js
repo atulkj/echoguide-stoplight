@@ -29,7 +29,10 @@ verdict('AR 4 severe criteria', { ar_vcw: 0.7, ar_jet_lvot: 70, ar_pht: 180, ar_
 verdict('AR 4 mild criteria', { ar_vcw: 0.2, ar_jet_lvot: 20, ar_conv: 1, ar_cw: 1 }, 'ar', 'mild', 'Mild');
 verdict('AR quant grade III → moderate', { ar_vcw: 0.4, ar_pht: 350, ar_rvol: 50, ar_rf: 45, ar_eroa: 0.25 }, 'ar', 'moderate', 'moderate–severe');
 verdict('AR grade III + 3 severe criteria → severe', { ar_vcw: 0.4, ar_rvol: 50, ar_rf: 45, ar_eroa: 0.25, ar_flail: 1, ar_conv: 3, ar_reversal: 3 }, 'ar', 'severe', 'Severe');
+// Dec 13 (Atul): the chamber criteria follow the Simplified analysis's LV size (LVEDV/BSA and LVIDd; an absolute LVEDV when neither is there)
 verdict('AR enlarged LV with normal EF counts', { ar_flail: 1, ar_conv: 3, ar_reversal: 3, lvedv: 210, lvef: 60 }, 'ar', 'severe', 'Severe', 'M');
+verdict('AR: LVEDV/BSA normal, LVIDd dilated → LV size criteria not usable', { ar_flail: 1, ar_conv: 3, ar_reversal: 3, lvedv_i: 60, lvidd: 6.6, lvef: 60 }, 'ar', 'warn', 'Favours severe (not graded)', 'M');
+verdict('AR: LVEDV/BSA and LVIDd both dilated, different grades → enlarged LV counts', { ar_flail: 1, ar_conv: 3, ar_reversal: 3, lvedv_i: 80, lvidd: 6.6, lvef: 60 }, 'ar', 'severe', 'Severe', 'M');
 verdict('Q4: AR 2 severe criteria, no quant → favours (not graded)', { ar_pht: 180, ar_conv: 3 }, 'ar', 'warn', 'Favours severe (not graded)');
 // ---- MR (flowchart) ----
 verdict('MR 4 severe criteria', { mr_flail: 1, mr_vcw: 0.8, pisa_r: 1.1, alias_v: 40, mr_pv: 3 }, 'mr', 'severe', 'Severe');

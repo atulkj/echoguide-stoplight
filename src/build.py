@@ -28,8 +28,10 @@ LINK_FIX = {
     "tricuspid-stenosis": "https://www.asecho.org/wp-content/uploads/2014/05/2009_Echo-Assessment-of-Valve-Stenosis.pdf",
 }
 # Version shown on the About page, the Stoplight footer and in copied reading details. Change it with each deploy.
-VERSION = "beta 2026-12-12d"
+VERSION = "beta 2026-12-13a"
 WHATS_NEW = [
+    "Calculator consistency (EchoGuide's own rules, labelled): LV size needs LVEDV/BSA and LVIDd to give the same grade when both are measured, and RV size the same for the 3D volume index and the basal diameter; otherwise the size reads not graded, with both values shown. Valve flowchart criteria about chamber size use the same result as the Simplified analysis. The diastolic chart rounds PASP to a whole number like the RV table and leaves out a LAVI below 10 mL/m². Other red flags lists a typed RA pressure of 15 mmHg or more, and an abnormal TR velocity whenever no RVSP is graded.",
+    "The Echo Stoplight download page explains updating step by step (download, replace the file in Documents › EchoGuide, reopen from the bookmark), with tips for a file saved as echo-stoplight (1).html and for moving from an older copy.",
     "Echo Stoplight updates keep your bookmark: every release has the single file echo-stoplight.html, and the download page at echoguide.ca/stoplight/ downloads the latest one. Keep it in one folder (for example Documents › EchoGuide) and save each new one over it. The zip has no folder inside, so it can be extracted over the same folder.",
     "Echo Stoplight: Change grade on Add statement too; Use this and Use my wording close the finding's row, and Use my wording marks it as reviewed; the Paste button turns green when a report is pasted; \"borderline\" chamber and aorta size agrees within 5% above the upper limit (EchoGuide's own band), other \"borderline\" findings read as mild; a sentence with a few unknown words is read in part and marked so.",
     "Echo Stoplight has a download page at echoguide.ca/stoplight/: a Download button for the latest release and four picture steps (download, unzip and open, bookmark it, set up the report bookmark), with how to get an email when a new release comes out. The main page's Echo Stoplight links go there; GitHub keeps the release notes and checksums.",
@@ -303,6 +305,30 @@ for k, v in {"__LOOK_CSS__": LOOK_CSS, "__LOOK_JS__": LOOK_JS, "__VERSION__": VE
     gp = gp.replace(k, v)
 os.makedirs(os.path.join(site, "stoplight", "get"), exist_ok=True)
 open(os.path.join(site, "stoplight", "get", "index.html"), "w").write(gp)
+# Conventions and known limits (Atul, Dec 13, 2026: "it can be at echoguide.ca/limitations but dont link it anywhere yet"):
+# site/limitations/, noindex and linked from no page until Atul says so. The entries are src/limitations.json (id, kind,
+# area, title, text, src); they are written into the page here, so it reads the same with src/limitations.js (search and
+# filter buttons) off. An entry's id is its link (/limitations/#C13): never renumber a published entry.
+lm = json.load(open(os.path.join(here, "limitations.json")))
+lm_ids = [e["id"] for e in lm["entries"]]
+assert len(lm_ids) == len(set(lm_ids)) and all(e["kind"] in lm["kinds"] and e["area"] in lm["areas"] for e in lm["entries"])
+lm_esc = lambda t: t.replace("&", "&amp;").replace("<", "&lt;").replace('"', "&quot;")
+lm_cards = "\n".join(
+    '<article class="e k-%s" id="%s" data-kind="%s" data-area="%s"><div class="top"><a class="id" href="#%s">%s</a><span class="tag k">%s</span><span class="tag a">%s</span></div><h3>%s</h3><p>%s</p>%s</article>'
+    % (e["kind"], e["id"], e["kind"], lm_esc(e["area"]), e["id"], e["id"], lm_esc(lm["kinds"][e["kind"]]), lm_esc(e["area"]), lm_esc(e["title"]), lm_esc(e["text"]),
+       '<p class="s">Source: %s</p>' % lm_esc(e["src"]) if e["src"] else "") for e in lm["entries"])
+lm_n = lambda key, val: sum(1 for e in lm["entries"] if e[key] == val)
+lm_chips = ('<button type="button" data-all aria-pressed="true">All<i>%d</i></button>' % len(lm["entries"])
+    + "".join('<button type="button" data-kind="%s" aria-pressed="false">%s<i>%d</i></button>' % (k, lm_esc(v), lm_n("kind", k)) for k, v in lm["kinds"].items())
+    + '<span class="sep"></span>'
+    + "".join('<button type="button" data-area="%s" aria-pressed="false">%s<i>%d</i></button>' % (lm_esc(a), lm_esc(a), lm_n("area", a)) for a in lm["areas"] if lm_n("area", a)))
+lp = open(os.path.join(here, "limitations.html")).read()
+for k, v in {"__LOOK_CSS__": LOOK_CSS, "__LOOK_JS__": LOOK_JS, "__COUNT__": str(len(lm["entries"])), "__CHIPS__": lm_chips, "__ENTRIES__": lm_cards, "__SCRIPT__": serve("src/limitations.js")}.items():
+    assert lp.count(k) == 1, k
+    lp = lp.replace(k, v)
+assert lp.count("__VERSION__") == 2
+os.makedirs(os.path.join(site, "limitations"), exist_ok=True)
+open(os.path.join(site, "limitations", "index.html"), "w").write(lp.replace("__VERSION__", VERSION))
 # privacy policy for the Stoplight and main pages
 os.makedirs(os.path.join(site, "stoplight", "privacy"), exist_ok=True)
 pv = open(os.path.join(here, "stoplight-privacy.html")).read()
@@ -334,6 +360,7 @@ open(os.path.join(site, "_headers"), "w").write(
     f"/\n  Content-Security-Policy: {CSP_STRICT}\n"
     f"/index.html\n  Content-Security-Policy: {CSP_STRICT}\n"
     f"/stoplight/*\n  Content-Security-Policy: {CSP_STRICT}\n  Cache-Control: no-store\n"
+    f"/limitations/*\n  Content-Security-Policy: {CSP_STRICT}\n  X-Robots-Tag: noindex\n"
     "/stats/*\n  Cache-Control: no-store\n  X-Robots-Tag: noindex, nofollow\n")
 
 print(len(topics), "topics,", len(downloads), "images")

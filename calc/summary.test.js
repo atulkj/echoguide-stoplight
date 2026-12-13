@@ -14,8 +14,36 @@ const BODY = { height: 175, weight: 80 };
 { n++; const keys = sum({ lvef: 55 }).rows.map(x => x.key).join(',');
   if (keys !== 'lv_size,lv_fn,lv_wall,lv_dd,rv_size,rv_fn,la_size,ra_size,valves,aorta,peri,flags') { fail++; console.log('FAIL row order', keys); } }
 
-// LV size: LVEDV/BSA first (92 mL/m² → moderately dilated in men) even when LVIDd says normal
-expect('LV size uses LVEDV/BSA first', { ...BODY, lvedv: 180, lvidd: 5.0 }, 'lv_size', 'moderate', 'Moderately dilated', /^LVEDV\/BSA/);
+// LV size (Atul, Dec 13; EchoGuide's own rule): LVEDV/BSA and LVIDd both graded must give the same grade
+// 180 mL ÷ 1.96 = 92 mL/m² (moderately dilated in men) with LVIDd 5.0 (normal) → not graded, the two disagree
+expect('LV size: index dilated, LVIDd normal → disagree', { ...BODY, lvedv: 180, lvidd: 5.0 }, 'lv_size', 'warn', 'Not graded – measurements disagree', /^LVEDV\/BSA 92 mL\/m² \(moderately dilated\) · LVIDd 5\.0 cm \(normal\)/);
+expect('LV size: index normal, LVIDd dilated → disagree', { lvedv_i: 60, lvidd: 6.6 }, 'lv_size', 'warn', 'Not graded – measurements disagree', /LVIDd 6\.6 cm \(moderately dilated\)$/);
+expect('LV size: both dilated, one grade apart → dilated, not graded', { lvedv_i: 80, lvidd: 6.6 }, 'lv_size', 'flag', 'Dilated LV – not graded', /LVIDd 6\.6 cm \(moderately dilated\)$/);
+expect('LV size: both moderately dilated → that grade', { lvedv_i: 92, lvidd: 6.6 }, 'lv_size', 'moderate', 'Moderately dilated', /^LVEDV\/BSA 92/);
+expect('LV size: both normal → normal', { lvedv_i: 60, lvidd: 5.0 }, 'lv_size', 'normal', 'Normal', /^LVEDV\/BSA 60/);
+expect('LV size: index only → it decides', { lvedv_i: 92 }, 'lv_size', 'moderate', 'Moderately dilated');
+expect('LV size: absolute LVEDV alone decides as a last resort', { lvedv: 210 }, 'lv_size', 'severe', 'Severely dilated', /^LVEDV \(not indexed\) 210 mL/);
+expect('LV size: absolute LVEDV is not used beside LVIDd', { lvedv: 210, lvidd: 5.0 }, 'lv_size', 'normal', 'Normal', /^LVIDd 5\.0/);
+expect('RV size: 3D index normal, basal dilated → disagree', { rv_3d_edv_i: 60, rv_basal: 5.2 }, 'rv_size', 'warn', 'Not graded – measurements disagree', /RV 3D EDV\/BSA 60/);
+expect('RV size: basal only → it decides', { rv_basal: 5.2 }, 'rv_size', 'severe', 'Severely dilated');
+// the engine's chamber result (used by the valve criteria) always says what the Simplified row says
+{ const KIND = x => (x.tone === 'na' ? 'na' : /measurements disagree/.test(x.word) ? 'disagree' : /– not graded$|^Dilated LV$/.test(x.word) ? 'abn' : x.tone === 'warn' ? 'ungraded' : 'grade');
+  let seed = 7; const rnd = () => ((seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648);
+  const pick = (a) => a[Math.floor(rnd() * a.length)];
+  for (let i = 0; i < 3000; i++) {
+    const v = {}; const put = (id, a) => { if (rnd() < 0.6) v[id] = pick(a); };
+    put('lvedv_i', [15, 40, 60, 76, 80, 92, 110]); put('lvidd', [2.5, 4.0, 5.0, 5.9, 6.1, 6.6, 7.2]); put('lvedv', [100, 210]);
+    put('rv_3d_edv_i', [50, 60, 90, 110, 130]); put('rv_basal', [3.0, 4.2, 4.6, 5.2]); put('rv_basal_i', [1.8, 2.2, 2.6, 3.0]); put('rv_mid', [3.0, 4.0]);
+    put('tapse', [0.9, 1.3, 1.5, 2.2]); put('rv_s', [4, 7.2, 8, 12]); put('rv_fac', [20, 30, 40]);
+    const sex = pick(['M', 'F', null]), contrast = rnd() < 0.2;
+    const r = E.compute({ sex, values: v, contrast }, REF, INPUTS), rows = S.summarize(r, v);
+    for (const k of ['lv_size', 'rv_size', 'rv_fn']) {
+      n++; const x = rows.find(y => y.key === k), c = r.chambers[k];
+      const same = KIND(x) === c.kind && (c.kind !== 'grade' || x.tone === c.grade || (x.tone === 'flag' && c.grade !== 'normal'));
+      if (!same) { fail++; if (fail < 6) console.log('FAIL chamber ≠ row', k, JSON.stringify(v), sex, contrast, '→', x.tone, x.word, '|', JSON.stringify(c)); }
+    }
+  }
+}
 // no BSA → falls back to LVIDd (6.1 cm in men: 5.9–6.3 → mildly abnormal in the ASE table)
 expect('LV size falls back to LVIDd', { lvedv: 180, lvidd: 6.1 }, 'lv_size', 'mild', 'Mildly dilated', /^LVIDd 6.1/);
 expect('LV size not assessed', { lvef: 55 }, 'lv_size', 'na', 'Not assessed');
@@ -59,7 +87,8 @@ expect('diastolic grade 3', { mv_e: 120, mv_a: 50, e_sept: 5, e_lat: 6, trv: 3.2
 expect('diastolic undetermined', { mv_e: 110, e_sept: 5, e_lat: 6, trv: 3.1 }, 'lv_dd', 'warn', 'grade undetermined');
 // LV size (Atul, Nov 19): LV volume index first, linear dimension second. His report: 181 cm, 90 kg, LVEDV biplane 162, LVIDd 5.6 (man)
 // → BSA 2.12, LVEDV/BSA 76.5 → mildly dilated (75–89), even though LVIDd 5.6 is normal
-expect('LV size: volume index beats a normal LVIDd', { height: 181, weight: 90, lvedv: 162, lvidd: 5.6 }, 'lv_size', 'mild', 'Mildly dilated', /LVEDV\/BSA 7\d mL\/m²/);
+// Dec 13 (Atul): the two must agree; before, the volume index decided ("Mildly dilated")
+expect('LV size: index mildly dilated, LVIDd normal → disagree', { height: 181, weight: 90, lvedv: 162, lvidd: 5.6 }, 'lv_size', 'warn', 'Not graded – measurements disagree', /LVEDV\/BSA 7\d mL\/m² \(mildly dilated\) · LVIDd 5\.6 cm \(normal\)/);
 expect('LV size: LVIDd only when there is no volume index', { lvedv: 162, lvidd: 5.6 }, 'lv_size', 'normal', 'Normal', /LVIDd 5\.6 cm/);
 // contrast (Atul, Nov 19): LV size from LVEDV/BSA vs 98/83 with no grade
 { n++; const v = { ...BODY, lvedv: 200 }, r = E.compute({ sex: 'M', values: v, contrast: true }, REF, INPUTS), x = S.summarize(r, v).find(y => y.key === 'lv_size');
@@ -67,7 +96,8 @@ expect('LV size: LVIDd only when there is no volume index', { lvedv: 162, lvidd:
 { n++; const v = { ...BODY, lvedv: 150 }, r = E.compute({ sex: 'F', values: v, contrast: true }, REF, INPUTS), x = S.summarize(r, v).find(y => y.key === 'lv_size');
   if (x.word !== 'Normal LV size' || x.tone !== 'normal') { fail++; console.log('FAIL contrast normal LV size', x); } }
 // RV size (Atul, Nov 19): ranked 3D EDV/BSA, then RV basal index, then RV basal diameter; small text grades each measured.
-expect('RV size: 3D EDV/BSA leads', { ...BODY, rv_3d_edv: 200, rv_basal: 4.5 }, 'rv_size', 'mild', 'Mildly dilated', /RV 3D EDV\/BSA 102\.2 mL\/m² \(mildly dilated\) · RV basal index 2\.3\d? cm\/m² \(normal\) · RV basal diameter 4\.5 cm \(moderately dilated\)/);
+// Dec 13 (Atul): 3D EDV/BSA and the basal index must agree; before, the 3D volume decided ("Mildly dilated")
+expect('RV size: 3D EDV/BSA mildly dilated, basal index normal → disagree', { ...BODY, rv_3d_edv: 200, rv_basal: 4.5 }, 'rv_size', 'warn', 'Not graded – measurements disagree', /RV 3D EDV\/BSA 102\.2 mL\/m² \(mildly dilated\) · RV basal index 2\.3\d? cm\/m² \(normal\) · RV basal diameter 4\.5 cm \(moderately dilated\)/);
 // Table: basal <4.1 | 4.1–4.4 mild | >4.4–4.9 moderate | >4.9 severe; index <2.4 | 2.4–2.6 mild | >2.6–2.9 moderate | >2.9 severe.
 // BSA 1.96: basal 4.5 (moderate) → index 4.5/1.96 = 2.30 (normal) → rated normal, both shown
 expect('RV size rated by basal index, diameter shown too', { ...BODY, rv_basal: 4.5 }, 'rv_size', 'normal', 'Normal', /RV basal index 2\.3\d? cm\/m² \(normal\) · RV basal diameter 4\.5 cm \(moderately dilated\)/);
@@ -104,7 +134,7 @@ expect('valves: AS and MS assessed', { av_vmax: 1.3, av_meangrad: 4, mva: 3.5 },
 { n++; const v = { av_vmax: 1.3, av_meangrad: 4, mr_vcw: 0.2, mr_eroa: 0.1, mr_rvol: 15 }, x = sum(v).row('valves');
   if (x.tone !== 'normal' || x.word !== 'No moderate or more aortic stenosis or mitral regurgitation' || /Regurgitation not assessed/.test(x.detail)) { fail++; console.log('FAIL valves AS + MR', x); } }
 // Atul (Dec 3): the LV size row shows both the volume index and LVIDd
-expect('LV size shows LVEDV/BSA and LVIDd', { ...BODY, lvedv: 180, lvidd: 5.0 }, 'lv_size', 'moderate', 'Moderately dilated', /^LVEDV\/BSA .* · LVIDd 5\.0 cm \((normal|mildly dilated)\)$/);
+expect('LV size shows LVEDV/BSA and LVIDd', { ...BODY, lvedv: 180, lvidd: 6.6 }, 'lv_size', 'moderate', 'Moderately dilated', /^LVEDV\/BSA .* · LVIDd 6\.6 cm \(moderately dilated\)$/);
 expect('LV size from LVIDd alone says the index is not available', { lvidd: 5.0 }, 'lv_size', 'normal', 'Normal', /^LVIDd 5\.0 cm · LVEDV\/BSA not available$/);
 expect('LV size from LVIDd shows LVEDV beside it', { lvedv: 120, lvidd: 5.0 }, 'lv_size', 'normal', 'Normal', /LVIDd 5\.0 cm.* · LVEDV 120 mL/);
 expect('valves: none entered', { lvef: 55 }, 'valves', 'na', 'Not assessed');

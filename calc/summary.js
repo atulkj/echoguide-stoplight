@@ -75,16 +75,40 @@
       });
     };
 
+    // two measurements of one chamber that don't give the same grade (the row was written above from the first of them)
+    const CH = r.chambers || {};
+    const differ = (key, c, dilated, cands, all) => {
+      const x = rows.find(y => y.key === key);
+      if (!x || !c || !c.both || c.kind === 'grade' || (c.contrast && c.kind === 'abn')) return;
+      const said =
+        all ||
+        cands
+          .filter(([, id]) => c.ids.includes(id))
+          .map(([k, id, n]) => {
+            const it = item(k, id);
+            return `${n} ${val(it)} (${it.contrast ? lc1(it.message) : word(it, 'dilated').toLowerCase()})`;
+          })
+          .join(' · ');
+      Object.assign(
+        x,
+        c.kind === 'abn'
+          ? { tone: 'flag', word: `${dilated} – not graded`, detail: said }
+          : { tone: 'warn', word: 'Not graded – measurements disagree', detail: said }
+      );
+      delete x.src;
+    };
+
     // ---- left ventricle ----
     sizeRow(
       'lv_size',
       'LV size',
       [
         ['lv', 'lvedv_i', 'LVEDV/BSA'],
-        ['lv', 'lvidd', 'LVIDd']
+        ['lv', 'lvidd', 'LVIDd'],
+        ['lv', 'lvedv', 'LVEDV (not indexed)'] // Atul (Dec 13): last resort, when there is no index and no LVIDd
       ],
       'dilated',
-      'Needs LVEDV with height and weight, or LVIDd'
+      'Needs LVEDV or LVIDd'
     );
     // Atul (Dec 3): the LV size row shows both the LV volume index and the LV diastolic diameter, each with its own grade in brackets.
     // The volume index still decides the row (Nov 18 rule); without it, LVIDd decides and an absolute LVEDV is shown beside it.
@@ -105,6 +129,13 @@
           x.detail += ` · ${n} ${val(it)} (${g})`;
         }
     }
+    // Atul (Dec 13; EchoGuide's own rule): LVEDV/BSA and LVIDd both graded and not the same grade → no single grade:
+    // both dilated → "Dilated LV – not graded"; one normal, one dilated → "Not graded – measurements disagree". The engine
+    // decides (r.chambers), so the valve flowcharts' LV size criteria use the same answer.
+    differ('lv_size', CH.lv_size, 'Dilated LV', [
+      ['lv', 'lvedv_i', 'LVEDV/BSA'],
+      ['lv', 'lvidd', 'LVIDd']
+    ]);
     sizeRow('lv_fn', 'LV systolic function', [['lv', 'lvef', 'LVEF']], 'reduced', 'Needs LVEF, or LV volumes');
     {
       const walls = [
@@ -219,6 +250,8 @@
           word: word(lead.it, 'dilated'),
           detail: shown.map(x => `${x.n} ${val(x.it)} (${g(x)})`).join(' · ')
         });
+      // Atul (Dec 13): 3D RV EDV/BSA and the RV basal diameter (its index when there is one) follow the same rule as the LV
+      differ('rv_size', CH.rv_size, 'Dilated RV', [], shown.map(x => `${x.n} ${val(x.it)} (${g(x)})`).join(' · '));
     }
     {
       // Atul (Dec 3; EchoGuide's own rule): TAPSE, S′ and FAC decide this row (one of them is enough; FAC added by Atul the same day). They agree (or only one was measured) → that grade;
@@ -285,6 +318,25 @@
         ? 'RA volume entered; add height and weight to index it'
         : 'Needs RA volume with height and weight, or an RA dimension'
     );
+
+    // Atul (Dec 13): the RA volume index decides RA size (ASE 2015 prefers RA volume); a dimension or area decides only when no
+    // volume was measured. The other RA measurements are shown beside it with their own grades, and decide nothing.
+    {
+      const x = rows.find(y => y.key === 'ra_size');
+      if (x && x.tone !== 'na')
+        for (const [id, n] of [
+          ['ravi_disks', 'RAVI (disks)'],
+          ['ravi_al', 'RAVI (area-length)'],
+          ['ra_minor', 'RA minor dimension'],
+          ['ra_major', 'RA major dimension'],
+          ['ra_area', 'RA area']
+        ]) {
+          const it = item('ra', id);
+          if (!it || used.has(id)) continue;
+          used.add(id);
+          x.detail += ` · ${n} ${val(it)} (${graded(it) ? word(it, 'enlarged').toLowerCase() : 'not graded'})`;
+        }
+    }
 
     // ---- valves: moderate or more ----
     {
@@ -484,10 +536,19 @@
           });
         }
       }
-      if (!flags.length) add('rv_function', 'trv', it => `TR velocity ${val(it)} (${it.message.toLowerCase()})`);
+      // Atul (Dec 13): with a graded RVSP, only the RVSP is reported here (it already carries the TR velocity). Without one
+      // (none entered or calculated, or a discrepancy that isn't graded) an abnormal TR velocity is listed, whatever else is flagged.
+      // Before, any earlier flag (a low stroke volume, an RVSP discrepancy) hid it.
+      if (!graded(item('rv_function', 'rvsp'))) add('rv_function', 'trv', it => `TR velocity ${val(it)} (${it.message.toLowerCase()})`);
       else used.add('trv');
-      const rap = item('ivc', 'rap_est');
-      if (rap && rap.value >= 15) {
+      // Atul (Dec 13): an RA pressure of 15 mmHg or more is listed whether it was entered or estimated from the IVC (entered first)
+      const rapIn = item('ivc', 'rap') || r.groups.flatMap(g => g.items).find(i => i.id === 'rap'),
+        rap = item('ivc', 'rap_est');
+      if (rapIn && typeof rapIn.value === 'number' && rapIn.value >= 15) {
+        used.add('rap');
+        if (rap) used.add('rap_est');
+        flags.push({ t: 'moderate', s: `RA pressure ${val(rapIn)} (elevated)`, g: 'ivc' });
+      } else if (rap && rap.value >= 15) {
         used.add('rap_est');
         flags.push({ t: 'moderate', s: `Estimated RA pressure ${val(rap)}`, g: 'ivc' });
       }
