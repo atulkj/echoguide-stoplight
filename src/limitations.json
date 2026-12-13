@@ -53,8 +53,8 @@
    "id": "C5",
    "kind": "own",
    "area": "Left ventricle",
-   "title": "LV size: volume index and diameter must agree, biplane only",
-   "text": "LV size uses LVEDV/BSA and LVIDd. When both are measured they must give the same grade: both dilated with different grades reads \"Dilated LV – not graded\", and one normal with one dilated reads \"Not graded – measurements disagree\". When only one is measured, it decides. An LVEDV that is not indexed decides only when neither of the others is available. Where a report gives a measurement by several methods, the biplane value is used. A single-plane LV volume alone is never used for LV size.",
+   "title": "LV size: volume index and diameter index must agree, biplane only",
+   "text": "LV size uses LVEDV/BSA and LVIDd, the diameter as its BSA index when BSA is known (the same as the RV basal diameter). When both are measured they must give the same grade: both dilated with different grades reads \"Dilated LV – not graded\", and one normal with one dilated reads \"Not graded – measurements disagree\". When only one is measured, it decides. An LVEDV that is not indexed decides only when neither of the others is available. Where a report gives a measurement by several methods, the biplane value is used. A single-plane LV volume alone is never used for LV size.",
    "src": "ASE/EACVI 2015 chamber quantification"
   },
   {

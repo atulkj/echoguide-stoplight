@@ -77,13 +77,13 @@
 
     // two measurements of one chamber that don't give the same grade (the row was written above from the first of them)
     const CH = r.chambers || {};
-    const differ = (key, c, dilated, cands, all) => {
+    const differ = (key, c, dilated, cands, all, also) => {
       const x = rows.find(y => y.key === key);
       if (!x || !c || !c.both || c.kind === 'grade' || (c.contrast && c.kind === 'abn')) return;
       const said =
         all ||
         cands
-          .filter(([, id]) => c.ids.includes(id))
+          .filter(([k, id]) => c.ids.includes(id) || ((also || []).includes(id) && graded(item(k, id))))
           .map(([k, id, n]) => {
             const it = item(k, id);
             return `${n} ${val(it)} (${it.contrast ? lc1(it.message) : word(it, 'dilated').toLowerCase()})`;
@@ -104,38 +104,51 @@
       'LV size',
       [
         ['lv', 'lvedv_i', 'LVEDV/BSA'],
+        ['lv', 'lvidd_i', 'LVIDd/BSA'], // Atul (Dec 13): the LVIDd index when there is one, like the RV basal index
         ['lv', 'lvidd', 'LVIDd'],
         ['lv', 'lvedv', 'LVEDV (not indexed)'] // Atul (Dec 13): last resort, when there is no index and no LVIDd
       ],
       'dilated',
       'Needs LVEDV or LVIDd'
     );
-    // Atul (Dec 3): the LV size row shows both the LV volume index and the LV diastolic diameter, each with its own grade in brackets.
-    // The volume index still decides the row (Nov 18 rule); without it, LVIDd decides and an absolute LVEDV is shown beside it.
+    // Atul (Dec 3): the LV size row shows the LV volume index and the LV diastolic diameter, each with its own grade in brackets.
+    // Dec 13: the diameter's BSA index is the one compared; the plain diameter is shown beside it (as the RV row does).
     {
       const x = rows.find(y => y.key === 'lv_size'),
-        ei = item('lv', 'lvedv_i');
-      const other = ei ? [['lvidd', 'LVIDd']] : [['lvedv', 'LVEDV']];
-      if (x && x.tone !== 'na')
+        ei = item('lv', 'lvedv_i'),
+        di = item('lv', 'lvidd_i'),
+        d = item('lv', 'lvidd');
+      const other = [
+        ['lvidd_i', 'LVIDd/BSA'],
+        ['lvidd', 'LVIDd']
+      ].concat(ei ? [] : [['lvedv', 'LVEDV']]);
+      if (x && x.tone !== 'na') {
         for (const [id, n] of other) {
           const it = item('lv', id);
-          if (!it) {
-            x.detail += ei ? ' · LVIDd not available' : ' · LVEDV/BSA not available';
-            continue;
-          }
-          if (used.has(id)) continue;
+          if (!it || used.has(id)) continue;
           used.add(id);
           const g = graded(it) ? word(it, 'dilated').toLowerCase() : lc1(it.message || it.warnText || 'not graded').replace(/\.$/, '');
           x.detail += ` · ${n} ${val(it)} (${g})`;
         }
+        if (!di && !d) x.detail += ' · LVIDd not available';
+        if (!ei) x.detail += ' · LVEDV/BSA not available';
+      }
     }
     // Atul (Dec 13; EchoGuide's own rule): LVEDV/BSA and LVIDd both graded and not the same grade → no single grade:
     // both dilated → "Dilated LV – not graded"; one normal, one dilated → "Not graded – measurements disagree". The engine
     // decides (r.chambers), so the valve flowcharts' LV size criteria use the same answer.
-    differ('lv_size', CH.lv_size, 'Dilated LV', [
-      ['lv', 'lvedv_i', 'LVEDV/BSA'],
-      ['lv', 'lvidd', 'LVIDd']
-    ]);
+    differ(
+      'lv_size',
+      CH.lv_size,
+      'Dilated LV',
+      [
+        ['lv', 'lvedv_i', 'LVEDV/BSA'],
+        ['lv', 'lvidd_i', 'LVIDd/BSA'],
+        ['lv', 'lvidd', 'LVIDd']
+      ],
+      null,
+      ['lvidd']
+    );
     sizeRow('lv_fn', 'LV systolic function', [['lv', 'lvef', 'LVEF']], 'reduced', 'Needs LVEF, or LV volumes');
     {
       const walls = [

@@ -1,10 +1,10 @@
-# Echo Stoplight beta 2026-12-13a
+# Echo Stoplight beta 2026-12-13b
 
 > Echo Stoplight is a reference calculator and consistency check for health professionals trained in echocardiography. A grade is the published criteria applied to the numbers entered, not a diagnosis. It does not replace clinical judgement; the reporting physician remains responsible for the report. Not reviewed or licensed by Health Canada. Use it with patient reports only as your institution permits, and never enter patient identifiers.
 
 ## What's new
 
-- LV size: LVEDV/BSA and LVIDd must give the same grade when both are measured. Both dilated with different grades reads "Dilated LV – not graded"; one normal and one dilated reads "Not graded – measurements disagree". Detailed analysis explains it. An LVEDV that is not indexed decides only when neither of the others is there. EchoGuide's own rule.
+- LV size: LVEDV/BSA and the LV diastolic diameter must give the same grade when both are measured. The diameter is compared as its BSA index (LVIDd/BSA) when BSA is known, the same as the RV basal diameter; the plain LVIDd is shown beside it and decides only without a BSA. Both dilated with different grades reads "Dilated LV – not graded"; one normal and one dilated reads "Not graded – measurements disagree". Detailed analysis explains it. An LVEDV that is not indexed decides only when neither of the others is available. EchoGuide's own rules, labelled in the result.
 - RV size: the same rule for the 3D RV volume index and the basal diameter. RA size: the RA volume index decides; other RA measurements are shown beside it.
 - Valve flowchart criteria about chamber size ("Normal LV size", "Dilated RV with preserved function"…) use the same result as the Simplified analysis; when it is not graded the criterion is not usable.
 - Diastolic chart: PASP is rounded to a whole number like the RV table (34.6 mmHg counts as 35); a LAVI below 10 mL/m² is left out.
@@ -36,4 +36,4 @@ gh attestation verify echo-stoplight.html -R atulkj/echoguide-stoplight
 - The ASE figures are not included. Each "ASE table" button opens an EchoGuide reference card: the values the calculator grades with, typed from the published table or flowchart, with a link to the guideline.
 - A downloaded copy does not update itself. New versions are published here.
 
-Built from commit `3fb26ac811dea825919a31bab70625151bd7247f` of EchoGuide's main repository. Apache License 2.0, provided "as is", without warranty. Credits in NOTICE. Feedback: echoguide.feedback@gmail.com (never send patient information).
+Built from commit `3993a72a8b5b6ee20b04cc5d5a2cd08809a4f08e` of EchoGuide's main repository. Apache License 2.0, provided "as is", without warranty. Credits in NOTICE. Feedback: echoguide.feedback@gmail.com (never send patient information).

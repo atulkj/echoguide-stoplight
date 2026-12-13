@@ -16,7 +16,7 @@ const BODY = { height: 175, weight: 80 };
 
 // LV size (Atul, Dec 13; EchoGuide's own rule): LVEDV/BSA and LVIDd both graded must give the same grade
 // 180 mL ÷ 1.96 = 92 mL/m² (moderately dilated in men) with LVIDd 5.0 (normal) → not graded, the two disagree
-expect('LV size: index dilated, LVIDd normal → disagree', { ...BODY, lvedv: 180, lvidd: 5.0 }, 'lv_size', 'warn', 'Not graded – measurements disagree', /^LVEDV\/BSA 92 mL\/m² \(moderately dilated\) · LVIDd 5\.0 cm \(normal\)/);
+expect('LV size: index dilated, LVIDd normal → disagree', { ...BODY, lvedv: 180, lvidd: 5.0 }, 'lv_size', 'warn', 'Not graded – measurements disagree', /^LVEDV\/BSA 92 mL\/m² \(moderately dilated\) · LVIDd\/BSA 2\.6 cm\/m² \(normal\) · LVIDd 5\.0 cm \(normal\)/);
 expect('LV size: index normal, LVIDd dilated → disagree', { lvedv_i: 60, lvidd: 6.6 }, 'lv_size', 'warn', 'Not graded – measurements disagree', /LVIDd 6\.6 cm \(moderately dilated\)$/);
 expect('LV size: both dilated, one grade apart → dilated, not graded', { lvedv_i: 80, lvidd: 6.6 }, 'lv_size', 'flag', 'Dilated LV – not graded', /LVIDd 6\.6 cm \(moderately dilated\)$/);
 expect('LV size: both moderately dilated → that grade', { lvedv_i: 92, lvidd: 6.6 }, 'lv_size', 'moderate', 'Moderately dilated', /^LVEDV\/BSA 92/);
@@ -88,7 +88,7 @@ expect('diastolic undetermined', { mv_e: 110, e_sept: 5, e_lat: 6, trv: 3.1 }, '
 // LV size (Atul, Nov 19): LV volume index first, linear dimension second. His report: 181 cm, 90 kg, LVEDV biplane 162, LVIDd 5.6 (man)
 // → BSA 2.12, LVEDV/BSA 76.5 → mildly dilated (75–89), even though LVIDd 5.6 is normal
 // Dec 13 (Atul): the two must agree; before, the volume index decided ("Mildly dilated")
-expect('LV size: index mildly dilated, LVIDd normal → disagree', { height: 181, weight: 90, lvedv: 162, lvidd: 5.6 }, 'lv_size', 'warn', 'Not graded – measurements disagree', /LVEDV\/BSA 7\d mL\/m² \(mildly dilated\) · LVIDd 5\.6 cm \(normal\)/);
+expect('LV size: index mildly dilated, LVIDd normal → disagree', { height: 181, weight: 90, lvedv: 162, lvidd: 5.6 }, 'lv_size', 'warn', 'Not graded – measurements disagree', /LVEDV\/BSA 7\d mL\/m² \(mildly dilated\) · LVIDd\/BSA 2\.7 cm\/m² \(normal\) · LVIDd 5\.6 cm \(normal\)/);
 expect('LV size: LVIDd only when there is no volume index', { lvedv: 162, lvidd: 5.6 }, 'lv_size', 'normal', 'Normal', /LVIDd 5\.6 cm/);
 // contrast (Atul, Nov 19): LV size from LVEDV/BSA vs 98/83 with no grade
 { n++; const v = { ...BODY, lvedv: 200 }, r = E.compute({ sex: 'M', values: v, contrast: true }, REF, INPUTS), x = S.summarize(r, v).find(y => y.key === 'lv_size');
@@ -136,6 +136,9 @@ expect('valves: AS and MS assessed', { av_vmax: 1.3, av_meangrad: 4, mva: 3.5 },
 // Atul (Dec 3): the LV size row shows both the volume index and LVIDd
 expect('LV size shows LVEDV/BSA and LVIDd', { ...BODY, lvedv: 180, lvidd: 6.6 }, 'lv_size', 'moderate', 'Moderately dilated', /^LVEDV\/BSA .* · LVIDd 6\.6 cm \(moderately dilated\)$/);
 expect('LV size from LVIDd alone says the index is not available', { lvidd: 5.0 }, 'lv_size', 'normal', 'Normal', /^LVIDd 5\.0 cm · LVEDV\/BSA not available$/);
+// Atul (Dec 13): LVIDd is compared as its BSA index when there is one, like the RV basal diameter
+expect('LV size: LVIDd index decides over the plain diameter', { bsa: 2.3, lvidd: 5.5 }, 'lv_size', 'normal', 'Normal', /^LVIDd\/BSA 2\.4 cm\/m² · LVIDd 5\.5 cm \(mildly dilated\) · LVEDV\/BSA not available$/, 'F');
+expect('LV size: volume index normal, LVIDd index dilated → disagree', { bsa: 1.6, lvedv: 100, lvidd: 5.6 }, 'lv_size', 'warn', 'Not graded – measurements disagree', /^LVEDV\/BSA 63 mL\/m² \(normal\) · LVIDd\/BSA 3\.5 cm\/m² \(moderately dilated\) · LVIDd 5\.6 cm \(normal\)$/);
 expect('LV size from LVIDd shows LVEDV beside it', { lvedv: 120, lvidd: 5.0 }, 'lv_size', 'normal', 'Normal', /LVIDd 5\.0 cm.* · LVEDV 120 mL/);
 expect('valves: none entered', { lvef: 55 }, 'valves', 'na', 'Not assessed');
 // aorta (Atul, Nov 19): root and proximal ascending aorta vs Table 14 ULN (mean + 2 SD); the worse one leads

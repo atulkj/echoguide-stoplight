@@ -28,8 +28,9 @@ LINK_FIX = {
     "tricuspid-stenosis": "https://www.asecho.org/wp-content/uploads/2014/05/2009_Echo-Assessment-of-Valve-Stenosis.pdf",
 }
 # Version shown on the About page, the Stoplight footer and in copied reading details. Change it with each deploy.
-VERSION = "beta 2026-12-13a"
+VERSION = "beta 2026-12-13b"
 WHATS_NEW = [
+    "LV size compares the LV diastolic diameter as its BSA index (LVIDd/BSA) when BSA is known, the same as the RV basal diameter; the plain LVIDd is shown beside it with its own grade and decides only without a BSA (EchoGuide's own rule, labelled).",
     "Calculator consistency (EchoGuide's own rules, labelled): LV size needs LVEDV/BSA and LVIDd to give the same grade when both are measured, and RV size the same for the 3D volume index and the basal diameter; otherwise the size reads not graded, with both values shown. Valve flowchart criteria about chamber size use the same result as the Simplified analysis. The diastolic chart rounds PASP to a whole number like the RV table and leaves out a LAVI below 10 mL/m². Other red flags lists a typed RA pressure of 15 mmHg or more, and an abnormal TR velocity whenever no RVSP is graded.",
     "The Echo Stoplight download page explains updating step by step (download, replace the file in Documents › EchoGuide, reopen from the bookmark), with tips for a file saved as echo-stoplight (1).html and for moving from an older copy.",
     "Echo Stoplight updates keep your bookmark: every release has the single file echo-stoplight.html, and the download page at echoguide.ca/stoplight/ downloads the latest one. Keep it in one folder (for example Documents › EchoGuide) and save each new one over it. The zip has no folder inside, so it can be extracted over the same folder.",

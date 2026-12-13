@@ -445,7 +445,9 @@
         ? { kind: 'ungraded', ids: P.map(it => it.id) }
         : Object.assign(decide(GS.map(fnSet)), { ids: GS.map(it => it.id) });
     return {
-      lv_size: pair(G.lvedv_i, G.lvidd, [G.lvedv]), // Atul (Dec 13): an absolute LVEDV decides only when there is no index and no LVIDd
+      // Atul (Dec 13): LVIDd is taken as its BSA index when there is one, like the RV basal diameter ("let's be consistent and use
+      // RV index and LV index"); an absolute LVEDV decides only when there is no volume index and no LVIDd
+      lv_size: pair(G.lvedv_i, G.lvidd_i || G.lvidd, [G.lvidd_i && G.lvidd, G.lvedv]),
       rv_size: pair(G.rv_3d_edv_i, G.rv_basal_i || G.rv_basal, [G.rv_basal_i && G.rv_basal, G.rv_mid], 'graded'),
       rv_fn: rvFn,
       ra_size: one(first(['ravi_disks', 'ravi_al', 'ra_minor', 'ra_major', 'ra_area'])),
@@ -1122,7 +1124,7 @@
     // Atul (Dec 13): when the two size measurements don't give the same grade, Detailed analysis says why (the Simplified row
     // only shows the two values); the rule is EchoGuide's own
     for (const [k, grp, name, label] of [
-      ['lv_size', 'lv', 'LV', 'LV size (LVEDV/BSA and LVIDd together)'],
+      ['lv_size', 'lv', 'LV', 'LV size (LVEDV/BSA and LVIDd/BSA together)'],
       ['rv_size', 'rv_size', 'RV', 'RV size (3D EDV/BSA and basal diameter together)']
     ]) {
       const c = chambers[k];
