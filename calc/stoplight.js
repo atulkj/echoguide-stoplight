@@ -319,7 +319,17 @@
           o.plain = true;
         }
       }
-      if (graded(v)) o.ord = RANK[v.grades[0]] !== undefined ? RANK[v.grades[0]] : 1;
+      if (v.described) {
+        // Atul (Dec 13): regurgitation is described, never graded. One range → compared as that range, never red; several → unclear
+        o.described = true;
+        o.word = msg.replace(/^Not graded – /, '');
+        if (!v.count) o.notEnough = true;
+        else if (v.mixed) o.unclear = true;
+        else {
+          o.ord = RANK[v.dir];
+          o.tentative = true;
+        }
+      } else if (graded(v)) o.ord = RANK[v.grades[0]] !== undefined ? RANK[v.grades[0]] : 1;
       else if (v.lean) {
         let m;
         if ((m = /^Consider (mild|moderate|severe)/i.exec(msg))) {
@@ -358,6 +368,13 @@
     const tAny = ANY.has(tv),
       tOpp = OPP.has(tv),
       t = TXT[tv];
+    if (m.described && !tAny && !tOpp && t !== undefined) {
+      // no grade to contradict: the same range agrees, anything else asks for a look (yellow), however far apart
+      const tt = t === 0.25 ? 0 : t; // Atul (Dec 13): none or trace in the text against findings in any range is yellow
+      return Math.abs(tt - m.ord) <= 0.5
+        ? { c: 'green', why: `Agrees with the measured range (${m.word}). EchoGuide does not grade regurgitation.` }
+        : { c: 'yellow', why: `The text says ${say(tv)}; the measurements have ${m.word}. EchoGuide does not grade regurgitation: check.` };
+    }
     const mAny = !!m.any,
       mOpp = m.ord !== undefined && m.ord < 0,
       mo = m.ord;

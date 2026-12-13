@@ -28,8 +28,9 @@ LINK_FIX = {
     "tricuspid-stenosis": "https://www.asecho.org/wp-content/uploads/2014/05/2009_Echo-Assessment-of-Valve-Stenosis.pdf",
 }
 # Version shown on the About page, the Stoplight footer and in copied reading details. Change it with each deploy.
-VERSION = "beta 2026-12-13b"
+VERSION = "beta 2026-12-13c"
 WHATS_NEW = [
+    "Regurgitation is described, never graded (EchoGuide's own rule): the flowcharts start with criteria seen on the images, so for aortic, mitral, tricuspid, pulmonic and prosthetic regurgitation the result says how many findings fall in the mild, moderate or severe range and lists them, with no overall grade. In Echo Stoplight a regurgitation grade in the text that differs from that range is yellow, never red.",
     "LV size compares the LV diastolic diameter as its BSA index (LVIDd/BSA) when BSA is known, the same as the RV basal diameter; the plain LVIDd is shown beside it with its own grade and decides only without a BSA (EchoGuide's own rule, labelled).",
     "Calculator consistency (EchoGuide's own rules, labelled): LV size needs LVEDV/BSA and LVIDd to give the same grade when both are measured, and RV size the same for the 3D volume index and the basal diameter; otherwise the size reads not graded, with both values shown. Valve flowchart criteria about chamber size use the same result as the Simplified analysis. The diastolic chart rounds PASP to a whole number like the RV table and leaves out a LAVI below 10 mL/m². Other red flags lists a typed RA pressure of 15 mmHg or more, and an abnormal TR velocity whenever no RVSP is graded.",
     "The Echo Stoplight download page explains updating step by step (download, replace the file in Documents › EchoGuide, reopen from the bookmark), with tips for a file saved as echo-stoplight (1).html and for moving from an older copy.",

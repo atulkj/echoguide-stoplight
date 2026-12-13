@@ -87,8 +87,8 @@
     if (v.method === 'zoghbi' || v.method === 'most') {
       const rule =
         v.method === 'most'
-          ? 'Definitive when most of one list is met (EchoGuide reads “most” as more than half).'
-          : 'Definitive when 4 or more of one list are met.';
+          ? 'The flowchart: definitive when most of one list is met.'
+          : 'The flowchart: definitive when 4 or more of one list are met.';
       h += `<div class="rc-cols">${list('Specific criteria for mild', v.mild)}${list('Specific criteria for severe', v.severe)}</div>`;
       h += `<p class="rc-note">${esc(rule)} Otherwise the quantitative parameters grade it${
         v.quant_map
@@ -96,7 +96,7 @@
               .map(([g, q]) => `${q} = ${String((v.labels && v.labels[g]) || g).toLowerCase()}`)
               .join(', ')})`
           : ''
-      }${v.grade3_upgrade ? `; ${esc(v.grade3_upgrade)} with a Grade III result make it severe` : ''}.</p>`;
+      }${v.grade3_upgrade ? `; ${esc(v.grade3_upgrade)} with a Grade III result make it severe` : ''}. EchoGuide’s own rule: it does not grade regurgitation. It reports how many findings fall in each range.</p>`;
       if (v.table12) h += list('Findings that suggest significant prosthetic MR (mechanical valve with a normal PHT)', v.table12);
     } else if (v.method === 'findings') {
       h += `<div class="rc-cols">${list('Findings', v.findings)}${list('Supportive findings', v.supportive)}</div>`;

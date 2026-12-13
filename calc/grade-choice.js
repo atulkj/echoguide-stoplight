@@ -134,6 +134,8 @@
     // a finding the text doesn't mention (Add statement) has grades to choose from too (Atul, Dec 12): nothing is in the text now
     if (!L || (!said.length && !row.missing)) return null;
     const cur = said.length && said.every(s => s.v === said[0].v) ? said[0].v : null;
+    // Atul (Dec 13): regurgitation is described, never graded, so no grade in the list is marked as matching the measurements
+    const noMark = /^valve:\w+:regurgitation$/.test(row.key);
     return {
       title: L[0],
       own: row.key.startsWith('aorta:'), // the aorta's bands are EchoGuide's own convention
@@ -141,7 +143,7 @@
       list: L[1].map(([v, label]) => {
         let match = false;
         try {
-          match = !!M && SL.compareOne(st(row.key, v), M).c === 'green';
+          match = !noMark && !!M && SL.compareOne(st(row.key, v), M).c === 'green';
         } catch (e) {
           match = false;
         }

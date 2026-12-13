@@ -73,14 +73,29 @@ for (const v of REF.valves.filter(x => x.method === 'zoghbi' || x.method === 'mo
       const inBand = (b, x) => (b.lo === undefined || (b.loInc ? x >= b.lo : x > b.lo)) && (b.hi === undefined || (b.hiInc ? x <= b.hi : x < b.hi));
       const qg = quantRows.filter(r => has(r.id)).map(r => { const b = r.bands['*'].find(b => inBand(b, V[r.id])); return b ? b.grade : 'ungraded'; }).sort();
       const qGrade = qg.length ? qg.join('+') : 'none';
-      const key = `${v.id}|mild ${mM}|severe ${mS}|quant ${qGrade}|assessed ${decided >= 3 ? '3+' : decided}`;
-      const sig = `${out.tone}|${out.verdict}`;
-      if (seen[key] && seen[key].sig !== sig) report('consistency', `${key}: "${seen[key].sig}" for ${seen[key].ex} but "${sig}" for ${JSON.stringify(V)}`);
-      if (!seen[key]) { seen[key] = { sig, ex: JSON.stringify(V) }; table[key] = { verdict: out.verdict, tone: out.tone, path: out.path, example: V }; }
+      // Atul (Dec 13, 2026): regurgitation is never graded. The result only says how many findings fall in each range, so every
+      // combination is checked against an independent recount instead of a signed-off snapshot: each measurement counts once,
+      // a quantitative value by its printed range, a specific criterion by the list it is met on.
+      const FIN = g => (g === 'mod_low' || g === 'mod_high' ? 'moderate' : g);
+      const rng = { severe: new Set(), moderate: new Set(), mild: new Set() };
+      quantRows.filter(r => has(r.id)).forEach(r => { const b = r.bands['*'].find(b => inBand(b, V[r.id])); if (b) rng[FIN(b.grade)].add(r.id); });
+      const taken = new Set([...rng.severe, ...rng.moderate, ...rng.mild]);
+      for (const k of ['severe', 'mild']) crits.filter(c => c.kind === k).forEach(c => {
+        const one = x => has(x.id) && !nyqOut(x) && OPS[x.op](V[x.id], x.v);
+        const id = c.id || (c.any || []).map(x => x.id).join('+');
+        if ((c.any ? c.any.some(one) : c.id ? one(c) : false) && !taken.has(id)) { rng[k].add(id); taken.add(id); }
+      });
+      const dirs = ['severe', 'moderate', 'mild'].filter(k => rng[k].size), tot = taken.size;
+      const want = !tot ? 'Not graded – nothing entered falls in a range' : dirs.length > 1 ? 'Not graded – findings in different ranges'
+        : `Not graded – ${tot} finding${tot > 1 ? 's' : ''} in the ${dirs[0]} range`;
+      if (out.tone !== 'warn') report('regurgitation graded', `${v.id} ${JSON.stringify(V)}: ${out.tone} | ${out.verdict}`);
+      if (out.verdict !== want) report('regurgitation wording', `${v.id} ${JSON.stringify(V)}: "${out.verdict}", recount "${want}"`);
+      seen[`${dirs.join('+') || 'none'}|${Math.min(tot, 3)}`] = 1;
+      void qGrade; void decided;
     }
   };
   walk(0, {});
-  console.log(`  ${v.title}: ${n} combinations → ${Object.keys(seen).length} distinct (criteria counts × quantitative grade)`);
+  console.log(`  ${v.title}: ${n} combinations → ${Object.keys(seen).length} kinds of result, each recounted independently (never graded)`);
 }
 
 /* ---------- B1. diastolic 2025 ---------- */

@@ -1,9 +1,10 @@
-# Echo Stoplight beta 2026-12-13b
+# Echo Stoplight beta 2026-12-13c
 
 > Echo Stoplight is a reference calculator and consistency check for health professionals trained in echocardiography. A grade is the published criteria applied to the numbers entered, not a diagnosis. It does not replace clinical judgement; the reporting physician remains responsible for the report. Not reviewed or licensed by Health Canada. Use it with patient reports only as your institution permits, and never enter patient identifiers.
 
 ## What's new
 
+- Regurgitation is described, never graded (EchoGuide's own rule). The flowcharts start with criteria seen on the images, so the result says how many findings fall in the mild, moderate or severe range and lists them, with no overall grade. In Echo Stoplight a regurgitation grade in the text that differs from that range is yellow, never red.
 - LV size: LVEDV/BSA and the LV diastolic diameter must give the same grade when both are measured. The diameter is compared as its BSA index (LVIDd/BSA) when BSA is known, the same as the RV basal diameter; the plain LVIDd is shown beside it and decides only without a BSA. Both dilated with different grades reads "Dilated LV – not graded"; one normal and one dilated reads "Not graded – measurements disagree". Detailed analysis explains it. An LVEDV that is not indexed decides only when neither of the others is available. EchoGuide's own rules, labelled in the result.
 - RV size: the same rule for the 3D RV volume index and the basal diameter. RA size: the RA volume index decides; other RA measurements are shown beside it.
 - Valve flowchart criteria about chamber size ("Normal LV size", "Dilated RV with preserved function"…) use the same result as the Simplified analysis; when it is not graded the criterion is not usable.
@@ -36,4 +37,4 @@ gh attestation verify echo-stoplight.html -R atulkj/echoguide-stoplight
 - The ASE figures are not included. Each "ASE table" button opens an EchoGuide reference card: the values the calculator grades with, typed from the published table or flowchart, with a link to the guideline.
 - A downloaded copy does not update itself. New versions are published here.
 
-Built from commit `3993a72a8b5b6ee20b04cc5d5a2cd08809a4f08e` of EchoGuide's main repository. Apache License 2.0, provided "as is", without warranty. Credits in NOTICE. Feedback: echoguide.feedback@gmail.com (never send patient information).
+Built from commit `acd37bf593284c8b04f774dad6c4a768d8656335` of EchoGuide's main repository. Apache License 2.0, provided "as is", without warranty. Credits in NOTICE. Feedback: echoguide.feedback@gmail.com (never send patient information).

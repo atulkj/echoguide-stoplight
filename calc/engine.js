@@ -1220,12 +1220,10 @@
         // not confirmed, but worth knowing: severe MR (primary or secondary isn't in the measurements) or an MS-range mean gradient without a valve area
         const mrV = vv('v_mr'),
           mrQ = vals('v_mr', ['mr_eroa', 'mr_rvol', 'mr_rf', 'mr_vcw']);
-        const mrSev =
-          (mrV && ((mrV.status === 'graded' && mrV.grades[0] === 'severe') || /^(Consider|Favours) severe/i.test(mrV.message || ''))) ||
-          (mrQ.length > 0 && mrQ.every(i => i.grades[0] === 'severe'));
+        const mrSev = (mrV && mrV.described && mrV.dir === 'severe') || (mrQ.length > 0 && mrQ.every(i => i.grades[0] === 'severe'));
         const t = [
           mrSev &&
-            `This entry shows severe mitral regurgitation${mrV ? ` (${mrV.message.toLowerCase()})` : ''}: the ASE 2025 algorithm isn’t applied in severe primary MR, and the measurements don’t say whether it is primary or secondary.`,
+            `Mitral regurgitation findings entered are in the severe range: the ASE 2025 algorithm isn’t applied in severe primary MR, and the measurements don’t say whether it is primary or secondary.`,
           mgMS &&
             `The mitral mean gradient (${mgMS.shown} mmHg) is in the ${mgMS.grades[0]} stenosis column but no valve area was entered: the ASE 2025 algorithm isn’t applied in mitral stenosis of any degree.`
         ]

@@ -357,7 +357,10 @@
       const sig = [],
         review = [],
         lower = [],
-        open = [];
+        open = [],
+        REGURG = ['ar', 'mr', 'tr', 'pr', 'par', 'pmr'],
+        descd = [],
+        quiet = [];
       // Dec 2 (calculator review): "None moderate or more" is said only when every valve entered was actually graded below
       // moderate. A valve the calculator could not grade (one parameter only, flowchart incomplete, values between printed
       // ranges) is listed as not graded, with any of its parameters that sit in a moderate or severe column; before this,
@@ -379,6 +382,13 @@
         }
         used.add(v.id);
         const msg = v.message || v.warnText || v.shown || '';
+        // Atul (Dec 13): regurgitation is described, never graded: "2 findings in the severe range", no overall grade
+        if (v.described) {
+          const what = msg.replace(/^Not graded – /, '');
+          if (v.count && (v.mixed || v.dir !== 'mild')) descd.push({ g, txt: `${g.title}: ${what} (not graded)` });
+          else quiet.push(`${g.title}: ${what}`);
+          continue;
+        }
         if (graded(v) && SIG(v.grades[0])) sig.push({ g, v, t: v.grades[0], txt: msg });
         else if (v.lean && /^(Consider|Favours) (moderate|severe)/i.test(msg))
           sig.push({ g, v, t: /severe/i.test(msg) ? 'severe' : 'moderate', txt: msg });
@@ -392,21 +402,33 @@
       const detail = [
         review.length ? `Not graded (findings disagree): ${review.map(x => short(x.g)).join(', ')}` : '',
         open.length ? `Not graded (not enough information): ${open.map(openTxt).join(', ')}` : '',
-        lower.length ? `Less than moderate: ${lower.map(short).join(', ')}` : ''
+        lower.length ? `Less than moderate: ${lower.map(short).join(', ')}` : '',
+        quiet.length ? `Regurgitation is not graded: ${quiet.join(', ')}` : ''
       ]
         .filter(Boolean)
         .join(' · ');
       if (!vg.length) na('valves', 'Valve disease (moderate or more)', null, 'No valve measurements entered');
-      else if (sig.length || review.length || open.length) {
-        const worst = sig.length ? sig.sort((a, b) => RANK[b.t] - RANK[a.t])[0].t : 'warn';
-        row('valves', 'Valve disease (moderate or more)', (sig[0] || review[0] || open[0]).g.key, {
+      else if (sig.length || descd.length || review.length || open.length) {
+        const worst = sig.length ? sig.sort((a, b) => RANK[b.t] - RANK[a.t])[0].t : descd.length ? 'flag' : 'warn';
+        row('valves', 'Valve disease (moderate or more)', (sig[0] || descd[0] || review[0] || open[0]).g.key, {
           tone: worst,
-          word: sig.length
-            ? sig.map(x => x.txt).join(' · ')
-            : review.length
-              ? 'Not graded: findings disagree'
-              : 'Not graded: not enough information',
+          word:
+            sig.length || descd.length
+              ? sig
+                  .concat(descd)
+                  .map(x => x.txt)
+                  .join(' · ')
+              : review.length
+                ? 'Not graded: findings disagree'
+                : 'Not graded: not enough information',
           detail
+        });
+      } else if (vg.every(g => REGURG.includes(g.key.slice(2)))) {
+        // only regurgitation entered, nothing in a moderate or severe range: there is no grade to report (Atul, Dec 13)
+        row('valves', 'Valve disease (moderate or more)', vg[0].key, {
+          tone: 'warn',
+          word: 'Regurgitation is not graded',
+          detail: quiet.join(' · ')
         });
       } else {
         // Atul (Dec 3): the green row names the lesions actually assessed ("No moderate or more aortic stenosis"), because only
@@ -429,7 +451,7 @@
           pmr: 'prosthetic mitral regurgitation',
           ppm: 'patient–prosthesis mismatch'
         };
-        const ids = vg.map(g => g.key.slice(2)),
+        const ids = vg.map(g => g.key.slice(2)).filter(i => !REGURG.includes(i)),
           or = a => (a.length < 2 ? a.join('') : `${a.slice(0, -1).join(', ')} or ${a[a.length - 1]}`);
         const nat = ids.filter(i => NAT[i]),
           kinds = [...new Set(nat.map(i => NAT[i][1]))];
@@ -452,13 +474,19 @@
           ptv: 'prosthetic tricuspid'
         };
         const sites = [...new Set(ids.map(i => SITE[i]).filter(Boolean))];
-        const regs = ['ar', 'mr', 'tr', 'pr', 'par', 'pmr'].some(i => ids.includes(i));
         row('valves', 'Valve disease (moderate or more)', vg[0].key, {
           tone: 'normal',
           word: `No moderate or more ${or(parts)}`,
           detail:
-            (sites.length ? `Valves assessed: ${sites.join(', ')}` : `Assessed: ${vg.map(short).join(', ')}`) +
-            (regs ? '' : ' · Regurgitation not assessed (no regurgitation measurements entered)')
+            (sites.length
+              ? `Valves assessed: ${sites.join(', ')}`
+              : `Assessed: ${vg
+                  .filter(g => !REGURG.includes(g.key.slice(2)))
+                  .map(short)
+                  .join(', ')}`) +
+            (quiet.length
+              ? ` · Regurgitation is not graded: ${quiet.join(', ')}`
+              : ' · Regurgitation not assessed (no regurgitation measurements entered)')
         });
       }
     }

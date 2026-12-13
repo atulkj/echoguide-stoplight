@@ -125,14 +125,14 @@ expect('LA volume without body size → not assessed, says why', { lav: 82 }, 'l
 expect('RA from RAVI first', { ...BODY, rav: 70, ra_minor: 3.5 }, 'ra_size', 'mild', 'Mildly enlarged', /^RAVI \(disks\)/);
 expect('RA falls back to minor dimension', { ra_minor: 5.0 }, 'ra_size', 'moderate', 'Moderately enlarged', /RA minor dimension 5.0/);
 // valves
-expect('valves: severe MR listed', { mr_eroa: 0.45, mr_rvol: 65 }, 'valves', 'severe', 'Severe mitral regurgitation');
-expect('valves: single value → consider severe listed', { ar_rvol: 65 }, 'valves', 'severe', 'Consider severe');
-expect('valves: discordant → not graded, says which', { mr_vcw: 0.2, mr_cw: 1, mr_rvol: 65 }, 'valves', 'warn', 'findings disagree', /Mitral regurgitation/);
+expect('valves: MR with two severe-range values is listed, not graded', { mr_eroa: 0.45, mr_rvol: 65 }, 'valves', 'flag', 'Mitral regurgitation: 2 findings in the severe range (not graded)');
+expect('valves: single value → listed, not graded', { ar_rvol: 65 }, 'valves', 'flag', 'Aortic regurgitation: 1 finding in the severe range (not graded)');
+expect('valves: discordant → not graded, says which', { mr_vcw: 0.2, mr_cw: 1, mr_rvol: 65 }, 'valves', 'flag', 'Mitral regurgitation: findings in different ranges (not graded)');
 expect('valves: normal AV → no moderate or more aortic stenosis', { av_vmax: 1.3, av_meangrad: 4 }, 'valves', 'normal', 'No moderate or more aortic stenosis', /^Valves assessed: aortic · Regurgitation not assessed/);
 // Atul (Dec 3): the green row names the lesions assessed
 expect('valves: AS and MS assessed', { av_vmax: 1.3, av_meangrad: 4, mva: 3.5 }, 'valves', 'normal', 'No moderate or more aortic or mitral stenosis', /^Valves assessed: aortic, mitral · /);
 { n++; const v = { av_vmax: 1.3, av_meangrad: 4, mr_vcw: 0.2, mr_eroa: 0.1, mr_rvol: 15 }, x = sum(v).row('valves');
-  if (x.tone !== 'normal' || x.word !== 'No moderate or more aortic stenosis or mitral regurgitation' || /Regurgitation not assessed/.test(x.detail)) { fail++; console.log('FAIL valves AS + MR', x); } }
+  if (x.tone !== 'normal' || x.word !== 'No moderate or more aortic stenosis' || !/Regurgitation is not graded: Mitral regurgitation: 3 findings in the mild range/.test(x.detail)) { fail++; console.log('FAIL valves AS + MR', x); } }
 // Atul (Dec 3): the LV size row shows both the volume index and LVIDd
 expect('LV size shows LVEDV/BSA and LVIDd', { ...BODY, lvedv: 180, lvidd: 6.6 }, 'lv_size', 'moderate', 'Moderately dilated', /^LVEDV\/BSA .* · LVIDd 6\.6 cm \(moderately dilated\)$/);
 expect('LV size from LVIDd alone says the index is not available', { lvidd: 5.0 }, 'lv_size', 'normal', 'Normal', /^LVIDd 5\.0 cm · LVEDV\/BSA not available$/);
@@ -188,11 +188,11 @@ expect('LAVI 36 still mildly dilated', { lavi: 36 }, 'la_size', 'mild', 'Mildly'
 expect('AV peak velocity 4.5 alone is not "none"', { av_vmax: 4.5 }, 'valves', 'warn', 'Not graded: not enough information', /Aortic stenosis \(peak velocity 4\.5 m\/s: severe\)/);
 expect('AVA 0.7 alone', { ava: 0.7 }, 'valves', 'warn', 'Not graded: not enough information', /AVA 0\.7 cm²: severe/);
 expect('prosthetic AV 4.5 m/s, flowchart incomplete', { pav_vmax: 4.5 }, 'valves', 'warn', 'Not graded: not enough information', /Prosthetic aortic valve \(peak velocity 4\.5 m\/s/);
-expect('MR vena contracta 0.8 alone', { mr_vcw: 0.8 }, 'valves', 'warn', 'Not graded: not enough information', /Mitral regurgitation/);
+expect('MR vena contracta 0.8 alone', { mr_vcw: 0.8 }, 'valves', 'flag', 'Mitral regurgitation: 1 finding in the severe range (not graded)');
 expect('severe patient–prosthesis mismatch is listed', { pav_eoai: 0.5, bmi: 25 }, 'valves', 'severe', 'Severe PPM', null);
 expect('mild-column AS still reads none', { av_vmax: 2.0, av_meangrad: 8 }, 'valves', 'normal', 'No moderate or more aortic stenosis', /Valves assessed: aortic/);
 expect('normal prosthetic AV still reads none', { pav_vmax: 2.4, pav_meangrad: 12, pav_dvi: 0.5 }, 'valves', 'normal', 'No moderate or more prosthetic aortic valve stenosis', null);
-expect('a graded valve plus an ungraded one', { av_vmax: 4.5, mr_eroa: 0.45, mr_rvol: 65 }, 'valves', 'severe', 'Severe mitral regurgitation', /Not graded \(not enough information\): Aortic stenosis/);
+expect('a graded valve plus an ungraded one', { av_vmax: 4.5, mr_eroa: 0.45, mr_rvol: 65 }, 'valves', 'flag', 'Mitral regurgitation: 2 findings in the severe range (not graded)', /Not graded \(not enough information\): Aortic stenosis/);
 
 console.log(fail ? `${fail} of ${n} summary checks FAILED` : `all ${n} summary checks pass`);
 process.exit(fail ? 1 : 0);

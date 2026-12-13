@@ -140,7 +140,7 @@ const BASE = { e_sept: 5, e_lat: 6, mv_e: 60, mv_a: 90, trv: 2.4 }; // e′ redu
   okx(G.status === 'graded' && G.message === 'Grade 1 diastolic dysfunction' || /Grade 1/.test(G.message), 'moderate MR keeps the grade: ' + G.message);
   okx(!/isn’t applied/.test(G.how) && !/isn’t applied/.test(L.how), 'moderate MR: no note ' + G.how); }
 { const { G, L } = DX(Object.assign({ mr_eroa: 0.45, mr_rvol: 70 }, BASE));
-  okx(/Grade 1/.test(G.message) && /severe mitral regurgitation.*severe primary MR.*primary or secondary/.test(G.how) && /primary or secondary/.test(L.how), 'severe MR by measurements: grade kept, note added ' + G.how); }
+  okx(/Grade 1/.test(G.message) && /Mitral regurgitation findings entered are in the severe range.*severe primary MR.*primary or secondary/.test(G.how) && /primary or secondary/.test(L.how), 'severe MR by measurements: grade kept, note added ' + G.how); }
 { const { G } = DX(Object.assign({ mr_eroa: 0.1, mr_rvol: 20 }, BASE)); okx(!/isn’t applied/.test(G.how), 'mild MR: no note'); }
 { const { G } = DX(Object.assign({ mv_pht: 60 }, BASE)); okx(/Grade 1/.test(G.message) && !/isn’t applied|not applied/.test(G.how), 'normal MV area (mild column) does not exclude: ' + G.how); }
 { const { G } = DX(Object.assign({ ms_meangrad: 12 }, BASE));

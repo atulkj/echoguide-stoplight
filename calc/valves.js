@@ -232,7 +232,12 @@
         (cr.derived && (SHARED[cr.derived] || cr.derived)) || cr.id || (cr.any || []).map(a => a.id || a.derived).join('+');
       for (const cr of list || []) {
         const r = crit(cr);
-        (r.ok === true ? res.met : r.ok === false ? res.not : res.unknown).push({ t: cr.t, why: r.why, key: keyOf(cr) });
+        (r.ok === true ? res.met : r.ok === false ? res.not : res.unknown).push({
+          t: cr.t,
+          why: r.why,
+          key: keyOf(cr),
+          derived: !!cr.derived
+        });
       }
       return res;
     };
@@ -366,152 +371,66 @@
         verdict(label, null, msg, `${summary} No grade given: clinical judgement required.`, { cta });
       const graded = (label, tone, msg, summary) => verdict(label, tone, msg, summary, { cta });
       const lean = (label, msg, summary) => verdict(label, null, msg, summary, { cta, lean: true });
-      const listMet = (res, k) =>
-        res.met.length
-          ? `Criteria for ${k} met (${res.met.length}): ${res.met.map(m => m.t + (m.why ? ` [${m.why}]` : '')).join('; ')}.`
-          : '';
       if (v.method === 'zoghbi' || v.method === 'most') {
         const mi = evalList(v.mild),
           se = evalList(v.severe);
-        const half = n => Math.floor(n / 2) + 1;
-        const need = v.method === 'most' ? { mild: half(v.mild.length), severe: half(v.severe.length) } : { mild: 4, severe: 4 };
-        const defTxt = k =>
-          v.method === 'most' ? `most (${need[k]} of ${v[k].length}; EchoGuide reads “most” as more than half)` : `≥${need[k]}`;
         critItem('mild', mi, (v.mild || []).length);
         critItem('severe', se, (v.severe || []).length);
-        const mM = mi.met.length,
-          sM = se.met.length;
         // count each measurement once, even when it appears on both the mild and the severe list (Fable review, Nov 17)
         const decided = new Set([...mi.met, ...mi.not, ...se.met, ...se.not].map(x => x.key)).size;
-        // quantitative parameters: agree only if they share the same final grade
         const qr = rowRes.filter(x => x.row.quant && x.grade);
-        const qFinals = [...new Set(qr.map(x => FINAL(x.grade)))];
-        const qSubs = [...new Set(qr.map(x => x.grade))];
         const qGap = rowRes.filter(x => x.row.quant && !x.grade);
-        const qDesc =
-          (qr.length
-            ? `Quantitative: ${qr.map(x => `${x.row.label} ${x.item.shown}${x.row.unit ? ' ' + x.row.unit : ''} (${L(x.grade).toLowerCase()})`).join('; ')}.`
-            : qGap.length
-              ? ''
-              : 'No quantitative values given.') +
-          (qGap.length
-            ? ` ${qGap.map(x => `${x.row.label} ${x.item.shown}${x.row.unit ? ' ' + x.row.unit : ''}`).join(' and ')} given but not graded (${qGap.map(x => (x.res.status === 'gap' ? 'falls between the printed ranges' : x.res.status === 'boundary' ? 'on a printed boundary' : 'outside the table')).join('; ')}).`
-            : '');
-        const qGrade = qFinals.length === 1 ? (qSubs.length === 1 ? qSubs[0] : qFinals[0]) : null;
-        const single = !v.rows.some(r => r.quant && r.bands['*'].some(b => b.grade === 'mod_low')); // one moderate range
-        const opposite = (dir, g) =>
-          dir === 'severe'
-            ? single
-              ? g === 'mild'
-              : g === 'mild' || g === 'mod_low'
-            : single
-              ? g === 'severe'
-              : g === 'severe' || g === 'mod_high';
-        const summary = [listMet(se, 'severe'), listMet(mi, 'mild'), qDesc].filter(Boolean).join(' ');
-        const T0 = 'Overall (flowchart)';
-        const dir = sM >= 2 && mM < 2 ? 'severe' : mM >= 2 && sM < 2 ? 'mild' : null;
-        // any single quantitative value on the opposite side of the criteria counts as disagreement (Fable review, Nov 17)
-        const oppQ = dir ? qr.filter(x => opposite(dir, x.grade)) : [];
-        const upFrom = v.upgrade_from || 'mod_high';
-        const extraUp = v.upgrade_also ? crit(v.upgrade_also).ok === true : false;
-        const upWhy = extraUp && sM < 3 ? 'an elliptical orifice' : `${sM} specific criteria for severe`;
-        // N7: Grade III (with ≥3 severe criteria or an elliptical orifice) and Grade IV both lead to severe on the flowchart
-        const bothSevere =
-          (sM >= 3 || extraUp) &&
-          qr.some(x => x.grade === upFrom) &&
-          qr.some(x => x.grade === 'severe') &&
-          qr.every(x => x.grade === upFrom || x.grade === 'severe');
-        // N8: definitive mild criteria with any quantitative value above mild disagree (the flowchart sends Grade II to moderate)
-        const aboveMild = mM >= need.mild ? qr.filter(x => x.grade !== 'mild') : [];
-        // N4: upgrade-eligible but quantitative values split across Grade II and III → the outcome depends on which applies
-        const splitUp =
-          (sM >= 3 || extraUp) && qr.some(x => x.grade === upFrom) && qr.some(x => x.grade !== upFrom && FINAL(x.grade) === FINAL(upFrom));
-        if (mM >= 2 && sM >= 2)
-          noGrade(
-            T0,
-            'Discordant: criteria for both mild and severe',
-            `Specific criteria for both mild (${mM}) and severe (${sM}) are met. ${summary}`
-          );
-        else if (oppQ.length)
-          noGrade(
-            T0,
-            'Criteria and quantitation disagree',
-            `Specific criteria favour ${dir}, but ${oppQ.map(x => `${x.row.label} is ${L(x.grade).toLowerCase()}`).join(' and ')}. ${summary}`
-          );
-        // C (Atul, Nov 17): definitive criteria stand when quantitative values differ only within the same side
-        else if (sM >= need.severe)
-          graded(
-            T0,
-            'severe',
-            `Severe ${lower(v.title)}`,
-            `Meets ${defTxt('severe')} specific criteria for severe: definitively severe. ${summary}`
-          );
-        else if (aboveMild.length)
-          noGrade(
-            T0,
-            'Criteria and quantitation disagree',
-            `Meets ${defTxt('mild')} specific criteria for mild, but ${aboveMild.map(x => `${x.row.label} is ${L(x.grade).toLowerCase()}`).join(' and ')}. ${summary}`
-          );
-        else if (mM >= need.mild)
-          graded(T0, 'mild', `Mild ${lower(v.title)}`, `Meets ${defTxt('mild')} specific criteria for mild: definitively mild. ${summary}`);
-        else if (bothSevere)
-          graded(
-            T0,
-            'severe',
-            `Severe ${lower(v.title)}`,
-            `Quantitation is ${[...new Set(qr.map(x => L(x.grade)))].join(' and ')}; with ${upWhy}, both flowchart paths lead to severe. ${summary}`
-          );
-        else if (splitUp)
-          noGrade(
-            T0,
-            'Quantitative parameters disagree',
-            `With ${upWhy}, the flowchart grades ${L(upFrom)} as severe, but the quantitative values are split between ${[...new Set(qr.map(x => L(x.grade)))].join(' and ')}. ${summary}`
-          );
-        else if (qFinals.length > 1) noGrade(T0, 'Quantitative parameters disagree', summary);
-        else if (qGrade) {
-          let g = qGrade,
-            path = `Not definitive by specific criteria (mild ${mM}, severe ${sM}); graded by quantitation: ${v.quant_map ? v.quant_map[g] || L(g) : L(g)}.`;
-          let upgraded = false;
-          if (g === upFrom && (sM >= 3 || extraUp)) {
-            upgraded = true;
-            path += ` With ${upWhy}, the flowchart grades this severe.`;
-            g = 'severe';
-          }
-          const fin = FINAL(g),
-            name = `${fin === 'moderate' && g !== 'moderate' ? L(g) : L(fin)} ${lower(v.title)}`;
-          // Atul, Nov 16: a single quantitative value with nothing disagreeing → "Consider …", not a definitive grade.
-          // (The flowchart's own upgrade path, Grade III + ≥3 severe criteria, uses several parameters, so it stays definitive.)
-          if (qr.length === 1 && !upgraded)
-            lean(
-              T0,
-              `Consider ${name.charAt(0).toLowerCase() + name.slice(1)}`,
-              `${path} Based on a single quantitative parameter, so not a definitive grade. ${summary}`
-            );
-          else graded(T0, T(fin), name, `${path} ${summary}`);
-        } else if (dir) {
-          lean(
-            T0,
-            `Favours ${dir} (not graded)`,
-            `${(dir === 'severe' ? se : mi).met.length} specific criteria for ${dir} (definitive needs ${defTxt(dir)}). The guidelines recommend quantification to grade. ${summary}`
-          );
-        } else if (decided >= 3) {
-          graded(
-            T0,
-            'moderate',
-            `Intermediate: probably moderate`,
-            `${decided} specific criteria assessed; fewer than 2 met for mild or for severe (intermediate values). ${summary}`
-          );
-        } else {
-          verdict(
-            T0,
-            null,
-            'Not enough information to grade',
-            `Only ${decided} specific criteri${decided === 1 ? 'on' : 'a'} could be assessed (at least 3 needed), and no gradable quantitative values. ${summary}`,
-            { cta }
-          );
-        }
-        const unk = se.unknown.length + mi.unknown.length;
-        if (unk) notes.push(`${unk} specific criteria weren't given; adding them could change the result.`);
+        /* Atul (Dec 13, 2026): "Let's just standardize and never give a regurgitation grade." Most specific criteria are seen on
+           the images and rarely come through as measurements, so EchoGuide (its own rule) reports how many findings fall in each
+           range and gives no overall grade. The flowchart logic it replaces is in the history before this commit; it may come back
+           if the built-in reader can one day take the specific criteria from the report text. Each measurement counts once. */
+        const found = new Map();
+        qr.forEach(x =>
+          found.set(x.row.id, { dir: FINAL(x.grade), t: `${x.row.label} ${x.item.shown}${x.row.unit ? ' ' + x.row.unit : ''}` })
+        );
+        const addCrit = (res, d) =>
+          res.met.forEach(m => m.derived || found.has(m.key) || found.set(m.key, { dir: d, t: m.t + (m.why ? ` [${m.why}]` : '') }));
+        // Atul (Dec 13): only valve-specific markers count. A criterion EchoGuide fills in from other measurements (chamber size,
+        // IVC, mitral inflow) "just points you in that direction": it stays in the criteria lists below but is not a finding.
+        const aside = [...se.met, ...mi.met].filter(m => m.derived).map(m => m.t);
+        addCrit(se, 'severe');
+        addCrit(mi, 'mild');
+        const all = [...found.values()],
+          dirs = ['severe', 'moderate', 'mild'].filter(d => all.some(x => x.dir === d)),
+          n = all.length;
+        const by = dirs
+          .map(
+            d =>
+              `${d[0].toUpperCase() + d.slice(1)} range: ${all
+                .filter(x => x.dir === d)
+                .map(x => x.t)
+                .join('; ')}.`
+          )
+          .join(' ');
+        const gapTxt = qGap.length
+          ? `Given but in no printed range: ${qGap.map(x => `${x.row.label} ${x.item.shown}${x.row.unit ? ' ' + x.row.unit : ''}`).join('; ')}.`
+          : '';
+        const none = n || !decided || aside.length ? '' : `${decided} specific criteri${decided === 1 ? 'on' : 'a'} assessed, none met.`;
+        const msg = !n
+          ? 'Not graded – nothing entered falls in a range'
+          : dirs.length > 1
+            ? 'Not graded – findings in different ranges'
+            : `Not graded – ${n} finding${n > 1 ? 's' : ''} in the ${dirs[0]} range`;
+        verdict(
+          'Overall',
+          null,
+          msg,
+          [
+            'EchoGuide does not grade regurgitation (its own rule): the ASE flowchart starts with specific criteria seen on the images.',
+            by,
+            aside.length ? `Met but not counted (not a valve measurement): ${aside.join('; ')}.` : '',
+            gapTxt,
+            none
+          ]
+            .filter(Boolean)
+            .join(' '),
+          { cta, described: true, dir: dirs.length === 1 ? dirs[0] : null, count: n, mixed: dirs.length > 1 }
+        );
       } else if (v.method === 'favour') {
         const g = rowRes.filter(x => x.grade);
         const bnd = rowRes.filter(x => x.res.status === 'boundary').map(x => `${x.row.label} on a printed boundary`);

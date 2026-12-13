@@ -154,11 +154,19 @@
    "src": "ASE 2025 diastolic function guideline, Table 7 and Figure 8"
   },
   {
+   "id": "C38",
+   "kind": "own",
+   "area": "Valves",
+   "title": "Regurgitation is described, never graded",
+   "text": "The regurgitation flowcharts start with specific criteria that are seen on the images, and most never arrive as measurements. So for aortic, mitral, tricuspid, pulmonic and prosthetic regurgitation EchoGuide gives no overall grade. It says how many findings fall in the mild, moderate or severe range (\"2 findings in the severe range\"), or that they fall in different ranges, and lists each one. In Echo Stoplight a grade in the text that differs from that range is yellow, never red.",
+   "src": "ASE 2017 native valvular regurgitation and 2009/2024 prosthetic valve flowcharts (the ranges); EchoGuide's own convention not to grade"
+  },
+  {
    "id": "C17",
    "kind": "own",
    "area": "Valves",
-   "title": "One measurement alone gives \"Consider\", not a grade",
-   "text": "A single quantitative value with nothing disagreeing reads \"Consider mild\" (or moderate, severe). \"Probably moderate\" needs at least three criteria assessed. Aortic stenosis needs at least two parameters that agree.",
+   "title": "One measurement alone gives \"Consider\", not a grade (stenosis)",
+   "text": "For aortic and mitral stenosis a single value with nothing disagreeing reads \"Consider mild\" (or moderate, severe). Aortic stenosis needs at least two parameters that agree. Regurgitation is not graded at all (C38).",
    "src": "ASE valve guidelines (give no minimum number of parameters)"
   },
   {
@@ -166,15 +174,15 @@
    "kind": "own",
    "area": "Valves",
    "title": "When valve findings disagree, no grade is given",
-   "text": "A definite criterion against an opposite one, or against a quantitative value above mild, reads \"findings disagree\" with the values listed and a link to the flowchart. EchoGuide does not pick a side.",
+   "text": "Stenosis parameters that point to different grades read \"findings disagree\", with the values listed and a link to the table. Regurgitation findings in different ranges read \"findings in different ranges\" (C38). EchoGuide does not pick a side.",
    "src": "ASE valve regurgitation flowcharts"
   },
   {
    "id": "C19",
    "kind": "own",
    "area": "Valves",
-   "title": "\"Most criteria\" means more than half",
-   "text": "The tricuspid and pulmonic regurgitation flowcharts ask whether most criteria are met. EchoGuide counts that as more than half of the criteria assessed.",
+   "title": "\"Most criteria\" is no longer counted",
+   "text": "The tricuspid and pulmonic regurgitation flowcharts ask whether most criteria are met. EchoGuide used to count that as more than half. Since regurgitation is no longer graded (C38), each criterion met is listed as one finding and no count decides a grade.",
    "src": "ASE valve regurgitation flowcharts (\"most\" is not defined)"
   },
   {
@@ -205,8 +213,8 @@
    "id": "L2",
    "kind": "limit",
    "area": "Valves",
-   "title": "A valve is graded only from its own measurements",
-   "text": "Regurgitation is graded only when regurgitation measurements are entered. Many reports print none, so the valve row then says \"Regurgitation not assessed\". Echo Stoplight still compares the grade written in the text where it can.",
+   "title": "A valve is assessed only from its own measurements",
+   "text": "Stenosis is graded, and regurgitation described, only when that valve's measurements are entered. Many reports print no regurgitation measurements, so the valve row then says \"Regurgitation not assessed\". Echo Stoplight has nothing to compare the text's regurgitation grade with in that case.",
    "src": ""
   },
   {
@@ -326,7 +334,7 @@
    "kind": "own",
    "area": "Valves",
    "title": "Chamber size in the valve flowcharts follows the Simplified analysis",
-   "text": "Flowchart criteria such as \"Normal LV size\", \"Enlarged LV with normal function\", \"Normal RV/RA\" and \"Dilated RV with preserved function\" use the same LV size, RV size, RV function and RA size results as the Simplified analysis. When that result is not graded, the criterion is listed as not usable; it counts neither for nor against.",
+   "text": "Flowchart criteria such as \"Normal LV size\", \"Enlarged LV with normal function\", \"Normal RV/RA\" and \"Dilated RV with preserved function\" use the same LV size, RV size, RV function and RA size results as the Simplified analysis. When that result is not graded, the criterion is listed as not usable; it counts neither for nor against. For regurgitation these chamber criteria are listed but not counted as findings: only measurements of the valve itself count (C38).",
    "src": "ASE 2017 native valvular regurgitation (the criteria); EchoGuide's own convention for which measurement decides"
   },
   {
