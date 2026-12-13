@@ -5,7 +5,7 @@ let fail = 0;
 const check = (id, sex, v, expect) => { const r = R.classify(get(id), sex, v); const got = r.status === 'graded' ? r.grades[0] : r.status;
   if (got !== expect){ fail++; console.log('FAIL', id, sex, v, '→', got, '| expected', expect, '|', r.message); } };
 // spot checks straight from the images
-check('lvedv','M',150,'normal'); check('lvedv','M',151,'mild'); check('lvedv','M',150.4,'normal'); check('lvedv','M',201,'severe');
+check('lvedv','M',150,'normal'); check('lvedv','M',151,'mild'); check('lvedv','M',150.4,'boundary'); /* Dec 13: between 62–150 and 151–174, not rounded */ check('lvedv','M',61.6,'normal'); /* the outer edge still rounds */ check('lvedv','M',201,'severe');
 check('lvedv','F',107,'mild'); check('lvedv','F',131,'severe'); check('lvedv_i','F',62,'mild'); check('lvedv','M',50,'below');
 check('lvef','M',52,'normal'); check('lvef','M',51,'mild'); check('lvef','F',53,'mild'); check('lvef','F',54,'normal'); check('lvef','M',29,'severe'); check('lvef','M',30,'moderate'); check('lvef','M',75,'above');
 check('lvef',undefined,55,'needs-sex');

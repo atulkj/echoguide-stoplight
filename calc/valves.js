@@ -244,6 +244,10 @@
 
     const groups = [];
     for (const v of REF.valves || []) {
+      // Atul, Dec 13, 2026: the native-valve stenosis table is not applied to a prosthetic valve (stated: x_pav / x_pmv = 1,
+      // set by Echo Stoplight from the report text, or any prosthetic valve measurement of that valve entered)
+      const PROS = { as: ['x_pav', 'pav_'], ms: ['x_pmv', 'pmv_'] }[v.id];
+      if (PROS && ((has(PROS[0]) && V[PROS[0]] === 1) || Object.keys(V).some(k => k.startsWith(PROS[1]) && has(k)))) continue;
       const items = [],
         notes = [];
       const L = g => (v.labels && v.labels[g]) || g;
@@ -530,7 +534,110 @@
               : '';
           const famNote =
             g.some(x => x.row.id === 'avai') && g.some(x => x.row.id === 'ava') ? ' AVA and indexed AVA count as one parameter.' : '';
-          if (fams.size < 2)
+          // Atul, Dec 13, 2026 (EchoGuide's own rule): for AS the higher column of peak velocity and mean gradient decides,
+          // one of them is enough ("if Vmax or mean gradient is above 4 or 40, then we say severe"). A value printed in two
+          // columns (4.0 m/s, 40 mmHg) takes the higher one. AVA, indexed AVA or velocity ratio in a higher column → no grade.
+          const ORD = { sclerosis: 0, mild: 1, moderate: 2, severe: 3 };
+          const drv =
+            v.id === 'as'
+              ? rowRes
+                  .filter(x => x.row.id === 'av_vmax' || x.row.id === 'av_meangrad')
+                  .map(x => ({
+                    x,
+                    gr:
+                      x.grade ||
+                      (x.res.status === 'boundary' && x.res.grades.length ? x.res.grades.slice().sort((a, b) => ORD[b] - ORD[a])[0] : null)
+                  }))
+                  .filter(o => o.gr)
+                  // a mild-column mean gradient beside a no-AS velocity is consistent with no AS (the gradient row has no sclerosis cell)
+                  .map((o, i, a) =>
+                    o.gr === 'mild' && o.x.row.id === 'av_meangrad' && a.some(q => q.x.row.id === 'av_vmax' && q.gr === 'sclerosis')
+                      ? { x: o.x, gr: 'sclerosis', scl: true }
+                      : o
+                  )
+              : [];
+          if (drv.length) {
+            const G = drv.map(o => o.gr).sort((a, b) => ORD[b] - ORD[a])[0];
+            const dd = drv
+              .map(
+                o =>
+                  `${o.x.row.label} ${o.x.item.shown}${o.x.row.unit ? ' ' + o.x.row.unit : ''} (${o.scl ? 'mild column, consistent with no AS' : lf(L(o.gr))}${o.x.grade ? '' : ', printed in two columns: the higher is used'})`
+              )
+              .join('; ');
+            const oth = g.filter(x => x.row.id !== 'av_vmax' && x.row.id !== 'av_meangrad'),
+              worse = oth.filter(x => ORD[x.grade] >= 2 && ORD[x.grade] > ORD[G]);
+            const RULE = 'The higher column of peak velocity and mean gradient decides; one of them is enough (EchoGuide’s own rule).';
+            const others = oth.length ? ` Other values: ${desc(oth)}.` : '';
+            // Atul, Dec 13 (card "Grade by velocity and gradient"): a valve area or velocity ratio in a higher column doesn't
+            // change the grade; it is named in a note. Without a velocity, a mild-column gradient can't tell mild from none,
+            // so there a higher-column valve area still gives no grade.
+            const hi = worse.length
+              ? ` Note: ${worse.map(x => `${x.row.label} ${x.item.shown}${x.row.unit ? ' ' + x.row.unit : ''} is in the ${lf(L(x.grade))} column`).join(' and ')}, higher than peak velocity and mean gradient give; the grade follows velocity and gradient (EchoGuide’s own rule).`
+              : '';
+            // Atul, Dec 13: "we should be following that European guideline": velocity and gradient not severe with AVA ≤1 cm²
+            // → the ESC/EACTS 2025 flowchart's low-gradient side (SVi ≤35 mL/m², then LVEF ≥50%), as printed in the figure.
+            const C = ESC_CTX,
+              avaR = rowRes.find(x => x.row.id === 'ava'),
+              avaiR = rowRes.find(x => x.row.id === 'avai'),
+              avaV = avaR && typeof avaR.item.value === 'number' ? avaR.item.value : null,
+              avaiV = avaiR && typeof avaiR.item.value === 'number' ? avaiR.item.value : null;
+            // Atul, Dec 13: entered when AVA ≤1 cm² or indexed AVA ≤0.6 cm²/m² (either one)
+            const lowA = [
+              avaV !== null && avaV <= 1.0 ? `AVA ${avaR.item.shown} cm² is ≤1 cm²` : '',
+              avaiV !== null && avaiV <= 0.6 ? `indexed AVA ${avaiR.item.shown} cm²/m² is ≤0.6 cm²/m²` : ''
+            ].filter(Boolean);
+            if (C && G !== 'severe' && lowA.length) {
+              const svi = C.has('svi') ? C.V.svi : C.has('sv') && C.bsa ? C.V.sv / C.bsa : null,
+                ef = C.has('lvef') ? C.V.lvef : null;
+              const r1 = x => Math.round(x * 10) / 10;
+              const base = `Peak velocity and mean gradient are not severe (${dd}) but ${lowA.join(' and ')}: the gradients and the valve area disagree, so the ESC/EACTS 2025 AS flowchart’s low-gradient side is followed.`;
+              const END = ` ${RULE}${famNote}${extra}`;
+              if (svi === null)
+                noGrade(
+                  'Overall (ESC/EACTS 2025 flowchart)',
+                  'Low-gradient AS with a small valve area – not graded',
+                  `${base} The next step needs the stroke volume index (≤35 mL/m² or not), which isn’t in the measurements.${END}`
+                );
+              else if (svi > 35)
+                noGrade(
+                  'Overall (ESC/EACTS 2025 flowchart)',
+                  'Normal-flow, low-gradient AS (severe AS less likely)',
+                  `${base} SVi ${r1(svi)} mL/m² → >35 mL/m².${END}`
+                );
+              else if (ef === null)
+                noGrade(
+                  'Overall (ESC/EACTS 2025 flowchart)',
+                  'Low-flow, low-gradient AS – not graded',
+                  `${base} SVi ${r1(svi)} mL/m² → ≤35 mL/m². The next step needs the LVEF, which isn’t in the measurements.${END}`
+                );
+              else
+                lean(
+                  'Overall (ESC/EACTS 2025 flowchart)',
+                  ef >= 50
+                    ? 'Consider paradoxical low-flow, low-gradient severe AS'
+                    : 'Consider classical low-flow, low-gradient severe AS (or pseudo-severe AS)',
+                  `${base} SVi ${r1(svi)} mL/m² → ≤35 mL/m² · LVEF ${Math.round(ef)}% → ${ef >= 50 ? '≥' : '<'}50%. The flowchart’s later steps use information the measurements don’t contain.${END}`
+                );
+            } else if (worse.length && G === 'mild' && !drv.some(o => o.x.row.id === 'av_vmax'))
+              noGrade(
+                'Overall (no flowchart)',
+                'Parameters disagree',
+                `${dd}, but ${worse.map(x => `${x.row.label} ${x.item.shown}${x.row.unit ? ' ' + x.row.unit : ''} is in the ${lf(L(x.grade))} column`).join(' and ')}. No peak velocity given.${famNote}${extra}`
+              );
+            else if (G === 'mild' && !drv.some(o => o.x.row.id === 'av_vmax'))
+              lean(
+                'Overall (no flowchart)',
+                'No significant AS (mild column, which includes normal valves)',
+                `${dd}.${others} ${OPEN_MILD} Only peak velocity has a separate aortic sclerosis column.${famNote}${extra}`
+              );
+            else
+              graded(
+                'Overall (no flowchart)',
+                T(G),
+                `${L(G)}${G !== 'sclerosis' ? ' AS' : ''}`,
+                `${RULE} ${dd}.${others}${hi}${famNote}${extra}`
+              );
+          } else if (fams.size < 2)
             verdict(
               'Overall (no flowchart)',
               null,

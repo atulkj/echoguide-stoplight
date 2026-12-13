@@ -194,14 +194,29 @@
     cb.setAttribute('aria-pressed', String(!!S.contrast));
     cb.textContent = S.contrast ? 'Contrast ✓' : 'Contrast';
   }
+  // Pre-submission review C1 (Atul, Dec 13, 2026: "c1 c2 i agree"): typing in the Measurements box after a check marks the
+  // results out of date too, like the report text (S.staleMeas; cleared by the next Check report, a new report and Reset).
+  // Edits made in Detailed analysis recalculate at once and never touch the box, so they are not out of date.
   function changed(textChanged) {
     renderPhi();
-    if (textChanged && S.res && text.value !== S.textRead) {
+    const tCh = textChanged && S.res && text.value !== S.textRead,
+      mCh = !!S.res && S.measRead != null && meas.value !== S.measRead && !S.staleMeas;
+    if (tCh || mCh) {
       S.stale = true;
+      if (mCh) S.staleMeas = true;
       if (PX) PX.reset();
       render();
     }
     sync();
+  }
+  function staleBox() {
+    if (!S.stale) return '';
+    const what = S.staleMeas
+      ? S.textRead != null && text.value !== S.textRead
+        ? 'The measurements and the report text have'
+        : 'The measurements have'
+      : 'The report text has';
+    return `<div class="unreadbox"><b>${what} changed since ${S.staleMeas ? 'they were' : 'it was'} checked.</b> Press Check report again to update the results.</div>`;
   }
   /* Size limit (code review, Dec 5, 2026): an echo report is a few thousand characters. Very long runs of blank space are
      collapsed and anything over MAXC characters is not brought in, so a huge paste can't freeze the page. */
@@ -228,6 +243,13 @@
       // what is already in the box counts too (ChatGPT security review S13, Dec 10, 2026)
       if (box.value.length - (box.selectionEnd - box.selectionStart) + tt.length > MAXC) return (msg(TOO_LONG, true), e.preventDefault());
       if (!(RT.split(tt) || ST.splitISCV(tt))) {
+        // Pre-submission review C2 (Atul, Dec 13): after a check, an ordinary paste that fills an empty box or replaces everything
+        // in it is a new report: Male/Female, Contrast, the de-identified tick and the last results are cleared (the boxes are
+        // left as they are). A paste into part of a box is an edit and marks the results out of date.
+        if (S.res && box.selectionEnd - box.selectionStart >= box.value.length) {
+          newReport();
+          msg('New report pasted: the last results were cleared. Choose Male or Female and confirm de-identified data again.');
+        }
         const nr = box === text ? noReason(tt) : { text: tt, left: [] };
         if (nr.left.length) {
           e.preventDefault(); // the reason for test is left out
@@ -316,6 +338,7 @@
       droppedList: [],
       res: null,
       stale: false,
+      staleMeas: false,
       notes: [],
       measInfo: null,
       base: null,
@@ -494,6 +517,7 @@
       droppedList: [],
       res: null,
       stale: false,
+      staleMeas: false,
       notes: [],
       measInfo: null
     });
@@ -621,7 +645,12 @@
     ['dd_x_cp', 'Pericardial constriction'],
     ['dd_x_lvad', 'LV assist device']
   ];
-  const DDX_IDS = DDX.map(x => x[0]);
+  // Atul (Dec 13): a prosthetic aortic or mitral valve stated in the text: the native-valve stenosis table is not applied (calc/valves.js)
+  const PROSX = [
+    ['x_pav', 'Prosthetic aortic valve', 'aortic stenosis'],
+    ['x_pmv', 'Prosthetic mitral valve', 'mitral stenosis']
+  ];
+  const DDX_IDS = DDX.map(x => x[0]).concat(PROSX.map(x => x[0]));
   const DDX_NEG =
     /\b(no|not|without|absent|negative|excluded?|exclude|rule[sd]? out|cannot|can't|possible|possibly|probable|probably|likely|suspected|suspicious|questionable|may|might|consider|versus|vs)\b/i;
   function ddExclText(sts) {
@@ -635,15 +664,18 @@
       if (x.d === 'rhythm' && x.v === 'af') set('rhythm_af', x);
       else if (x.d === 'valve' && x.valve === 'mitral') {
         if (x.lesion === 'stenosis' && x.v && !/^(none|trace|normal|unknown)$/.test(x.v)) set('dd_x_ms', x);
-        else if (x.lesion === 'prosthesis' && x.v !== 'none') set('dd_x_mvi', x);
-        else if (
+        else if (x.lesion === 'prosthesis' && x.v !== 'none') {
+          set('dd_x_mvi', x);
+          set('x_pmv', x);
+        } else if (
           x.lesion === 'regurgitation' &&
           x.v === 'severe' &&
           /\b(primary|degenerative)\b/i.test(q) &&
           !/\b(secondary|functional)\b/i.test(q)
         )
           set('dd_x_mr', x);
-      } else if (x.d === 'other' && !DDX_NEG.test(q)) {
+      } else if (x.d === 'valve' && x.valve === 'aortic' && x.lesion === 'prosthesis' && x.v !== 'none') set('x_pav', x);
+      else if (x.d === 'other' && !DDX_NEG.test(q)) {
         if (/\b(moderate|severe)\b/i.test(q) && /mitral annular calcification|\bMAC\b/i.test(q)) set('dd_x_mac', x);
         else if (
           (/\bmitral\b/i.test(q) && /annuloplasty|\brepair\b|\breplacement\b|\bTEER\b|edge-to-edge/i.test(q)) ||
@@ -769,6 +801,7 @@
     try {
       await readMeas(meas.value);
       S.measRead = meas.value;
+      S.staleMeas = false;
       if (t.trim() && t !== S.textRead) {
         const L = readLib(t);
         S.statements = L.lv.statements.slice().sort((a, b) => a.start - b.start);
@@ -813,7 +846,7 @@
     S.noneSpans = L.noneSpans;
     S.doneSpans = L.doneSpans;
     S.statements = L.lv.statements.slice().sort((a, b) => a.start - b.start);
-    S.stale = false;
+    S.stale = !!S.staleMeas;
     if (PX) PX.reset();
     S.fix = null;
     renderPhi();
@@ -1025,7 +1058,7 @@
         <ol class="how3">
           <li><b>Bring in the report:</b> its measurements and its text.</li>
           <li><b>Check:</b> Echo Stoplight compares what the text says with EchoGuide's grades of the measurements.</li>
-          <li><b>Review:</b> ${PX ? PX.review : 'go through the stoplight. Mark an item as reviewed, or change the statement and copy your edits into your report.'}</li>
+          <li><b>Review:</b> ${PX ? PX.review : 'go through the stoplight. Accept an item as written, or change the statement and copy your edits into your report.'}</li>
         </ol>
         <div class="legend1">${['red', 'yellow', 'green', 'grey'].map(c => `<span>${dot(c)}${C[c]}</span>`).join('')}</div>
         <p style="margin:0">For informational purposes only: a cross-check, not a diagnosis. <button type="button" class="linkbtn" data-help="top">What each colour means</button> · Want to see it first? <button type="button" class="linkbtn" data-sample>Try a sample report</button>.</p></div>`;
@@ -1047,10 +1080,11 @@
   }
 
   // Atul (Nov 24): a red or yellow row can be marked resolved, like a comment: it turns green and moves to "Resolved by you".
+  // Dec 13 (Atul, on pre-submission review C3): it stays green on purpose: marking as reviewed is the reader overriding, not a discrepancy. The button reads "Accept as written" (Atul, Dec 13; it was "Mark as reviewed").
   // A resolution is kept while the same finding, text and measurement come back on a later check.
   const sig = x =>
     [x.key, x.c, (x.said || []).map(s => s.q).join('|'), x.measured ? x.measured.word : '', x.missing ? 'm' : ''].join('\u00a6');
-  // Dec 8 (Atul): after a change to a flagged item (Change statement, Edit, Remove statement, Mark as reviewed) a prompt offers the
+  // Dec 8 (Atul): after a change to a flagged item (Change statement, Edit, Remove statement, Accept as written) a prompt offers the
   // next flagged item. S.nextAsk is set by those actions and cleared when the prompt is used or the box or window is closed.
   function flagLeft(rows) {
     const sp = S.spop;
@@ -1122,9 +1156,7 @@
       t = S.textRead || '',
       V = view(ck);
     let h = '';
-    if (S.stale)
-      h +=
-        '<div class="unreadbox"><b>The report text has changed since it was checked.</b> Press Check report again to update the stoplight.</div>';
+    h += staleBox();
     const n = V.n;
     // Atul (Nov 27): Edit text / Approve text as final sit on the line with the colour counts, at the top
     const canAct = t.trim() && !S.stale;
@@ -1339,7 +1371,7 @@
       x.resolved
         ? `<button type="button" class="go" data-unresolve="${esc(x.sig)}">Undo</button>`
         : x.c === 'red' || x.c === 'yellow'
-          ? `<button type="button" class="go rs" data-resolve="${esc(x.sig)}" title="You've looked at this and the text stands: it turns green">Mark as reviewed</button>`
+          ? `<button type="button" class="go rs" data-resolve="${esc(x.sig)}" title="You've looked at this and the text stands: it turns green">Accept as written</button>`
           : ''
     ]
       .filter(Boolean)
@@ -1687,6 +1719,7 @@
         ? cell('BSA', bsa ? bsa.shown : S.values.bsa, 'm²')
         : `<div class="vcell vadd"><span class="vk">BSA:</span> <input id="slBsa" inputmode="decimal" aria-label="BSA in m²" placeholder="e.g. 1.87"><small>m²</small><button type="button" class="linkbtn" data-bsaadd>Add</button><span class="vnote">${esc(S.bsaWhy || 'Not in the paste: add it to index LV volumes, mass and other values.')}</span></div>`;
     return (
+      (S.staleMeas ? staleBox() : '') +
       `<div class="vrow">${cell('Heart rate', hr, 'bpm')}${cell('Blood pressure', bp, 'mmHg')}${bsaCell}</div>` +
       (S.src.rhythm_af === 'report text'
         ? '<div class="vaf"><b>Rhythm: atrial fibrillation</b> (from the report text). The calculator was set to atrial fibrillation: the diastolic grading chart is not applied.</div>'
@@ -1695,6 +1728,12 @@
         .map(
           ([id, name]) =>
             `<div class="vaf"><b>${esc(name)}</b> (from the report text${S.ddxQ && S.ddxQ[id] ? `: \u201c${esc(S.ddxQ[id])}\u201d` : ''}). The ASE 2025 diastolic algorithm is not applied. <button type="button" class="linkbtn" data-ddx="${id}">Not the case</button></div>`
+        )
+        .join('') +
+      PROSX.filter(([id]) => S.src[id] === 'report text')
+        .map(
+          ([id, name, les]) =>
+            `<div class="vaf"><b>${esc(name)}</b> (from the report text${S.ddxQ && S.ddxQ[id] ? `: \u201c${esc(S.ddxQ[id])}\u201d` : ''}). The native-valve ${les} table is not applied (EchoGuide\u2019s own rule). <button type="button" class="linkbtn" data-ddx="${id}">Not the case</button></div>`
         )
         .join('')
     );

@@ -208,12 +208,17 @@ const ok = (c, m) => { n++; if (!c) { fail++; console.log("FAIL", m); } };
 {
   const ok = (c, m) => { n++; if (!c) { fail++; console.log('FAIL', m); } };
   const gr = (sex, v, id) => { const it = item(run(sex, v), id); return it && (it.status === 'graded' ? it.grades[0] : it.status); };
-  // an open-ended cell starts at the next printed step: a value that rounds into the printed range beside it takes that grade
-  ok(gr('M', { lavi: 48.4 }, 'lavi') === 'moderate' && gr('M', { lavi: 48.5 }, 'lavi') === 'severe' && gr('M', { lavi: 49 }, 'lavi') === 'severe', 'LAVI 48.4 moderate, 48.5 and 49 severe');
-  ok(gr('M', { lvef: 29.6 }, 'lvef') === 'moderate' && gr('M', { lvef: 29.4 }, 'lvef') === 'severe' && gr('F', { lvef: 30 }, 'lvef') === 'moderate', 'LVEF 29.6 → 30 moderate; 29.4 severe');
-  { const it = item(run('M', { lvedv: 200, lvesv: 141 }), 'lvef'); ok(it.shown === '30' && it.grades[0] === 'moderate', 'LVEF from volumes 29.5 is shown as 30 and graded as 30: ' + it.shown + ' ' + it.grades); }
-  ok(gr('M', { lvidd: 6.84 }, 'lvidd') === 'moderate' && gr('M', { lvidd: 6.85 }, 'lvidd') === 'severe', 'LVIDd 6.84 → 6.8 moderate; 6.85 → 6.9 severe');
-  ok(gr('F', { lvmass_lin_i: 121.4 }, 'lvmass_lin_i') === 'moderate' && gr('F', { lvmass_lin_i: 122 }, 'lvmass_lin_i') === 'severe', 'LV mass index 121.4 moderate');
+  // Dec 13 (Atul: "if it's on the boundary, don't round arbitrarily"): a value between two printed ranges is on the boundary of
+  // both, not rounded into one. An open-ended cell still starts at the next printed step (Dec 2), so 48 < LAVI < 49 is between.
+  const bg = (sex, v, id) => { const it = item(run(sex, v), id); return it && it.status + ':' + it.grades.join('/'); };
+  ok(bg('M', { lavi: 48.4 }, 'lavi') === 'boundary:moderate/severe' && bg('M', { lavi: 48.6 }, 'lavi') === 'boundary:moderate/severe' && gr('M', { lavi: 48 }, 'lavi') === 'moderate' && gr('M', { lavi: 49 }, 'lavi') === 'severe', 'LAVI 48.4 and 48.6 on the boundary; 48 moderate, 49 severe');
+  ok(bg('M', { lavi: 34.4 }, 'lavi') === 'boundary:normal/mild' && bg('M', { lavi: 41.5 }, 'lavi') === 'boundary:mild/moderate', 'LAVI 34.4 and 41.5 on the boundary');
+  ok(bg('M', { lvef: 29.6 }, 'lvef') === 'boundary:severe/moderate' && bg('M', { lvef: 29.4 }, 'lvef') === 'boundary:severe/moderate' && gr('F', { lvef: 30 }, 'lvef') === 'moderate' && gr('M', { lvef: 29 }, 'lvef') === 'severe', 'LVEF 29.4 and 29.6 on the boundary; 30 moderate, 29 severe');
+  { const it = item(run('M', { lvedv: 200, lvesv: 141 }), 'lvef'); ok(it.shown === '29.5' && it.status === 'boundary', 'LVEF from volumes 29.5 is shown as 29.5, on the boundary: ' + it.shown + ' ' + it.status); }
+  ok(bg('M', { lvidd: 6.84 }, 'lvidd') === 'boundary:moderate/severe' && gr('M', { lvidd: 6.8 }, 'lvidd') === 'moderate' && gr('M', { lvidd: 6.9 }, 'lvidd') === 'severe', 'LVIDd 6.84 on the boundary; 6.8 moderate, 6.9 severe');
+  ok(bg('F', { lvmass_lin_i: 121.4 }, 'lvmass_lin_i') === 'boundary:moderate/severe' && gr('F', { lvmass_lin_i: 122 }, 'lvmass_lin_i') === 'severe', 'LV mass index 121.4 on the boundary');
+  // the outer edge of a table has no second range: still rounded to the printed step
+  ok(gr('M', { lavi: 15.7 }, 'lavi') === 'normal', 'LAVI 15.7 at the lower edge still rounds to 16');
   // rows printed with ≤ / ≥ signs are still compared exactly
   ok(gr(null, { trv: 2.79 }, 'trv') === 'normal' && gr(null, { rv_basal: 4.91 }, 'rv_basal') === 'severe', 'inequality rows unchanged');
   // a printed TR peak gradient is enough for RVSP without a TR velocity

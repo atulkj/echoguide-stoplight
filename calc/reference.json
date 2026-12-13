@@ -4123,9 +4123,9 @@
     "severe"
    ],
    "notes": [
-    "The AS table has no flowchart: an overall grade is given only when at least two parameters agree; otherwise the findings are summarised without a grade."
+    "The AS table has no flowchart. EchoGuide’s own rule: the higher column of peak velocity and mean gradient decides, and one of them is enough. When they are not severe and the AVA is ≤1 cm² or the indexed AVA ≤0.6 cm²/m², the ESC/EACTS 2025 flowchart’s low-gradient side is followed (SVi ≤35 mL/m², then LVEF ≥50%). Without a velocity or gradient, a grade needs at least two parameters that agree."
    ],
-   "issue": "Peak velocity 4.0 m/s and mean gradient 40 mmHg are printed in both moderate and severe, so those exact values are reported as on the boundary. Velocity ratio uses the VTI ratio (DVI) if LVOT and AV VTI are given, otherwise LVOT/AV peak velocity.",
+   "issue": "Peak velocity 4.0 m/s and mean gradient 40 mmHg are printed in both moderate and severe; for the overall grade the higher column (severe, printed ≥) is used. Velocity ratio uses the VTI ratio (DVI) if LVOT and AV VTI are given, otherwise LVOT/AV peak velocity.",
    "rows": [
     {
      "id": "av_vmax",

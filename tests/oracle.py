@@ -62,19 +62,35 @@ def rows():
             for key, bands in r["bands"].items():
                 yield f"valve.{v['id']}.{r['id']}", r, key, bands
 
-def expected(cells, grades, x, prec, only, explicit=False):
+def expected(cells, grades, x, prec, only, explicit=False, texts=None):
     hits = [g for c, g in zip(cells, grades) if holds(c, x)]
-    used = x
+    step = Decimal(1).scaleb(-prec) if prec is not None else None
     if not hits and prec is not None:
-        used = quantize(x, prec)
-        hits = [g for c, g in zip(cells, grades) if holds(c, used)]
+        # Dec 13: a value between two printed ranges that are one printed step apart is on the boundary of both, not rounded
+        # (only cells printed as plain ranges, "35–41": cells printed with signs, "≥35 to ≤49", keep their rounding)
+        rng = [bool(re.fullmatch(r"\s*%s\s*[-–]\s*%s\s*" % (NUM, NUM), t)) for t in texts]
+        ups = [(max(v for op, v in c if op in ("<", "<=")), g, k) for (c, g, k) in zip(cells, grades, rng) if any(op in ("<", "<=") for op, _ in c)]
+        los = [(min(v for op, v in c if op in (">", ">=")), g, k) for (c, g, k) in zip(cells, grades, rng) if any(op in (">", ">=") for op, _ in c)]
+        below = sorted([u for u in ups if u[0] < x], reverse=True)
+        above = sorted([l for l in los if l[0] > x])
+        if below and above and above[0][0] - below[0][0] <= step and below[0][2] and above[0][2]:
+            hits = [below[0][1], above[0][1]]
+        else:
+            # the outer edge of the printed table: rounded to the printed precision, as before
+            hits = [g for c, g in zip(cells, grades) if holds(c, quantize(x, prec))]
     elif len(hits) == 1 and prec is not None and not explicit:
-        # Dec 2: a one-sided cell (">48", "<30") printed beside whole-step ranges begins at the next printed step, so a value
-        # that rounds into the neighbouring printed range takes that range's grade (48.4 -> 48 -> "42-48")
+        # a one-sided cell (">48", "<30") printed beside whole-step ranges begins at the next printed step (Dec 2 reading),
+        # so a value between the neighbouring range's end and that step is on the boundary of the two (Dec 13)
         cell = cells[grades.index(hits[0])]
         if len(cell) == 1:
-            h2 = [g for c, g in zip(cells, grades) if holds(c, quantize(x, prec))]
-            if len(h2) == 1: hits = h2
+            op, n = cell[0]
+            if op == ">" and x < n + step:
+                nb = [g for c, g in zip(cells, grades) if ("<=", n) in c]
+            elif op == "<" and x > n - step:
+                nb = [g for c, g in zip(cells, grades) if (">=", n) in c]
+            else:
+                nb = []
+            if nb: hits = [hits[0], nb[0]]
     if len(hits) == 1: return {"status": "graded", "grades": hits}
     if len(hits) > 1: return {"status": "boundary", "grades": sorted(hits)}
     if only: return {"status": "outside", "grades": []}
@@ -96,7 +112,7 @@ def main():
                 for d in (-step, -step / 2, Decimal(0), step / 2, step):
                     if n + d >= 0: pts.add(n + d)
         for x in sorted(pts):
-            e = expected(cells, grades, x, prec, r.get("only"), explicit is not None)
+            e = expected(cells, grades, x, prec, r.get("only"), explicit is not None, texts)
             cases.append({"row": name, "id": r["id"], "key": key, "x": float(x), **e})
     os.makedirs(os.path.join(ROOT, "tests", "generated"), exist_ok=True)
     json.dump(cases, open(os.path.join(ROOT, "tests", "generated", "band_cases.json"), "w"), indent=0)

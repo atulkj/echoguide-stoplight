@@ -19,9 +19,35 @@ function param(name, vals, k, id, expect, sex) {
 }
 // ---- AS (Table 3; no flowchart → favours) ----
 verdict('AS all severe', { av_vmax: 4.3, av_meangrad: 48, ava: 0.8, avai: 0.4 }, 'as', 'severe', 'Severe AS');
-verdict('AS discordant → no grade', { av_vmax: 3.5, av_meangrad: 30, ava: 0.9 }, 'as', 'warn', 'Parameters disagree');
+// Atul, Dec 13: not severe by velocity and gradient with AVA ≤1 cm² → the ESC/EACTS 2025 flowchart's low-gradient side
+verdict('AS low gradient, AVA ≤1, no SVi → not graded', { av_vmax: 3.5, av_meangrad: 30, ava: 0.9 }, 'as', 'warn', 'Low-gradient AS with a small valve area – not graded');
+verdict('AS low gradient, SVi >35 → normal flow', { av_vmax: 3.5, av_meangrad: 30, ava: 0.9, svi: 40 }, 'as', 'warn', 'Normal-flow, low-gradient AS (severe AS less likely)');
+verdict('AS low gradient, SVi ≤35, no LVEF → not graded', { av_vmax: 3.5, av_meangrad: 30, ava: 0.9, svi: 35 }, 'as', 'warn', 'Low-flow, low-gradient AS – not graded');
+verdict('AS low flow, LVEF ≥50 → paradoxical', { av_vmax: 3.5, av_meangrad: 30, ava: 0.9, svi: 30, lvef: 50 }, 'as', 'warn', 'Consider paradoxical low-flow, low-gradient severe AS');
+verdict('AS low flow, LVEF <50 → classical', { av_vmax: 3.5, av_meangrad: 30, ava: 1.0, svi: 30, lvef: 49 }, 'as', 'warn', 'Consider classical low-flow, low-gradient severe AS');
+verdict('AS low gradient, AVA 1.1 but indexed AVA 0.55 → low-gradient side (either one enters)', { av_vmax: 3.5, av_meangrad: 30, ava: 1.1, avai: 0.55, svi: 30, lvef: 60 }, 'as', 'warn', 'Consider paradoxical low-flow, low-gradient severe AS');
+verdict('AS low gradient, AVA 0.95 with indexed AVA 0.7 → low-gradient side', { av_vmax: 3.5, av_meangrad: 30, ava: 0.95, avai: 0.7 }, 'as', 'warn', 'Low-gradient AS with a small valve area – not graded');
+verdict('AS moderate gradients, AVA 1.2 → moderate, AVA not noted as higher', { av_vmax: 3.5, av_meangrad: 30, ava: 1.2 }, 'as', 'moderate', 'Moderate AS');
+verdict('AS severe by velocity, AVA 0.9 → severe (the low-gradient side is not used)', { av_vmax: 4.2, av_meangrad: 35, ava: 0.9 }, 'as', 'severe', 'Severe AS');
+{ n++; const v = it(run({ av_vmax: 2.7, av_meangrad: 15, av_vr: 0.2 }), 'as', 'verdict'); if (!/Note: Velocity ratio 0.20 is in the severe column, higher than peak velocity and mean gradient give/.test(v.how)) { fail++; console.log('FAIL AS higher-column note', v.how); } }
+verdict('AS mild-column gradient alone, AVA severe → low-gradient side', { av_meangrad: 12, ava: 0.8 }, 'as', 'warn', 'Low-gradient AS with a small valve area – not graded');
+verdict('AS mild-column gradient alone, velocity ratio severe → no grade', { av_meangrad: 12, av_vr: 0.2 }, 'as', 'warn', 'Parameters disagree');
 verdict('AS two agreeing → graded', { av_vmax: 3.5, av_meangrad: 30 }, 'as', 'moderate', 'Moderate AS');
-verdict('AS one parameter → not enough', { av_vmax: 2.2 }, 'as', 'warn', 'Not enough information');
+// Atul, Dec 13, 2026: the higher column of peak velocity and mean gradient decides; one of them is enough
+verdict('AS velocity alone, no-AS column → No AS', { av_vmax: 2.2 }, 'as', 'normal', 'No AS');
+verdict('AS velocity alone severe → severe', { av_vmax: 4.6 }, 'as', 'severe', 'Severe AS');
+verdict('AS gradient alone severe → severe', { av_meangrad: 45 }, 'as', 'severe', 'Severe AS');
+verdict('AS velocity moderate, gradient severe → severe', { av_vmax: 3.8, av_meangrad: 42 }, 'as', 'severe', 'Severe AS');
+verdict('AS 4.0 and 40 (printed in two columns) → severe', { av_vmax: 4.0, av_meangrad: 40 }, 'as', 'severe', 'Severe AS');
+verdict('AS severe gradients, AVA moderate → severe', { av_vmax: 4.2, av_meangrad: 42, ava: 1.2 }, 'as', 'severe', 'Severe AS');
+verdict('AS moderate gradients, AVA mild column → moderate', { av_vmax: 3.2, av_meangrad: 22, ava: 1.6 }, 'as', 'moderate', 'Moderate AS');
+// Atul, Dec 13: the native-valve stenosis table is not applied to a prosthetic valve
+{ n++; const r = run({ av_vmax: 4.6, x_pav: 1 }); if (JSON.stringify(r).includes('"as:verdict"')) { fail++; console.log('FAIL stated aortic prosthesis: native AS table still applied'); } }
+{ n++; const r = run({ av_vmax: 4.6, pav_vmax: 4.6 }); if (JSON.stringify(r).includes('"as:verdict"')) { fail++; console.log('FAIL prosthetic AV measurement: native AS table still applied'); } }
+{ n++; const r = run({ av_vmax: 4.6, x_pav: 0 }); if (!JSON.stringify(r).includes('"as:verdict"')) { fail++; console.log('FAIL x_pav 0: native AS table should apply'); } }
+{ n++; const r = run({ mva: 0.9, ms_meangrad: 12, x_pmv: 1 }); if (JSON.stringify(r).includes('"ms:verdict"')) { fail++; console.log('FAIL stated mitral prosthesis: native MS table still applied'); } }
+verdict('AS AVA alone → not enough', { ava: 0.8 }, 'as', 'warn', 'Not enough information');
+verdict('AS gradient alone mild column → no significant AS', { av_meangrad: 12 }, 'as', 'warn', 'No significant AS');
 param('AS Vmax 4.0 boundary', { av_vmax: 4.0 }, 'as', 'av_vmax', 'boundary');
 param('AS computed AVA 0.96 is severe (exact, not rounded up)', { lvot_d: 2.0, lvot_vti: 20, av_vti: 65.4 }, 'as', 'ava', 'Severe');
 // ---- AR (flowchart) ----
@@ -102,7 +128,7 @@ verdict('#2 one measurement on both lists counts once → not graded, nothing en
 verdict('#2 three distinct intermediate criteria → not graded, nothing entered falls in a range', { ar_vcw: 0.4, ar_pht: 350, ar_jet_lvot: 40 }, 'ar', 'warn', 'Not graded – nothing entered falls in a range');
 { n++; const v = it(run({ tr_pisa_r: 1.0 }), 'tr', 'verdict'); if (v.count !== 1) { fail++; console.log('FAIL #2 TR PISA counted once', v.how); } }
 verdict('#4 normal AV: Vmax 1.3 + MG 4 → no AS', { av_vmax: 1.3, av_meangrad: 4 }, 'as', 'normal', 'No AS');
-verdict('#4 Vmax 1.3 + MG 25 still disagree', { av_vmax: 1.3, av_meangrad: 25 }, 'as', 'warn', 'Parameters disagree');
+verdict('#4 Vmax 1.3 + MG 25: the gradient decides (Dec 13)', { av_vmax: 1.3, av_meangrad: 25 }, 'as', 'moderate', 'Moderate AS');
 verdict('#5 AVA + indexed AVA are one parameter', { ava: 0.9, avai: 0.5 }, 'as', 'warn', 'Not enough information');
 verdict('#5 AVA + AVAi + Vmax agree → severe', { ava: 0.9, avai: 0.5, av_vmax: 4.3 }, 'as', 'severe', 'Severe AS');
 verdict('#11 3 severe + RVol III + RF II → not graded, findings in different ranges', { ar_vcw: 0.7, ar_pht: 180, ar_reversal: 3, ar_rvol: 50, ar_rf: 38 }, 'ar', 'warn', 'Not graded – findings in different ranges');
@@ -145,7 +171,7 @@ verdict('N7 3 severe + Grade III + IV → not graded, findings in different rang
 verdict('N8 4 mild + Grade II → not graded, findings in different ranges', { ar_vcw: 0.2, ar_jet_lvot: 20, ar_conv: 1, ar_cw: 1, ar_rvol: 35, ar_rf: 35 }, 'ar', 'warn', 'Not graded – findings in different ranges');
 verdict('N8 4 mild + Grade I → not graded, 5 findings in the mild range', { ar_vcw: 0.2, ar_jet_lvot: 20, ar_conv: 1, ar_cw: 1, ar_rvol: 20 }, 'ar', 'warn', 'Not graded – 5 findings in the mild range');
 { n++; const v = it(run({ ar_rvol: 44.5 }), 'ar', 'verdict'); if (!/Given but in no printed range: Regurgitant volume 44\.5/.test(v.how) || v.count !== 0) { fail++; console.log('FAIL N9 gap wording', v.how); } }
-{ n++; const v = it(run({ av_vmax: 4.3, ava: 0.8, avai: 0.45 }), 'as', 'verdict'); if (!/All 3 values agree \(2 parameters\)/.test(v.how)) { fail++; console.log('FAIL N13 count wording', v.how); } }
+{ n++; const v = it(run({ av_vmax: 4.3, ava: 0.8, avai: 0.45 }), 'as', 'verdict'); if (!/Peak velocity 4.3 m\/s \(severe\)\. Other values: AVA 0.8 cm² \(severe\); Indexed AVA 0.45 cm²\/m² \(severe\)\. AVA and indexed AVA count as one parameter/.test(v.how)) { fail++; console.log('FAIL N13 count wording', v.how); } }
 { n++; const v = it(run({ av_vmax: 1.3, av_meangrad: 4 }), 'as', 'verdict'); if (/no as \(/.test(v.how)) { fail++; console.log('FAIL N13 lower-case AS', v.how); } }
 // no clinical recommendations anywhere in valve or diastolic output (sampled across many cases)
 n++; { const bad = []; const cases = [{ ar_flail: 1, ar_vcw: 0.2, ar_conv: 1, ar_cw: 1, ar_jet_lvot: 10, ar_reversal: 3 }, { pav_vmax: 3.6, pav_at: 120, pav_dvi: 0.2 }, { pav_vmax: 3.4, pav_at: 70, pav_dvi: 0.27 },

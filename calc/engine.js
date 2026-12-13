@@ -410,20 +410,28 @@
   function decide(sets) {
     const common = sets.reduce((a, b) => a.filter(g => b.includes(g)));
     if (common.length === 1) return { kind: 'grade', grade: common[0] };
-    if (common.length > 1) return { kind: 'abn' };
+    // Dec 13: a value on the boundary of normal and mild is neither normal nor dilated: not graded
+    if (common.length > 1) return common.includes('normal') ? { kind: 'ungraded', between: common } : { kind: 'abn' };
     return sets.some(g => g.includes('normal')) ? { kind: 'disagree' } : { kind: 'abn' };
   }
   function chamberResults(G) {
-    const ok = it => !!(it && it.status === 'graded' && it.grades && it.grades.length);
+    // Dec 13: a value between two printed ranges ('boundary', two grades) takes part with both grades, as TAPSE 1.3 does for
+    // RV function: it agrees with either, and alone it is dilated without a grade, or not graded when one of the two is normal
+    const bnd = it => !!(it && it.status === 'boundary' && it.grades && it.grades.length === 2);
+    const ok = it => !!(it && it.status === 'graded' && it.grades && it.grades.length) || bnd(it);
     const first = ids => ids.map(id => G[id]).find(Boolean);
     const one = it =>
       !it
         ? { kind: 'na', ids: [] }
-        : ok(it)
-          ? it.contrast && it.grades[0] !== 'normal'
-            ? { kind: 'abn', ids: [it.id], contrast: true }
-            : { kind: 'grade', grade: it.grades[0], ids: [it.id] }
-          : { kind: 'ungraded', ids: [it.id] };
+        : bnd(it)
+          ? it.grades.includes('normal')
+            ? { kind: 'ungraded', ids: [it.id], between: it.grades }
+            : { kind: 'abn', ids: [it.id], between: it.grades }
+          : ok(it)
+            ? it.contrast && it.grades[0] !== 'normal'
+              ? { kind: 'abn', ids: [it.id], contrast: true }
+              : { kind: 'grade', grade: it.grades[0], ids: [it.id] }
+            : { kind: 'ungraded', ids: [it.id] };
     // lead: which single measurement decides when the pair can't be compared: the first measured (LV), or the first graded (RV)
     const pair = (vol, lin, rest, lead) => {
       if (ok(vol) && ok(lin)) {
@@ -482,7 +490,9 @@
       const rounds = anyBands.some(b => b.round !== undefined);
       // entered values keep their own precision; calculated values show the table's precision
       // (one more decimal for continuous cut-offs, so the shown value never contradicts the grade)
-      const d = opts.decimals ?? (opts.how ? (rounds ? p : p + 1) : Math.max(dec(value), p));
+      let d = opts.decimals ?? (opts.how ? (rounds ? p : p + 1) : Math.max(dec(value), p));
+      // Dec 13: a value between two printed ranges is shown with the decimal that puts it there (41.6, not 42)
+      if (res.between) d = Math.max(d, p + 1);
       const item = {
         id,
         label: opts.label || row.label,

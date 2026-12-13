@@ -29,6 +29,25 @@
       if (g === 'normal') return it.hyper ? 'Hyperdynamic' : 'Normal';
       return ADV[g] ? `${ADV[g]} ${kind}` : it.message;
     };
+    // Atul (Dec 13; EchoGuide's own rule): a value between two printed ranges is not rounded into one of them. The engine gives
+    // it both grades (status 'boundary'); a row that rests on it reads "On the boundary – not graded" and names the two.
+    const bnd = it => !!(it && it.status === 'boundary' && it.grades && it.grades.length === 2);
+    const GW = { normal: 'normal', mild: 'mild', moderate: 'moderate', severe: 'severe' };
+    const GO = ['normal', 'mild', 'moderate', 'severe'];
+    const bsaid = gs =>
+      `on the boundary of ${gs
+        .slice()
+        .sort((x, y) => GO.indexOf(x) - GO.indexOf(y))
+        .map(g => GW[g] || g)
+        .join(' and ')}`;
+    const BWORD = 'On the boundary – not graded';
+    // a measurement's result in a few words, for the small text
+    const gw = (it, kind) =>
+      graded(it)
+        ? word(it, kind).toLowerCase()
+        : bnd(it)
+          ? bsaid(it.grades)
+          : lc1(it.message || it.warnText || 'not graded').replace(/\.$/, '');
     // the first candidate that has a value; ungraded ones (needs sex, gap, boundary…) are shown as they are
     const pick = cands => {
       for (const [k, id, name] of cands) {
@@ -41,6 +60,13 @@
       const p = pick(cands);
       if (!p) return na(key, label, cands[0][0], need);
       used.add(p.it.id);
+      if (bnd(p.it))
+        return row(key, label, p.k, {
+          tone: p.it.grades.includes('normal') ? 'warn' : 'flag',
+          word: BWORD,
+          between: p.it.grades,
+          detail: `${p.name} ${val(p.it)} (${bsaid(p.it.grades)})`
+        });
       // Atul (Nov 19): with contrast, LVEDV/BSA reads "Normal LV size" or "Dilated LV" against the contrast cut-off, with no grade
       if (graded(p.it) && p.it.contrast)
         return row(key, label, p.k, {
@@ -77,23 +103,36 @@
 
     // two measurements of one chamber that don't give the same grade (the row was written above from the first of them)
     const CH = r.chambers || {};
+    const BCANDS = [
+      ['rv_size', 'rv_3d_edv_i'],
+      ['rv_size', 'rv_basal_i'],
+      ['rv_size', 'rv_basal']
+    ];
     const differ = (key, c, dilated, cands, all, also) => {
       const x = rows.find(y => y.key === key);
-      if (!x || !c || !c.both || c.kind === 'grade' || (c.contrast && c.kind === 'abn')) return;
+      if (!x || !c || !c.both || (c.contrast && c.kind === 'abn')) return;
+      const anyB = c.ids.some(id => cands.concat(BCANDS).some(([k, i]) => i === id && bnd(item(k, id))));
+      if (c.kind === 'grade' && !anyB) return;
+      if (c.kind === 'ungraded' && !c.between) return;
       const said =
         all ||
         cands
-          .filter(([k, id]) => c.ids.includes(id) || ((also || []).includes(id) && graded(item(k, id))))
+          .filter(([k, id]) => c.ids.includes(id) || ((also || []).includes(id) && (graded(item(k, id)) || bnd(item(k, id)))))
           .map(([k, id, n]) => {
             const it = item(k, id);
-            return `${n} ${val(it)} (${it.contrast ? lc1(it.message) : word(it, 'dilated').toLowerCase()})`;
+            return `${n} ${val(it)} (${it.contrast ? lc1(it.message) : gw(it, 'dilated')})`;
           })
           .join(' · ');
+      delete x.between;
       Object.assign(
         x,
-        c.kind === 'abn'
-          ? { tone: 'flag', word: `${dilated} – not graded`, detail: said }
-          : { tone: 'warn', word: 'Not graded – measurements disagree', detail: said }
+        c.kind === 'grade' // one of the two is on a boundary and agrees with the other's grade
+          ? { tone: c.grade, word: c.grade === 'normal' ? 'Normal' : `${ADV[c.grade]} dilated`, detail: said }
+          : c.kind === 'ungraded'
+            ? { tone: 'warn', word: BWORD, between: c.between, detail: said }
+            : c.kind === 'abn'
+              ? { tone: 'flag', word: `${dilated} – not graded`, detail: said }
+              : { tone: 'warn', word: 'Not graded – measurements disagree', detail: said }
       );
       delete x.src;
     };
@@ -127,8 +166,7 @@
           const it = item('lv', id);
           if (!it || used.has(id)) continue;
           used.add(id);
-          const g = graded(it) ? word(it, 'dilated').toLowerCase() : lc1(it.message || it.warnText || 'not graded').replace(/\.$/, '');
-          x.detail += ` · ${n} ${val(it)} (${g})`;
+          x.detail += ` · ${n} ${val(it)} (${gw(it, 'dilated')})`;
         }
         if (!di && !d) x.detail += ' · LVIDd not available';
         if (!ei) x.detail += ' · LVEDV/BSA not available';
@@ -161,6 +199,7 @@
       else {
         walls.forEach(x => used.add(x.it.id));
         const g = walls.filter(x => graded(x.it));
+        const bw = walls.filter(x => bnd(x.it)); // Dec 13: a wall between two printed ranges
         const worst = g.sort((a, b) => RANK[b.it.grades[0]] - RANK[a.it.grades[0]])[0];
         const geo = item('lvgeo', 'geometry');
         if (geo) used.add('geometry');
@@ -169,12 +208,12 @@
         const gm = geo && graded(geo) ? geo.message : '',
           rwt = item('lvgeo', 'rwt'),
           mi = item('lv', 'lvmass_lin_i');
-        const walls_ = walls.map(x => `${x.n} ${val(x.it)}`).join(', ');
+        const walls_ = walls.map(x => `${x.n} ${val(x.it)}${bnd(x.it) ? ` (${bsaid(x.it.grades)})` : ''}`).join(', ');
         // Atul (Dec 10): the small text names the LV mass index and the RWT with what each is, in place of "normal geometry"
         // ("LVMI 80 g/m² (normal) · RWT 0.38 (normal)"); the grades are the engine's (LV mass index table, RWT >0.42)
         const mirwt = [
           mi &&
-            `LVMI ${val(mi)} (${graded(mi) ? word(mi, 'increased').toLowerCase() : lc1(mi.message || mi.warnText || 'not graded').replace(/ ?[(;.].*$/, '')})`,
+            `LVMI ${val(mi)} (${graded(mi) ? word(mi, 'increased').toLowerCase() : bnd(mi) ? bsaid(mi.grades) : lc1(mi.message || mi.warnText || 'not graded').replace(/ ?[(;.].*$/, '')})`,
           rwt && `RWT ${rwt.shown} (${graded(rwt) ? (rwt.grades[0] === 'normal' ? 'normal' : 'increased') : 'not graded'})`
         ]
           .filter(Boolean)
@@ -201,7 +240,16 @@
             word: 'Increased linear wall dimensions, normal LV mass index and RWT',
             detail: walls_ + ' (above the normal wall range)' + mirwt
           });
-        else if (worst)
+        // a wall on a boundary, and no other wall graded beyond what it could be: the row is on the boundary too
+        else if (bw.length && (!worst || bw.some(x => RANK[x.it.grades[1]] > RANK[wg]))) {
+          const top = bw.slice().sort((a, b) => RANK[b.it.grades[1]] - RANK[a.it.grades[1]])[0].it.grades;
+          row('lv_wall', 'LV wall thickness', 'lv', {
+            tone: top.includes('normal') ? 'warn' : 'flag',
+            word: BWORD,
+            between: top,
+            detail: walls_ + mirwt
+          });
+        } else if (worst)
           row('lv_wall', 'LV wall thickness', 'lv', {
             tone: worst.it.grades[0],
             word: word(worst.it, 'increased'),
@@ -246,8 +294,8 @@
       ]
         .map(([id, n]) => ({ it: item('rv_size', id), n }))
         .filter(x => x.it);
-      const lead = C.find(x => graded(x.it)),
-        g = x => (graded(x.it) ? word(x.it, 'dilated').toLowerCase() : 'not graded');
+      const lead = C.find(x => graded(x.it) || bnd(x.it)),
+        g = x => (graded(x.it) || bnd(x.it) ? gw(x.it, 'dilated') : 'not graded');
       const shown = C.filter(x => x.it.id !== 'rv_mid' || (lead && lead.it.id === 'rv_mid'));
       C.forEach(x => used.add(x.it.id));
       if (!C.length) na('rv_size', 'RV size', 'rv_size', 'Needs RV basal diameter (with height and weight for the index), or 3D RV volume');
@@ -255,6 +303,13 @@
         row('rv_size', 'RV size', 'rv_size', {
           tone: 'warn',
           word: 'Not graded',
+          detail: shown.map(x => `${x.n} ${val(x.it)} (${g(x)})`).join(' · ')
+        });
+      else if (bnd(lead.it))
+        row('rv_size', 'RV size', 'rv_size', {
+          tone: lead.it.grades.includes('normal') ? 'warn' : 'flag',
+          word: BWORD,
+          between: lead.it.grades,
           detail: shown.map(x => `${x.n} ${val(x.it)} (${g(x)})`).join(' · ')
         });
       else
@@ -390,7 +445,10 @@
           continue;
         }
         if (graded(v) && SIG(v.grades[0])) sig.push({ g, v, t: v.grades[0], txt: msg });
-        else if (v.lean && /^(Consider|Favours) (moderate|severe)/i.test(msg))
+        else if (
+          (v.lean && /^(Consider|Favours) (moderate|severe)/i.test(msg)) ||
+          (v.lean && /^Consider (classical|paradoxical) low-flow, low-gradient severe AS/.test(msg))
+        )
           sig.push({ g, v, t: /severe/i.test(msg) ? 'severe' : 'moderate', txt: msg });
         else if (/disagree|discordant|no majority|clinical judgement/i.test(msg + ' ' + (v.how || ''))) review.push({ g, txt: msg });
         else if (graded(v) || v.lean)

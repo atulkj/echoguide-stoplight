@@ -5,7 +5,7 @@
    - the Stoplight is a findings table: one row per finding, the report's own words beside the calculator's result; a row opens to
      show the measurements behind the result and Change statement / Change grade (the same fixed code as the physician page);
    - once a report is in, the left panel folds into a one-line strip;
-   - a review bar fixed to the bottom (status, flagged items left, Previous / Next, Mark as reviewed, Approve) with keys J K R A;
+   - a review bar fixed to the bottom (status, flagged items left, Previous / Next, Accept as written, Approve) with keys J K R A;
    Nothing here grades or reads anything: every word comes from calc/stoplight.js, calc/summary.js and the engine. */
 (function () {
   'use strict';
@@ -195,7 +195,7 @@
         x.resolved
           ? `<button type="button" class="vbtn" data-unresolve="${esc(x.sig)}">Undo reviewed</button>`
           : isFlag(x)
-            ? `<button type="button" class="vbtn" data-resolve="${esc(x.sig)}" title="You've looked at this and the text stands: it turns green">Mark as reviewed<kbd>R</kbd></button>`
+            ? `<button type="button" class="vbtn" data-resolve="${esc(x.sig)}" title="You've looked at this and the text stands: it turns green">Accept as written<kbd>R</kbd></button>`
             : '',
         x.chg && !S.stale
           ? `<button type="button" class="vbtn" data-unfix="${x.chg.start}" title="Puts back what the report said">Undo my edit</button>`
@@ -273,7 +273,7 @@
             ? '✓ Every flagged item is reviewed or graded by you'
             : '✓ Nothing flagged';
       const nav = on
-        ? `<button type="button" class="vbtn" data-wsprev${nf ? '' : ' disabled'}>Previous<kbd>K</kbd></button><button type="button" class="vbtn${nf ? ' primary' : ''}" data-wsnext${nf ? '' : ' disabled'}>Next flagged item<kbd>J</kbd></button><button type="button" class="vbtn" data-wsrev${open && isFlag(open) ? '' : ' disabled'}>Mark as reviewed<kbd>R</kbd></button>`
+        ? `<button type="button" class="vbtn" data-wsprev${nf ? '' : ' disabled'}>Previous<kbd>K</kbd></button><button type="button" class="vbtn${nf ? ' primary' : ''}" data-wsnext${nf ? '' : ' disabled'}>Next flagged item<kbd>J</kbd></button><button type="button" class="vbtn" data-wsrev${open && isFlag(open) ? '' : ' disabled'}>Accept as written<kbd>R</kbd></button>`
         : `<button type="button" class="vbtn primary" data-tab="stoplight">Findings →</button>`;
       const end =
         !t || S.stale

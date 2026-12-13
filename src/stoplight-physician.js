@@ -368,7 +368,7 @@
     const confirmBox = (n, unread) =>
       !S.confirm
         ? ''
-        : `<div class="confirm">${[n.red ? `${n.red} red item${n.red === 1 ? ' hasn\u2019t' : 's haven\u2019t'} been marked as reviewed` : '', unread.length ? `${unread.length} sentence${unread.length === 1 ? ' wasn\u2019t' : 's weren\u2019t'} read or matched` : ''].filter(Boolean).join(', and ')}. Approve the text anyway? <button type="button" class="vbtn" data-approve-yes>Approve anyway</button>${unread.length && window.EchoSLWorkspace ? '<button type="button" class="vbtn" data-approve-unread>Check unread sentences</button>' : ''}<button type="button" class="linkbtn" data-approve-no>Cancel</button></div>`;
+        : `<div class="confirm">${[n.red ? `${n.red} red item${n.red === 1 ? ' hasn\u2019t' : 's haven\u2019t'} been accepted as written` : '', unread.length ? `${unread.length} sentence${unread.length === 1 ? ' wasn\u2019t' : 's weren\u2019t'} read or matched` : ''].filter(Boolean).join(', and ')}. Approve the text anyway? <button type="button" class="vbtn" data-approve-yes>Approve anyway</button>${unread.length && window.EchoSLWorkspace ? '<button type="button" class="vbtn" data-approve-unread>Check unread sentences</button>' : ''}<button type="button" class="linkbtn" data-approve-no>Cancel</button></div>`;
     function afterRender() {
       if (S.tab === 'summary' && S.approved) {
         const ta = $('#slImp');

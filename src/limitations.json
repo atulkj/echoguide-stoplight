@@ -77,8 +77,8 @@
    "id": "C8",
    "kind": "own",
    "area": "Left ventricle",
-   "title": "Values that round into the next printed range",
-   "text": "On the LV and LA tables an open-ended cell such as \"over 48\" starts at the next printed step, so a value that rounds into the printed range beside it takes that grade (LAVI 48.4 is moderate). Rows printed with ≤ or ≥ signs, and all valve values, are compared exactly.",
+   "title": "Values at the edge of a printed range",
+   "text": "The LV and LA tables print whole-number ranges with a gap between them (mild 35–41, moderate 42–48). A value that falls in the gap is not rounded into a grade: see C43. A value just outside the first or last printed range (below the normal range's lower limit) is still rounded to the printed step. Rows printed with ≤ or ≥ signs that leave a gap (TR velocity 3.1 to 3.2, RVSP 34 to 35) are still rounded to the printed step, and valve values are compared exactly.",
    "src": "ASE/EACVI 2015 chamber quantification (ranges printed as whole numbers)"
   },
   {
@@ -166,7 +166,7 @@
    "kind": "own",
    "area": "Valves",
    "title": "One measurement alone gives \"Consider\", not a grade (stenosis)",
-   "text": "For aortic and mitral stenosis a single value with nothing disagreeing reads \"Consider mild\" (or moderate, severe). Aortic stenosis needs at least two parameters that agree. Regurgitation is not graded at all (C38).",
+   "text": "For mitral stenosis a single value with nothing disagreeing reads \"Consider mild\" (or moderate, severe). Aortic stenosis has its own rule (C39). Regurgitation is not graded at all (C38).",
    "src": "ASE valve guidelines (give no minimum number of parameters)"
   },
   {
@@ -174,7 +174,7 @@
    "kind": "own",
    "area": "Valves",
    "title": "When valve findings disagree, no grade is given",
-   "text": "Stenosis parameters that point to different grades read \"findings disagree\", with the values listed and a link to the table. Regurgitation findings in different ranges read \"findings in different ranges\" (C38). EchoGuide does not pick a side.",
+   "text": "Stenosis parameters that point to different grades read \"findings disagree\", with the values listed and a link to the table. Aortic stenosis with a velocity or gradient follows C39 instead. Regurgitation findings in different ranges read \"findings in different ranges\" (C38). EchoGuide does not pick a side.",
    "src": "ASE valve regurgitation flowcharts"
   },
   {
@@ -198,7 +198,7 @@
    "kind": "own",
    "area": "Valves",
    "title": "The ESC/EACTS aortic stenosis row is shown beside the ASE grade",
-   "text": "For suspected aortic stenosis a second row applies the ESC/EACTS 2025 flowchart. Steps that need information echo cannot give read \"Consider\". The ASE grade is the one Echo Stoplight compares with the report text.",
+   "text": "For suspected aortic stenosis a second row applies the ESC/EACTS 2025 flowchart. Steps that need information echo cannot give read \"Consider\". Its low-gradient side also gives the main aortic stenosis result when velocity and gradient are not severe and the valve area is small (C40).",
    "src": "ESC/EACTS 2025 valvular heart disease guideline, aortic stenosis flowchart (CC BY 4.0)"
   },
   {
@@ -400,6 +400,46 @@
    "title": "Tested, not clinically validated",
    "text": "The grading is checked by EchoGuide's own tests: every flowchart combination, an independent check of each cut-off, and hand-worked cases. It has not been validated in a clinical study, and it has not been reviewed or licensed by Health Canada.",
    "src": ""
+  },
+  {
+   "id": "C39",
+   "kind": "own",
+   "area": "Valves",
+   "title": "Aortic stenosis: peak velocity or mean gradient decides",
+   "text": "The aortic stenosis grade is the higher column of peak velocity and mean gradient, and one of them is enough: a peak velocity of 4.0 m/s or more, or a mean gradient of 40 mmHg or more, reads severe. The exact values 4.0 m/s and 40 mmHg, printed in two columns, take the higher one. A valve area or velocity ratio in a higher column does not change the grade and is named in a note. Without a velocity or gradient, a grade still needs two parameters that agree. The table itself gives no rule for combining its rows.",
+   "src": "2017 EACVI/ASE aortic stenosis update, Table 3 (the ranges); the combining rule is EchoGuide's"
+  },
+  {
+   "id": "C40",
+   "kind": "own",
+   "area": "Valves",
+   "title": "Low-gradient aortic stenosis follows the ESC/EACTS flowchart",
+   "text": "When peak velocity and mean gradient are not severe and the AVA is 1 cm² or less, or the indexed AVA 0.6 cm²/m² or less, the result follows the low-gradient side of the ESC/EACTS 2025 flowchart: a stroke volume index above 35 mL/m² reads \"Normal-flow, low-gradient AS (severe AS less likely)\"; 35 or less with an LVEF of 50% or more reads \"Consider paradoxical low-flow, low-gradient severe AS\", and below 50% \"Consider classical low-flow, low-gradient severe AS (or pseudo-severe AS)\". Without the stroke volume index or LVEF it is not graded. The flowchart's own first step asks for velocity and gradient both to be severe; EchoGuide calls severe on either one (C39). Its later steps (calcium score, dobutamine stress) are outside the measurements.",
+   "src": "ESC/EACTS 2025 valvular heart disease guideline, aortic stenosis flowchart (CC BY 4.0)"
+  },
+  {
+   "id": "C41",
+   "kind": "own",
+   "area": "Valves",
+   "title": "The native stenosis table is not applied to a prosthetic valve",
+   "text": "When the report text states an aortic or mitral prosthesis, or a prosthetic valve measurement of that valve is entered, the native-valve aortic or mitral stenosis table is not applied to that valve's numbers, and no stenosis sentence is asked for in the text. Echo Stoplight says so under the vitals row, with \"Not the case\" to undo it. A prosthesis is graded only from its own prosthetic-valve measurements.",
+   "src": "EchoGuide"
+  },
+  {
+   "id": "C42",
+   "kind": "own",
+   "area": "Report text check",
+   "title": "Whole-study and all-valve statements are never green",
+   "text": "A statement about the whole study (\"Normal echocardiogram\") or about all the valves (\"No significant valve disease\") is read but not confirmed: measurements alone cannot verify it, so it is shown grey, \"no measurement to compare\", and never green. It is still red or yellow when a measurement entered contradicts it or a valve could not be graded.",
+   "src": "EchoGuide"
+  },
+  {
+   "id": "C43",
+   "kind": "own",
+   "area": "General",
+   "title": "A value between two printed ranges is on the boundary",
+   "text": "On the LV and LA tables a value that falls between two printed ranges (LAVI 41.6 between mild 35–41 and moderate 42–48; LVEF 40.4 between moderate and mild) reads \"On the boundary\" with both grades named, and is not given either grade. An open-ended cell such as \"over 48\" is treated the same way for its first step (LAVI 48.4 is on the boundary of moderate and severe). In the Simplified analysis the row reads \"On the boundary – not graded\"; when a second measurement of the same chamber gives one of the two grades, that grade is used. In Echo Stoplight either grade in the text agrees.",
+   "src": "ASE/EACVI 2015 chamber quantification (ranges printed as whole numbers; the tables do not say how to read a value between them)"
   }
  ]
 }

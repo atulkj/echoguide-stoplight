@@ -120,7 +120,11 @@ expect('RV function: abnormal FAC against a normal TAPSE', { tapse: 2.2, rv_fac:
 expect('RV function: 3D RVEF alone does not decide', { rv_3d_ef: 30 }, 'rv_fn', 'na', 'Not assessed', /Needs TAPSE, S′ or FAC · Also measured/);
 expect('LVEF above the range → Hyperdynamic', { lvef: 76 }, 'lv_fn', 'normal', 'Hyperdynamic', /EchoGuide’s own word/);
 // atria
-expect('LA from LAVI', { ...BODY, lav: 82 }, 'la_size', 'moderate', 'Moderately enlarged', /^LAVI/);
+expect('LA from LAVI', { ...BODY, lav: 86 }, 'la_size', 'moderate', 'Moderately enlarged', /^LAVI/);
+// Dec 13: a value between two printed ranges is not rounded: the row is on the boundary
+expect('LA: LAVI between mild and moderate', { ...BODY, lav: 82 }, 'la_size', 'flag', 'On the boundary – not graded', /^LAVI 41\.\d mL\/m² \(on the boundary of mild and moderate\)/);
+expect('LA: LAVI between normal and mild', { lavi: 34.4 }, 'la_size', 'warn', 'On the boundary – not graded', /on the boundary of normal and mild/);
+expect('LV function: LVEF between moderate and mild', { lvef: 40.4 }, 'lv_fn', 'flag', 'On the boundary – not graded', /LVEF 40\.4 % \(on the boundary of mild and moderate\)/);
 expect('LA volume without body size → not assessed, says why', { lav: 82 }, 'la_size', 'na', 'Not assessed', /add height and weight/);
 expect('RA from RAVI first', { ...BODY, rav: 70, ra_minor: 3.5 }, 'ra_size', 'mild', 'Mildly enlarged', /^RAVI \(disks\)/);
 expect('RA falls back to minor dimension', { ra_minor: 5.0 }, 'ra_size', 'moderate', 'Moderately enlarged', /RA minor dimension 5.0/);
@@ -185,14 +189,15 @@ expect('LAVI 9 → check the measurement', { lavi: 9 }, 'la_size', 'warn', 'Not 
 expect('LAVI 36 still mildly dilated', { lavi: 36 }, 'la_size', 'mild', 'Mildly');
 
 // Dec 2, 2026 (calculator review): "None moderate or more" only when every valve entered was graded below moderate
-expect('AV peak velocity 4.5 alone is not "none"', { av_vmax: 4.5 }, 'valves', 'warn', 'Not graded: not enough information', /Aortic stenosis \(peak velocity 4\.5 m\/s: severe\)/);
+expect('AVA 0.8 alone is not "none"', { ava: 0.8 }, 'valves', 'warn', 'Not graded: not enough information', /Aortic stenosis \(AVA 0\.8 cm²: severe\)/);
+expect('AV peak velocity 4.5 alone is severe AS (Atul, Dec 13)', { av_vmax: 4.5 }, 'valves', 'severe', 'Severe AS');
 expect('AVA 0.7 alone', { ava: 0.7 }, 'valves', 'warn', 'Not graded: not enough information', /AVA 0\.7 cm²: severe/);
 expect('prosthetic AV 4.5 m/s, flowchart incomplete', { pav_vmax: 4.5 }, 'valves', 'warn', 'Not graded: not enough information', /Prosthetic aortic valve \(peak velocity 4\.5 m\/s/);
 expect('MR vena contracta 0.8 alone', { mr_vcw: 0.8 }, 'valves', 'flag', 'Mitral regurgitation: 1 finding in the severe range (not graded)');
 expect('severe patient–prosthesis mismatch is listed', { pav_eoai: 0.5, bmi: 25 }, 'valves', 'severe', 'Severe PPM', null);
 expect('mild-column AS still reads none', { av_vmax: 2.0, av_meangrad: 8 }, 'valves', 'normal', 'No moderate or more aortic stenosis', /Valves assessed: aortic/);
 expect('normal prosthetic AV still reads none', { pav_vmax: 2.4, pav_meangrad: 12, pav_dvi: 0.5 }, 'valves', 'normal', 'No moderate or more prosthetic aortic valve stenosis', null);
-expect('a graded valve plus an ungraded one', { av_vmax: 4.5, mr_eroa: 0.45, mr_rvol: 65 }, 'valves', 'flag', 'Mitral regurgitation: 2 findings in the severe range (not graded)', /Not graded \(not enough information\): Aortic stenosis/);
+expect('a graded valve plus an ungraded one', { ava: 0.8, mr_eroa: 0.45, mr_rvol: 65 }, 'valves', 'flag', 'Mitral regurgitation: 2 findings in the severe range (not graded)', /Not graded \(not enough information\): Aortic stenosis/);
 
 console.log(fail ? `${fail} of ${n} summary checks FAILED` : `all ${n} summary checks pass`);
 process.exit(fail ? 1 : 0);

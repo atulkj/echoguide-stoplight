@@ -70,7 +70,7 @@
       el: q('#slRes [data-rlopen]'),
       t: '5. Review each flagged item',
       b: () =>
-        'This button lists the flagged items; clicking a coloured sentence shows the same for that sentence. If the text stands, press Mark as reviewed. If it needs changing, Change statement lets you pick a proposed wording or type your own, and the item is checked again at once. Sentences you change are listed ' +
+        'This button lists the flagged items; clicking a coloured sentence shows the same for that sentence. If the text stands, press Accept as written. If it needs changing, Change statement lets you pick a proposed wording or type your own, and the item is checked again at once. Sentences you change are listed ' +
         (P() ? 'with the summary statements' : 'under the Stoplight') +
         ', section by section, to copy into your report. Nothing here changes your report.'
     },
@@ -171,7 +171,7 @@
       on: wsOn('stoplight', false, false, false, true),
       el: q('#slRes .wsx'),
       t: '4. Open a row',
-      b: 'Click a row to open it. What you can do: Change statement (pick a proposed wording, choose a different grade, or type your own), Mark as reviewed if the text stands, or Remove statement. The row is checked again at once. Under them, the ASE table and the measurements behind the result. A section with no measurement to compare is folded: click its title to open it. Nothing here changes your report.'
+      b: 'Click a row to open it. What you can do: Change statement (pick a proposed wording, choose a different grade, or type your own), Accept as written if the text stands, or Remove statement. The row is checked again at once. Under them, the ASE table and the measurements behind the result. A section with no measurement to compare is folded: click its title to open it. Nothing here changes your report.'
     },
     {
       on: wsOn('stoplight', false, false, false, true),
@@ -183,7 +183,7 @@
       on: wsOn('stoplight'),
       el: q('#slWsBar'),
       t: '5. The review bar',
-      b: 'Under the tabs: how many flagged items are left, Previous and Next flagged item, and Mark as reviewed. With a keyboard: J next, K previous, R reviewed, A approve. When the text is right, Approve text opens the summary statements. The tour approves the sample for you on Next.'
+      b: 'Under the tabs: how many flagged items are left, Previous and Next flagged item, and Accept as written. With a keyboard: J next, K previous, R accept, A approve. When the text is right, Approve text opens the summary statements. The tour approves the sample for you on Next.'
     },
     {
       on: wsOn('summary', true, true),

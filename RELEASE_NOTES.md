@@ -1,9 +1,15 @@
-# Echo Stoplight beta 2026-12-13c
+# Echo Stoplight beta 2026-12-13e
 
 > Echo Stoplight is a reference calculator and consistency check for health professionals trained in echocardiography. A grade is the published criteria applied to the numbers entered, not a diagnosis. It does not replace clinical judgement; the reporting physician remains responsible for the report. Not reviewed or licensed by Health Canada. Use it with patient reports only as your institution permits, and never enter patient identifiers.
 
 ## What's new
 
+- A chamber measurement between two printed ranges is no longer rounded into a grade (EchoGuide's own rule, labelled). On the LV and LA tables it reads "On the boundary" with both grades named: LAVI 41.6 mL/m² is on the boundary of mild and moderate. The Simplified row reads "On the boundary – not graded" unless a second measurement of the chamber gives one of the two grades. In Echo Stoplight either grade in the text agrees. Rows printed with ≤ or ≥ signs (TR velocity, RVSP) are unchanged.
+- Aortic stenosis: the higher column of peak velocity and mean gradient decides, and one of them is enough (a peak velocity of 4.0 m/s or more, or a mean gradient of 40 mmHg or more, reads severe). A valve area or velocity ratio in a higher column is named in a note. When velocity and gradient are not severe and the AVA is 1 cm² or less, or the indexed AVA 0.6 cm²/m² or less, the result follows the ESC/EACTS 2025 flowchart's low-gradient side: stroke volume index 35 mL/m², then LVEF 50%. EchoGuide's own rules, labelled in the result.
+- When the report text states an aortic or mitral prosthesis, or a prosthetic valve measurement is entered, the native-valve stenosis table is not applied to that valve. Echo Stoplight says so under the vitals row, with "Not the case" to undo it.
+- "Normal echocardiogram" and "No significant valve disease" are never green: measurements alone cannot confirm them. They are grey (no measurement to compare) unless a measurement entered contradicts them.
+- The "Mark as reviewed" button now reads "Accept as written". It works the same: the item turns green and Undo puts it back.
+- When the measurements box changes after a check, the results say they are out of date until Check report is pressed again. Pasting a whole new report over the old one clears the last results and the Male/Female and de-identified choices.
 - Regurgitation is described, never graded (EchoGuide's own rule). The flowcharts start with criteria seen on the images, so the result says how many findings fall in the mild, moderate or severe range and lists them, with no overall grade. In Echo Stoplight a regurgitation grade in the text that differs from that range is yellow, never red.
 - LV size: LVEDV/BSA and the LV diastolic diameter must give the same grade when both are measured. The diameter is compared as its BSA index (LVIDd/BSA) when BSA is known, the same as the RV basal diameter; the plain LVIDd is shown beside it and decides only without a BSA. Both dilated with different grades reads "Dilated LV – not graded"; one normal and one dilated reads "Not graded – measurements disagree". Detailed analysis explains it. An LVEDV that is not indexed decides only when neither of the others is available. EchoGuide's own rules, labelled in the result.
 - RV size: the same rule for the 3D RV volume index and the basal diameter. RA size: the RA volume index decides; other RA measurements are shown beside it.
@@ -37,4 +43,4 @@ gh attestation verify echo-stoplight.html -R atulkj/echoguide-stoplight
 - The ASE figures are not included. Each "ASE table" button opens an EchoGuide reference card: the values the calculator grades with, typed from the published table or flowchart, with a link to the guideline.
 - A downloaded copy does not update itself. New versions are published here.
 
-Built from commit `acd37bf593284c8b04f774dad6c4a768d8656335` of EchoGuide's main repository. Apache License 2.0, provided "as is", without warranty. Credits in NOTICE. Feedback: echoguide.feedback@gmail.com (never send patient information).
+Built from commit `706395b48a0e0076f57be827f9481b927f9ab42d` of EchoGuide's main repository. Apache License 2.0, provided "as is", without warranty. Credits in NOTICE. Feedback: echoguide.feedback@gmail.com (never send patient information).

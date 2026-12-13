@@ -40,8 +40,8 @@ VALVES = [
    r("avai", "Indexed AVA", "cm²/m²", [("mild", ">0.85"), ("moderate", "0.60–0.85"), ("severe", "<0.6")]),
    r("av_vr", "Velocity ratio", "", [("mild", "> 0.50", ">0.50"), ("moderate", "0.25–0.50"), ("severe", "<0.25")]),
       ],
-      notes=["The AS table has no flowchart: an overall grade is given only when at least two parameters agree; otherwise the findings are summarised without a grade."],
-      issue="Peak velocity 4.0 m/s and mean gradient 40 mmHg are printed in both moderate and severe, so those exact values are reported as on the boundary. Velocity ratio uses the VTI ratio (DVI) if LVOT and AV VTI are given, otherwise LVOT/AV peak velocity."),
+      notes=["The AS table has no flowchart. EchoGuide’s own rule: the higher column of peak velocity and mean gradient decides, and one of them is enough. When they are not severe and the AVA is ≤1 cm² or the indexed AVA ≤0.6 cm²/m², the ESC/EACTS 2025 flowchart’s low-gradient side is followed (SVi ≤35 mL/m², then LVEF ≥50%). Without a velocity or gradient, a grade needs at least two parameters that agree."],
+      issue="Peak velocity 4.0 m/s and mean gradient 40 mmHg are printed in both moderate and severe; for the overall grade the higher column (severe, printed ≥) is used. Velocity ratio uses the VTI ratio (DVI) if LVOT and AV VTI are given, otherwise LVOT/AV peak velocity."),
 
  dict(id="ar", title="Aortic regurgitation", topic="aortic-regurgitation", img=0, img_table=1, guideline=ASE17_REG,
       src_title="Algorithm (chronic AR by Doppler) and Table 11 · Grading the severity of chronic AR",

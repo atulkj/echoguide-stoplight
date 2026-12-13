@@ -140,6 +140,8 @@
       const x = row(k);
       if (!x || x.tone === 'na') return null;
       const o = { word: x.word, detail: x.detail, group: x.group, k };
+      // Atul (Dec 13): a measurement between two printed ranges is on the boundary of both: either grade in the text agrees
+      if (x.between) return Object.assign(o, { set: x.between.map(g => RANK[g]), between: true });
       if (x.tone === 'warn') return Object.assign(o, { unclear: true }, extra ? extra(x) : {});
       if (x.tone === 'flag' && /^(Dilated LV$|Dilated [LR]V – not graded|Reduced RV function)/.test(x.word))
         return Object.assign(o, { any: true }); // dilated or reduced with no grade (contrast cut-off; two measurements with different grades)
@@ -391,6 +393,19 @@
     if (m.set) {
       // e.g. AS "mild column, which includes normal valves"
       const d = tAny ? 0 : Math.max(0, Math.min(...m.set.map(s => Math.abs((t === 0.25 ? 0.5 : t) - s))) - (t === 0.25 ? 0.5 : 0));
+      if (m.between && tAny && m.set.includes(0))
+        return { c: 'yellow', why: 'The text says abnormal with no grade; the measurement is on the boundary of normal and mild.' };
+      if (m.between)
+        return d === 0
+          ? {
+              c: 'green',
+              why: tAny
+                ? 'Agrees: the text gives no grade, and the measurement is on the boundary of two abnormal grades.'
+                : 'Agrees: the measurement is on the boundary of two grades, and the text gives one of them.'
+            }
+          : d <= 1
+            ? { c: 'yellow', why: 'One grade apart from the boundary the measurement is on.' }
+            : { c: 'red', why: 'Two or more grades apart.' };
       return d === 0
         ? { c: 'green', why: 'Agrees (the calculator groups normal and mild together here).' }
         : d <= 1
@@ -823,8 +838,9 @@
           key: 'global',
           d: 'global',
           label: 'Whole study',
-          c: 'green',
-          why: 'No abnormal result in the measurements.',
+          // Atul, Dec 13, 2026: never green: measurements alone can't confirm a normal study; it is a statement without a measurement
+          c: 'grey',
+          why: 'A statement about the whole study: measurements alone cannot confirm it. No abnormal result among the measurements entered.',
           said: [ref(st)]
         });
       for (const b of bad)
@@ -846,12 +862,13 @@
           key: 'valves_all',
           d: 'valves_all',
           label: 'All valves',
-          c: unc.length ? 'yellow' : 'green',
+          // Atul, Dec 13, 2026: never green ("measurements alone can never verify"): grey, a statement without a measurement
+          c: unc.length ? 'yellow' : 'grey',
           why: unc.length
-            ? `Agrees, but the calculator couldn't grade: ${unc.map(([, m]) => m.title).join(', ')}.`
+            ? `The calculator couldn't grade: ${unc.map(([, m]) => m.title).join(', ')}.`
             : Object.keys(M.valve).length
-              ? 'No valve graded moderate or more.'
-              : 'No valve measurements to compare with.',
+              ? 'A statement about all the valves: measurements alone cannot confirm it. No valve graded moderate or more among the measurements entered.'
+              : 'A statement about all the valves: there are no valve measurements to compare with.',
           said: [ref(st)]
         });
       for (const b of bad)
@@ -888,7 +905,13 @@
           const mentioned = statements.some(
             s => s.d === 'valve' && (VKEY[`${s.valve}:${s.lesion}`] === x.vk || PKEY[`${s.valve}:${s.lesion}`] === x.vk)
           );
-          if (!mentioned)
+          // a prosthesis stated in the text: the native-valve stenosis table doesn't apply, so its grade isn't "missing"
+          const prosth =
+            (x.vk === 'as' || x.vk === 'ms') &&
+            statements.some(
+              s => s.d === 'valve' && s.lesion === 'prosthesis' && s.valve === (x.vk === 'as' ? 'aortic' : 'mitral') && s.v !== 'none'
+            );
+          if (!mentioned && !prosth)
             add({
               key: 'valve:' + x.vk,
               d: 'valve',
