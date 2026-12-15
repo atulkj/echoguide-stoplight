@@ -179,6 +179,17 @@
       hitN = hits.length,
       notAvail = m.filter(x => x[0] === null).map(x => x[3]);
     const present = v1 === true ? hitN >= 1 : hitN >= 2;
+    // the path through the chart as data, for the reference card (Dec 15): the same facts the sentences below are written from
+    const trace = {
+      step1: { reduced: v1, why: why1 },
+      step2: { present: hits.map(x => x[2]), normal: known.filter(x => !x[1](x[0])).map(x => x[3]), na: notAvail },
+      screen: null, // 'positive' | 'not_present' | 'not_assessed'
+      vars: null, // the three grading variables, once the grading chart is applied
+      row: null, // 'all_normal' | 'e_only' | 'other' | 'three'
+      markers: null, // the LAP markers box, when the path goes through it
+      lap: null,
+      grade: null
+    };
     const rule =
       v1 === true
         ? 'e′ reduced, so present with ≥1 Step 2 marker'
@@ -207,6 +218,7 @@
           : known.length
             ? null
             : 'e′ is reduced, but none of the Step 2 markers (average E/e′, LARS, E/A, LAVI) was measured';
+    trace.screen = lacking ? 'not_assessed' : present ? 'positive' : 'not_present';
     if (lacking) show('dd_screen', 'Step 1–2: diastolic dysfunction present?', { shown: 'Not assessed', status: 'warn', how: sHow });
     else
       show('dd_screen', 'Step 1–2: diastolic dysfunction present?', {
@@ -279,7 +291,8 @@
               grade: GE(EA, c.ea_high) ? 'Grade 3' : 'Grade 2',
               path: path + ` → E/A ${sh(EA, c.ea_high)} ${GE(EA, c.ea_high) ? '≥' : '<'} ${c.ea_high}`
             };
-      const purple = path =>
+      const purple = path => Object.assign(purple0(path), { viaMarkers: true });
+      const purple0 = path =>
         lapMark === null
           ? {
               lap: null,
@@ -328,6 +341,7 @@
               ? {
                   lap: 'Normal',
                   grade: 'Grade 1',
+                  viaMarkers: true,
                   path: `Reduced e′ only; E/A not available, but both E/A branches give Grade 1 (no LAP marker: ${lapHow})`
                 }
               : { lap: null, grade: null, why: 'Reduced e′ only; E/A not available, so the chart can\u2019t be followed past this point' };
@@ -336,6 +350,18 @@
             ? { lap: 'Normal', grade: 'Grade 1', path: `Reduced e′ only → E/A ${sh(EA, c.ea_low)} ≤${c.ea_low}` }
             : purple(`Reduced e′ only → E/A ${sh(EA, c.ea_low)} >${c.ea_low}`);
       } else res = purple(n === 2 ? 'Two abnormal' : b ? 'Increased E/e′ only' : 'Increased TR/PASP only');
+      Object.assign(trace, {
+        vars: [
+          { met: v1, why: why1 },
+          { met: v2, why: why2 },
+          { met: v3, why: why3 }
+        ],
+        row: n === 0 ? (v1 === null ? null : 'all_normal') : n === 3 ? 'three' : a && n === 1 ? 'e_only' : 'other',
+        markers: res.viaMarkers ? { present: lapMark, how: lapHow } : null,
+        lap: res.lap || null,
+        grade: res.grade === 'NC' ? null : res.grade || null,
+        ea: EA === null ? null : sh(EA, c.ea_high)
+      });
       const pre = 'Step 1–2 screen positive → grading chart: ';
       if (res.lap)
         show('dd_lap', 'Left atrial pressure', {
@@ -394,6 +420,8 @@
     );
     // verdict first, then the three variables, then the measured ratios
     const ORDER = ['dd_grade', 'dd_screen', 'dd_lap', 'dd_v1', 'dd_v2', 'dd_v3'];
+    const ddg = out.dia.find(x => x.id === 'dd_grade');
+    if (ddg) ddg.trace = trace;
     out.dia.sort((x, y) => (ORDER.indexOf(x.id) + 1 || 99) - (ORDER.indexOf(y.id) + 1 || 99));
     return note;
   }
@@ -480,6 +508,7 @@
     const done = new Set();
 
     // grade a value against a typed reference row
+    const PLACED = { graded: 1, boundary: 1, pattern: 1 };
     function graded(id, value, opts = {}) {
       const row = rows[id];
       const res = RC.classify(row, sex, value);
@@ -501,6 +530,10 @@
         unit: row.unit,
         status: res.status,
         grades: res.grades,
+        // the printed column(s) the number itself sits in, for the reference card (Dec 15). Unlike grades it is never changed by
+        // one of EchoGuide's own readings below (a small LV read as normal, hyperdynamic, the RA pressure wording), so the card
+        // can't mark a cell the number is not in
+        cell: PLACED[res.status] ? res.grades.slice() : [],
         message: res.message,
         normal: normal
           ? `ASE normal ${normal.printed}${row.unit ? ' ' + row.unit : ''}${row.sex ? (sex === 'M' ? ' (men)' : ' (women)') : ''}`
@@ -649,7 +682,8 @@
           normal: `Mass index ${lvh ? '>' : '≤'}${sex === 'F' ? 95 : 115} g/m² (linear) and RWT ${inc ? '>' : '≤'}0.42`,
           how: `LV mass index ${f(massLinI, 0)} g/m², RWT ${f(rwt, 2)}`,
           derived: true,
-          word: true
+          word: true,
+          quad: { lvh, rwt: inc } // the quadrant of the 2 × 2 figure, for the reference card
         });
       } else if (massLinI !== null && !sex) notes.push('Add sex to classify LV geometry.');
     }
@@ -751,7 +785,8 @@
         message: `${range} mmHg`,
         normal: '',
         how: `IVC ${V.ivc} cm (${small ? '≤2.1' : '>2.1'}), collapse ${V.ivc_collapse}% (${coll ? '>50%' : '≤50%'})`,
-        derived: true
+        derived: true,
+        row: est === 3 ? 0 : est === 8 ? 1 : 2 // the row of the IVC table, for the reference card
       });
       if (rap === null) {
         rap = est;
@@ -1068,6 +1103,16 @@
         calc.mr_rvol = { v: eroa * V.mr_vti, how: `EROA ${f(eroa, 3)} × MR VTI ${V.mr_vti}`, item: 'rvol' };
       }
     } else if (has('pisa_r') || has('alias_v')) notes.push('PISA needs the radius, aliasing velocity and MR peak velocity.');
+    // Dec 15, 2026: the report prints the EROA (Cerebrum code 1035) and the MR VTI but no regurgitant volume:
+    // RVol = EROA × MR VTI (ASE 2017 native valve regurgitation, PISA method), calculated by EchoGuide and labelled so.
+    if (has('mr_eroa') && has('mr_vti') && !has('mr_rvol') && !calc.mr_rvol) {
+      plain('mr', 'rvol', 'Regurgitant volume', V.mr_eroa * V.mr_vti, 'mL', 0, `EROA ${V.mr_eroa} cm² × MR VTI ${V.mr_vti} cm`);
+      calc.mr_rvol = {
+        v: V.mr_eroa * V.mr_vti,
+        how: `Calculated by EchoGuide: EROA ${V.mr_eroa} cm² (as in the report) × MR VTI ${V.mr_vti} cm`,
+        item: 'rvol'
+      };
+    }
 
     // ---------- Diastolic function (ASE 2025 algorithm, typed in refdata.py) ----------
     const diaNotes = diastolic(V, has, out, rules.diastology_2025, { laviVal, laviBad, paspVal, sex, massLinI }) || [];
@@ -1102,7 +1147,7 @@
       if (it) {
         const u = rules.lv_contrast.uln,
           v = it.value;
-        Object.assign(it, { label: 'LV diastolic volume/BSA (contrast)', contrast: true });
+        Object.assign(it, { label: 'LV diastolic volume/BSA (contrast)', contrast: true, cell: [] }); // not placed in the table's columns
         if (sex) {
           const dil = v >= u[sex] - 1e-9; // Atul (Nov 19): the cut-off itself counts as dilated, to be cautious
           Object.assign(it, {
@@ -1220,6 +1265,7 @@
           message: '',
           word: undefined,
           excluded: ex.map(x => x.id),
+          trace: { excluded: names },
           how:
             `The ASE 2025 diastolic algorithm (Figure 3) is not applied in ${list}, so no grade or LA pressure estimate is given from it: clinical judgement required.` +
             (from ? ` From the measurements: ${from}.` : '') +

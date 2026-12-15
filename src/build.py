@@ -28,8 +28,11 @@ LINK_FIX = {
     "tricuspid-stenosis": "https://www.asecho.org/wp-content/uploads/2014/05/2009_Echo-Assessment-of-Valve-Stenosis.pdf",
 }
 # Version shown on the About page, the Stoplight footer and in copied reading details. Change it with each deploy.
-VERSION = "beta 2026-12-13e"
+VERSION = "beta 2026-12-15c"
 WHATS_NEW = [
+    "In the Echo Stoplight download, a reference card opened from Detailed analysis shows this study on it: each value beside its row with the printed range it is in marked, a value between two ranges marked across both, the criteria of a regurgitation flowchart marked met, not met or not available, the steps of the diastolic chart the study went through, and the calculator's result underneath. The card marks only what the calculator found; nothing is graded on it. A calculated value on the boundary of two ranges is no longer written out with all its decimals.",
+    "Cerebrum's new mitral regurgitation fields are read: EROA (PISA), MR peak velocity and MR VTI. When no regurgitant volume is printed, EchoGuide calculates it as EROA × MR VTI and labels it. As for every regurgitation, the values are listed by their printed range and no overall grade is given. The PISA area and flow rate and the MR gradients are read and set aside, so they no longer go to the Match list.",
+    "The Echo Stoplight download page explains what Echo Stoplight does, below the download: five steps from bringing in a report to summary statements, with pictures of a made-up sample report, and what you get (runs on your computer, no AI, shows its working, conventions labelled, other calculations, open source).",
     "A chamber measurement that falls between two printed ranges is no longer rounded into a grade (EchoGuide's own rule, labelled): on the LV and LA tables it reads \"On the boundary\" with both grades named (LAVI 41.6 mL/m² is on the boundary of mild and moderate). The Simplified row reads \"On the boundary – not graded\" unless a second measurement of the chamber gives one of the two grades; in Echo Stoplight either grade in the text agrees.",
     "Echo Stoplight: the Mark as reviewed button now reads Accept as written; it works the same. \"Normal echocardiogram\" and \"No significant valve disease\" are never green: measurements alone cannot confirm them, so they are grey unless a measurement contradicts them. When the measurements box changes after a check, the results say they are out of date, and pasting a whole new report over the old one clears the last results and the Male/Female and de-identified choices.",
     "Aortic stenosis (EchoGuide's own rules, labelled): the higher column of peak velocity and mean gradient decides, and one of them is enough (a peak velocity of 4.0 m/s or more, or a mean gradient of 40 mmHg or more, reads severe). When they are not severe and the AVA is 1 cm² or less, or the indexed AVA 0.6 cm²/m² or less, the result follows the ESC/EACTS 2025 flowchart's low-gradient side (stroke volume index 35 mL/m², then LVEF 50%).",
@@ -310,6 +313,11 @@ for k, v in {"__LOOK_CSS__": LOOK_CSS, "__LOOK_JS__": LOOK_JS, "__VERSION__": VE
     gp = gp.replace(k, v)
 os.makedirs(os.path.join(site, "stoplight", "get"), exist_ok=True)
 open(os.path.join(site, "stoplight", "get", "index.html"), "w").write(gp)
+# The explainer's pictures (Atul, Dec 15, 2026: "What Echo Stoplight does" below the download): screenshots of the download with the
+# made-up sample report, served from /stoplight/get/img/.
+gimg = os.path.join(site, "stoplight", "get", "img")
+if os.path.isdir(gimg): shutil.rmtree(gimg)
+shutil.copytree(os.path.join(here, "stoplight-get"), gimg)
 # Conventions and known limits (Atul, Dec 13, 2026: "it can be at echoguide.ca/limitations but dont link it anywhere yet"):
 # site/limitations/, noindex and linked from no page until Atul says so. The entries are src/limitations.json (id, kind,
 # area, title, text, src); they are written into the page here, so it reads the same with src/limitations.js (search and

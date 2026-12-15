@@ -440,6 +440,14 @@
    "title": "A value between two printed ranges is on the boundary",
    "text": "On the LV and LA tables a value that falls between two printed ranges (LAVI 41.6 between mild 35–41 and moderate 42–48; LVEF 40.4 between moderate and mild) reads \"On the boundary\" with both grades named, and is not given either grade. An open-ended cell such as \"over 48\" is treated the same way for its first step (LAVI 48.4 is on the boundary of moderate and severe). In the Simplified analysis the row reads \"On the boundary – not graded\"; when a second measurement of the same chamber gives one of the two grades, that grade is used. In Echo Stoplight either grade in the text agrees.",
    "src": "ASE/EACVI 2015 chamber quantification (ranges printed as whole numbers; the tables do not say how to read a value between them)"
+  },
+  {
+   "id": "C44",
+   "kind": "own",
+   "area": "Valves",
+   "title": "Mitral regurgitant volume from the printed EROA",
+   "text": "When a report prints the mitral EROA (PISA) and the MR VTI but no regurgitant volume, EchoGuide calculates it as EROA × MR VTI and labels it \"Calculated by EchoGuide\". A regurgitant volume the report prints is used as printed. The PISA surface area, the PISA flow rate and the MR gradients are read but not used. Like every regurgitation measurement, the EROA and the regurgitant volume are each listed by their printed range and give no overall grade (C38), so one PISA measurement can appear as two findings.",
+   "src": "ASE 2017 native valvular regurgitation (PISA method: regurgitant volume = EROA × MR VTI); EchoGuide's own choice to calculate it"
   }
  ]
 }

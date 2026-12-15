@@ -1,9 +1,14 @@
-# Echo Stoplight beta 2026-12-13e
+# Echo Stoplight beta 2026-12-15c
 
 > Echo Stoplight is a reference calculator and consistency check for health professionals trained in echocardiography. A grade is the published criteria applied to the numbers entered, not a diagnosis. It does not replace clinical judgement; the reporting physician remains responsible for the report. Not reviewed or licensed by Health Canada. Use it with patient reports only as your institution permits, and never enter patient identifiers.
 
 ## What's new
 
+- A reference card opened from Detailed analysis now shows this study on it. Each measured value sits beside its row in a "This study" column, with the printed range it is in marked in blue; a value between two printed ranges is marked across both. For a sex-specific row the other sex's ranges are greyed.
+- Flowchart cards show the study too: each regurgitation criterion is marked met, not met or not available; the diastolic chart shows the steps the study went through; LV geometry marks the quadrant; the IVC table marks the row. The calculator's result is printed under the table.
+- The card marks only what the calculator found, the same result as in Detailed analysis. Nothing is graded on the card. Where EchoGuide reads a value in its own way (a small LV, a hyperdynamic LVEF, RA pressure, the aorta's bands), the card says so in the calculator's words instead of marking a range the number is not in.
+- A calculated value on the boundary of two ranges is no longer written out with all its decimals ("On the boundary: 30.3 mm/m²", not 30.303030303030305).
+- Cerebrum's new mitral regurgitation fields are read: EROA (PISA), MR peak velocity and MR VTI. When no regurgitant volume is printed, EchoGuide calculates it as EROA × MR VTI and labels it. As for every regurgitation, the values are listed by their printed range and no overall grade is given.
 - A chamber measurement between two printed ranges is no longer rounded into a grade (EchoGuide's own rule, labelled). On the LV and LA tables it reads "On the boundary" with both grades named: LAVI 41.6 mL/m² is on the boundary of mild and moderate. The Simplified row reads "On the boundary – not graded" unless a second measurement of the chamber gives one of the two grades. In Echo Stoplight either grade in the text agrees. Rows printed with ≤ or ≥ signs (TR velocity, RVSP) are unchanged.
 - Aortic stenosis: the higher column of peak velocity and mean gradient decides, and one of them is enough (a peak velocity of 4.0 m/s or more, or a mean gradient of 40 mmHg or more, reads severe). A valve area or velocity ratio in a higher column is named in a note. When velocity and gradient are not severe and the AVA is 1 cm² or less, or the indexed AVA 0.6 cm²/m² or less, the result follows the ESC/EACTS 2025 flowchart's low-gradient side: stroke volume index 35 mL/m², then LVEF 50%. EchoGuide's own rules, labelled in the result.
 - When the report text states an aortic or mitral prosthesis, or a prosthetic valve measurement is entered, the native-valve stenosis table is not applied to that valve. Echo Stoplight says so under the vitals row, with "Not the case" to undo it.
@@ -43,4 +48,4 @@ gh attestation verify echo-stoplight.html -R atulkj/echoguide-stoplight
 - The ASE figures are not included. Each "ASE table" button opens an EchoGuide reference card: the values the calculator grades with, typed from the published table or flowchart, with a link to the guideline.
 - A downloaded copy does not update itself. New versions are published here.
 
-Built from commit `706395b48a0e0076f57be827f9481b927f9ab42d` of EchoGuide's main repository. Apache License 2.0, provided "as is", without warranty. Credits in NOTICE. Feedback: echoguide.feedback@gmail.com (never send patient information).
+Built from commit `34e8918198288f066d4283f354b153679af31ca0` of EchoGuide's main repository. Apache License 2.0, provided "as is", without warranty. Credits in NOTICE. Feedback: echoguide.feedback@gmail.com (never send patient information).

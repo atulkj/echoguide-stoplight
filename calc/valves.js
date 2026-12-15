@@ -283,6 +283,9 @@
           message: res.message,
           word: res.status === 'graded',
           showVal: true,
+          // the printed column(s) the value sits in, and the BMI class used, for the reference card (Dec 15)
+          cell: res.status === 'graded' || res.status === 'boundary' ? res.grades.slice() : [],
+          cellKey: key,
           img: v.img_table, // Atul (Nov 27): valve rows show their value too
           normal:
             (row.sex ? row.printed[key] : row.printed['*'])
@@ -347,6 +350,13 @@
           normal: '',
           how: parts.join(' · '),
           derived: true,
+          // each criterion's result, for the reference card (Dec 15); aside = met, but not a valve measurement (Dec 13 rule)
+          crit: {
+            met: res.met.filter(m => !m.derived).map(m => m.t),
+            aside: res.met.filter(m => m.derived).map(m => m.t),
+            not: res.not.map(m => m.t),
+            unknown: res.unknown.map(m => m.t)
+          },
           img: v.img
         });
       };

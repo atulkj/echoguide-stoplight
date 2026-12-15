@@ -27,7 +27,8 @@
     ahi: "the export doesn't say which level; EchoGuide calculates it for the root and ascending aorta",
     vti: 'AVA by peak velocity; EchoGuide calculates AVA by VTI (the preferred continuity method) from this export',
     single: 'single-plane; the biplane value is used',
-    notused: 'not used by the calculator'
+    notused: 'not used by the calculator',
+    pisa: 'part of the PISA calculation; EchoGuide uses the EROA as printed (and regurgitant volume = EROA × MR VTI)'
   };
   const C = {
     // body and rhythm
@@ -149,6 +150,16 @@
     987: ['', /Deceleration Time/i, { why: 'nocalc' }],
     1000: ['', /Deceleration Time/i, { why: 'nocalc' }],
     991: ['', /A-Wave Duration/i, { why: 'nocalc' }],
+    // mitral regurgitation, quantitative (Cerebrum added these in Dec 2026; Atul pasted the titles, Dec 15).
+    // EROA, MR peak velocity and MR VTI are read; regurgitant volume is EchoGuide's EROA × MR VTI when the report prints none.
+    1035: ['mr_eroa', /ERO.*PISA/i],
+    1032: ['mr_vmax', /Peak Velocity.*Regurgitant/i],
+    1034: ['mr_vti', /MR VTI/i],
+    1068: ['', /Flow Area.*Isovelocity/i, { why: 'pisa' }],
+    1036: ['', /Volume Flow.*Isovelocity/i, { why: 'pisa' }],
+    1030: ['', /Peak Gradient.*Regurgitant/i, { why: 'notused' }],
+    1031: ['', /Mean Gradient.*Regurgitant/i, { why: 'notused' }],
+    1033: ['', /Mean Velocity.*Regurgitant/i, { why: 'notused' }],
     // aortic valve
     737: ['av_vmax', /Peak AV Velocity/i],
     735: ['', /Mean Velocity/i, { why: 'notused' }],

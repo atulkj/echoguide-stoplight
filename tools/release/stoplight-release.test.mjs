@@ -52,6 +52,19 @@ ok(
 );
 ok((await page.locator('#slAse img').count()) === 0, 'the reference card loads no image');
 ok(/Typed by EchoGuide from/.test(await page.textContent('#slAse .rc')), 'the card says it is a typed copy');
+// this study on the card (Dec 15, 2026): the sample's LV values are marked where the calculator placed them
+ok(
+  (await page.locator('#slAse .rc-study').count()) === 1 && (await page.locator('#slAse td.rc-hit').count()) > 0,
+  'a card opened from Detailed analysis shows this study, with marked cells'
+);
+ok(
+  await page.evaluate(() => {
+    const marked = [...document.querySelectorAll('#slAse tr.rc-has')].filter(tr => tr.querySelector('td.rc-hit')).length;
+    const valued = [...document.querySelectorAll('#slAse tr.rc-has')].length;
+    return valued > 0 && marked <= valued && document.querySelectorAll('#slAse tr.rc-no td.rc-hit').length === 0;
+  }),
+  'no cell is marked on a row with no value'
+);
 await page.click('#slAse .rc table');
 ok(await page.isVisible('#slAse .rc'), 'a click inside the card leaves it open');
 await page.keyboard.press('Escape');

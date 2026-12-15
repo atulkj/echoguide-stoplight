@@ -2204,7 +2204,7 @@
     prefill: ocPrefill,
     src: ocSrc,
     ctx: () => ({ sex: S.sex, contrast: S.contrast }),
-    ase: aseBox,
+    ase: (topic, i) => aseBox(topic, i, true), // the pop-up calculates one value on its own: its card shows no study
     use: {
       can: () => !!S.res,
       onUse: (ch, how) => {
@@ -2254,7 +2254,23 @@
   ];
 
   /* ---------- ASE table pop-up (Atul, Nov 26): the original image on this page; click anywhere or Esc to close ---------- */
-  function aseBox(topic, i) {
+  // This study on a reference card (Atul, Dec 15, 2026): every result of the current check by its id, as the calculator gave
+  // it, with the value as Stoplight shows it (lengths in mm) and, beside it, as the table prints it (cm). The card marks
+  // only what these results say (src/refcards.js); nothing is placed or graded here.
+  function studyOf() {
+    if (!S.res || !S.res.r) return null;
+    const items = {};
+    for (const g of S.res.r.groups)
+      for (const it of g.items) {
+        const d = dispVal(it);
+        items[it.id] = Object.assign({}, it, {
+          disp: `${d.shown}${d.unit ? ' ' + d.unit : ''}`,
+          alt: toMM(it) ? `${it.shown} ${it.unit}` : ''
+        });
+      }
+    return { sex: S.sex, items };
+  }
+  function aseBox(topic, i, plain) {
     const files = IMAGES.filter(f => f.replace(/-\d+\.\w+$/, '') === topic).sort(
       (a, b) => Number(/-(\d+)\./.exec(a)[1]) - Number(/-(\d+)\./.exec(b)[1])
     );
@@ -2274,7 +2290,7 @@
         const nb = e.target.closest('[data-ase-i]');
         if (nb) {
           e.stopPropagation();
-          aseBox(box.dataset.topic, Number(nb.dataset.aseI));
+          aseBox(box.dataset.topic, Number(nb.dataset.aseI), box.dataset.plain === '1');
           return;
         }
         if (e.target.closest('a') || e.target.closest('.rc')) return;
@@ -2282,6 +2298,7 @@
       });
     }
     box.dataset.topic = topic;
+    box.dataset.plain = plain ? '1' : '';
     // The downloadable release (Atul, Dec 12, 2026) has no ASE images: it shows EchoGuide's own typed reference card
     // for the same figure (src/refcards.js), with a link to the published guideline
     if (LOCAL && LOCAL.cards && window.EchoRefCards) {
@@ -2291,7 +2308,8 @@
         url: m.url,
         cap: (m.caps || [])[i],
         credit: (m.credits || [])[i],
-        pics: LOCAL.cards.pics
+        pics: LOCAL.cards.pics,
+        study: plain ? null : studyOf()
       });
       box.innerHTML = `<div class="asewrap">${card}<div class="asebar">${files.length > 1 ? files.map((f, k) => `<button type="button" data-ase-i="${k}"${k === i ? ' aria-current="true"' : ''}>${k + 1}</button>`).join('') : ''}<span>Click outside the card or press Esc to close</span></div></div>`;
       box.hidden = false;

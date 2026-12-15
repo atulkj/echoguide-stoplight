@@ -49,7 +49,8 @@
     // (opts.noRound: valve parameters are never rounded and stay in the gap; Atul, Nov 17)
     let used = v,
       hits = bands.filter(b => inBand(b, v)),
-      between = false;
+      between = false,
+      gap = null; // the two printed values a boundary value lies between
     const canRound = p !== undefined && !(opts && opts.noRound);
     const step = canRound ? Math.pow(10, -p) : 0,
       E = 1e-9;
@@ -59,6 +60,7 @@
       if (lower && upper && upper.lo - lower.hi <= step + E && ranged(lower) && ranged(upper)) {
         hits = [lower, upper];
         between = true;
+        gap = [lower.hi, upper.lo];
       } else {
         used = roundTo(v, p);
         hits = bands.filter(b => inBand(b, used));
@@ -77,6 +79,7 @@
       if (nb) {
         hits = h.lo !== undefined && !h.loInc ? [nb, h] : [h, nb];
         between = true;
+        gap = h.lo !== undefined && !h.loInc ? [h.lo, h.lo + step] : [h.hi - step, h.hi];
       }
     }
     const out = { value, used, precision: p, grades: hits.map(b => b.grade) };
@@ -93,13 +96,21 @@
       };
     }
     if (hits.length === 1) return { ...out, status: 'graded', message: L(hits[0].grade) };
+    // the value in the message: one more decimal than the table prints, as the result shows it (a calculated index was
+    // written out in full, "30.303030303030305"; Dec 15), and more only if that would land on one of the two ranges
+    let said = used;
+    if (between && gap)
+      for (let d = p + 1; d <= p + 4; d++) {
+        said = roundTo(used, d);
+        if (said > gap[0] + E && said < gap[1] - E) break;
+      }
     if (hits.length > 1)
       return {
         ...out,
         status: 'boundary',
         between,
         message: between
-          ? `On the boundary: ${used}${/^cm/.test(row.unit || '') ? ' ' + row.unit : ''} lies between ${L(hits[0].grade).toLowerCase()} (${fmt(hits[0])}${/^cm/.test(row.unit || '') ? ' ' + row.unit : ''}) and ${L(hits[1].grade).toLowerCase()} (${fmt(hits[1])}${/^cm/.test(row.unit || '') ? ' ' + row.unit : ''}).`
+          ? `On the boundary: ${said}${/^cm/.test(row.unit || '') ? ' ' + row.unit : ''} lies between ${L(hits[0].grade).toLowerCase()} (${fmt(hits[0])}${/^cm/.test(row.unit || '') ? ' ' + row.unit : ''}) and ${L(hits[1].grade).toLowerCase()} (${fmt(hits[1])}${/^cm/.test(row.unit || '') ? ' ' + row.unit : ''}).`
           : `On the printed boundary: ${used} fits both ${hits.map(b => L(b.grade).toLowerCase()).join(' and ')}.`
       };
     if (row.only)
