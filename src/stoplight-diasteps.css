@@ -1,0 +1,19 @@
+/* the diastolic chart step by step (src/stoplight-diasteps.js; reading test page only) */
+.dsteps{padding:2px 12px 12px;border-top:1px solid var(--line)}
+.dsteps .dsh{display:flex;align-items:center;gap:6px 10px;flex-wrap:wrap;margin-top:10px}
+.dsteps .dsk{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);min-width:5.6em}
+.dsteps .dsq{font-size:13.5px;font-weight:600;color:var(--ink)}
+.dsteps .badge2{margin-top:0}
+.dsteps table{border-collapse:collapse;margin:4px 0 0 calc(5.6em + 10px);font-size:12.5px;font-variant-numeric:tabular-nums}
+.dsteps td{padding:2px 16px 2px 0;color:var(--muted);vertical-align:top}
+.dsteps td.v{color:var(--ink);white-space:nowrap}
+.dsteps td b{color:var(--ink)}
+.dsteps tr.na td{color:var(--faint)}
+.dsteps .dss,.dsteps .dsp{margin:4px 0 0 calc(5.6em + 10px);font-size:12.5px;color:var(--muted);line-height:1.45}
+.dsteps .dsp{padding-left:1.3em;color:var(--ink)}
+.dsteps .dsr{margin-top:12px;padding-top:10px;border-top:1px dashed var(--line)}
+@media (max-width:560px){
+  .dsteps table,.dsteps .dss,.dsteps .dsp{margin-left:0}
+  .dsteps .dsp{margin-left:0}
+  .dsteps td{padding-right:10px}
+}

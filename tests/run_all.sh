@@ -21,7 +21,7 @@ done
 opt() { if [ -e "$2" ]; then node "$1"; else echo "(not run here: $1 needs $2, which this release leaves out)"; fi; }
 echo "== grading spot checks";            node calc/test.js | head -1
 echo "== hand-worked cases";              node calc/engine.test.js; node calc/valves.test.js; node calc/summary.test.js; opt calc/structured.test.js tests/reports; node calc/freetext.test.js
-echo "== Echo Stoplight";                  opt calc/stoplight.test.js tests/stoplight/v1-readings.json; node calc/othercalcs.test.js; node calc/corrections.test.js; opt calc/grade-choice.test.js calc/grade-choice.js; node calc/matching.test.js; node calc/recalc-check.test.js; node tools/reader2/reader2.test.mjs; node tools/release/refcards.test.mjs; node tools/stats-fn.test.mjs
+echo "== Echo Stoplight";                  opt calc/stoplight.test.js tests/stoplight/v1-readings.json; node calc/othercalcs.test.js; node calc/corrections.test.js; opt calc/grade-choice.test.js calc/grade-choice.js; node calc/matching.test.js; node calc/recalc-check.test.js; node tools/reader2/reader2.test.mjs; node tools/release/refcards.test.mjs; node calc/diasteps.test.js; node tools/stats-fn.test.mjs
 echo "== independent cut-off oracle";     python3 -I tests/oracle.py && node tests/bands.test.js
 echo "== properties and random patients"; node tests/invariants.test.mjs
 echo "== every flowchart combination";    node tests/flowcharts.test.js

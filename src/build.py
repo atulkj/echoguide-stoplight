@@ -28,8 +28,9 @@ LINK_FIX = {
     "tricuspid-stenosis": "https://www.asecho.org/wp-content/uploads/2014/05/2009_Echo-Assessment-of-Valve-Stenosis.pdf",
 }
 # Version shown on the About page, the Stoplight footer and in copied reading details. Change it with each deploy.
-VERSION = "beta 2026-12-16a"
+VERSION = "beta 2026-12-16b"
 WHATS_NEW = [
+    "Echo Stoplight, Detailed analysis: the diastolic chart is laid out step by step in one block (Step 1, Step 2, Steps 1–2, the grading chart, the result), with each measurement's value, the chart's cut-off and what it counted as. It replaces the Step 1–2 sentence and the separate rows for LA pressure and the three variables. No grade or rule changed. On the reading test page and in the Echo Stoplight download.",
     "Echo Stoplight, Findings: the RV systolic function row now shows every measurement it rests on (TAPSE, RV S′ and FAC, as measured), not only the first one. Nothing is graded differently.",
     "The Echo Stoplight download opens on Bring in report as its own first step (tried first on the reading test page). A row of steps (Bring in report, Measurements, Findings, Summary statements) replaces the tabs and the folded side panel. The first step fills the page: Paste, Male or Female, Contrast, the de-identified tick and Check report in one row, and the measurements and the report text in two large boxes, so you can see what was pasted before you confirm it. The measurements show as a list of the values read, with Edit as text for the pasted lines. Step 1 takes you back to the report at any time. The tour follows the new steps.",
     "The physician test page (echoguide.ca/stoplight/physician/, the earlier layout kept while the Chrome extension was in use) is retired: its address now opens the Echo Stoplight download page.",
@@ -255,12 +256,13 @@ bmi = open(os.path.join(repo, "tools", "bookmarklet", "copy-for-echo-stoplight-i
 ase_images = sorted(f for f in os.listdir(os.path.join(site, "images")) if re.match(r"^[a-z0-9-]+-\d+\.(png|jpe?g|webp)$", f))
 sl_data = serve_data("stoplight-data.js", {"inputs": compact("inputs.json"), "ref": compact("reference.json"), "sample": sample,
                                            "bookmark": bm, "bookmarkISCV": bmi, "images": ase_images})
-def stoplight_scripts(ws, tour=True, intake=False):
+def stoplight_scripts(ws, tour=True, intake=False, diasteps=False):
     files = CALC_JS + ["calc/summary.js", "calc/sanitize.js", "src/terms.js", "calc/structured.js", "calc/freetext.js",
              "calc/reporttext.js", "calc/reader2/guard.js", "calc/reader2/measures.js", "calc/reader2/lexicon.js", "calc/reader2/reader.js",
              "calc/othercalcs.js", "src/ocpop.js", "calc/stoplight.js", "calc/corrections.js", "calc/grade-choice.js", "calc/matching.js", "calc/recalc-check.js", "src/count.js"]
     files += ["calc/summary-statements.js", "src/stoplight-physician.js"]
     if intake: files += ["src/stoplight-intake.js"]  # before the workspace, which calls window.EchoSLIntake
+    if diasteps: files += ["src/stoplight-diasteps.js"]  # the diastolic chart step by step (Dec 15, 2026): src/stoplight.js calls window.EchoSLDiaSteps when it is there
     if ws: files += ["src/stoplight-workspace.js"]
     files += ["src/stoplight.js"] + (["src/stoplight-tour.js"] if tour else [])
     return "\n".join([sl_data] + [serve(f) for f in files])
@@ -299,7 +301,10 @@ os.makedirs(os.path.join(site, "stoplight"), exist_ok=True)
 # Since Dec 15, 2026 (Atul: "deploy everywhere") it opens on "Bring in report" as its own first step (src/stoplight-intake.js
 # and .css, first tried on the reading page), so the download made from this page has it too.
 IN_CSS = open(os.path.join(here, "stoplight-intake.css")).read()
-open(os.path.join(site, "stoplight", "index.html"), "w").write(with_ws(for_page(sl).replace("__SCRIPTS__", stoplight_scripts(True, True, True)).replace("__VERSION__", VERSION), None, IN_CSS))
+# Since Dec 16, 2026 (Atul: "Reading page and the download") Detailed analysis lays the diastolic chart out step by step
+# (src/stoplight-diasteps.js and .css, display only), here and on the reading page.
+DS_CSS = open(os.path.join(here, "stoplight-diasteps.css")).read()
+open(os.path.join(site, "stoplight", "index.html"), "w").write(with_ws(for_page(sl).replace("__SCRIPTS__", stoplight_scripts(True, True, True, True)).replace("__VERSION__", VERSION), None, IN_CSS + DS_CSS))
 if HAS_PHYS:
   # /stoplight/physician/ (the earlier layout: tabs 4 Measurements, 5 Stoplight, 6 Summary statements) is retired (Atul,
   # Dec 15, 2026: "we no long have chrome extension so we can deprecate the physician page"): it is no longer built, and
@@ -309,8 +314,8 @@ if HAS_PHYS:
   # Today it is the /stoplight/ page without the tour.
   os.makedirs(os.path.join(site, "stoplight", "reading"), exist_ok=True)
   open(os.path.join(site, "stoplight", "reading", "index.html"), "w").write(
-      with_ws(testbar(for_page(sl), "READING WORKSPACE · TESTING", "The page for experimental features and layout changes. Unlisted.").replace("__SCRIPTS__", stoplight_scripts(True, False, True)).replace("__VERSION__", VERSION), "<title>Echo Stoplight, reading workspace (test) — EchoGuide</title>",
-              IN_CSS))
+      with_ws(testbar(for_page(sl), "READING WORKSPACE · TESTING", "The page for experimental features and layout changes. Unlisted.").replace("__SCRIPTS__", stoplight_scripts(True, False, True, True)).replace("__VERSION__", VERSION), "<title>Echo Stoplight, reading workspace (test) — EchoGuide</title>",
+              IN_CSS + DS_CSS))
 # Get Echo Stoplight (Atul, Dec 12, 2026: "an intermediate step between the main site and the GitHub"): the download page,
 # built into site/stoplight/get/ and shown at /stoplight/ by netlify.toml (a rewrite: site/stoplight/index.html is still
 # written above because the release generators read it, but nobody is served it). Its Download button is

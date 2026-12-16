@@ -180,9 +180,53 @@
       notAvail = m.filter(x => x[0] === null).map(x => x[3]);
     const present = v1 === true ? hitN >= 1 : hitN >= 2;
     // the path through the chart as data, for the reference card (Dec 15): the same facts the sentences below are written from
+    // items / rule / path (Dec 15): each step's own values and cut-offs, so a page can lay the chart out step by step
+    // without working anything out itself
+    const whole = x => (Math.abs(x - Math.round(x)) > 1e-9 ? f(x, 1) : f(x, 0));
+    const m2 = [
+      ['Average E/e′', eeA, m[0], `>${c.ee_avg_step2}`, '', x => sh(x, c.ee_avg_step2)],
+      ['LARS', lars, m[1], `≤${c.lars}%`, '%', String],
+      [
+        'E/A',
+        EA,
+        m[2],
+        `≤${c.ea_low} or ≥${c.ea_high}`,
+        '',
+        x => (r1(x) === sh(x, c.ea_low) && r1(x) === sh(x, c.ea_high) ? r1(x) : f(x, 2))
+      ],
+      ['LAVI', lavi, m[3], `>${c.lavi}`, 'mL/m²', whole]
+    ];
     const trace = {
-      step1: { reduced: v1, why: why1 },
-      step2: { present: hits.map(x => x[2]), normal: known.filter(x => !x[1](x[0])).map(x => x[3]), na: notAvail },
+      step1: {
+        reduced: v1,
+        why: why1,
+        items: [
+          ['Septal e′', eS, c.e_sept, String],
+          ['Lateral e′', eL, c.e_lat, String],
+          ['Average e′', eA, c.e_avg, x => sh(x, c.e_avg)]
+        ]
+          .filter(x => x[1] !== null)
+          .map(x => ({ name: x[0], shown: String(x[3](x[1])), unit: 'cm/s', cut: `≤${x[2]}`, met: LE(x[1], x[2]) }))
+      },
+      step2: {
+        present: hits.map(x => x[2]),
+        normal: known.filter(x => !x[1](x[0])).map(x => x[3]),
+        na: notAvail,
+        items: m2.map(x => ({
+          name: x[0],
+          shown: x[1] === null ? '' : String(x[5](x[1])),
+          unit: x[4],
+          cut: x[3],
+          state: x[1] === null ? 'na' : x[2][1](x[1]) ? 'abnormal' : 'normal'
+        }))
+      },
+      rule:
+        v1 === true
+          ? 'e′ is reduced, so one abnormal Step 2 marker is enough. (When e′ is not reduced, two are needed.)'
+          : v1 === false
+            ? 'e′ is not reduced, so two abnormal Step 2 markers are needed. (With a reduced e′, one is enough.)'
+            : 'e′ was not measured, so two abnormal Step 2 markers are needed.',
+      path: null, // the way through the grading chart, in the engine's own words, one part per turn
       screen: null, // 'positive' | 'not_present' | 'not_assessed'
       vars: null, // the three grading variables, once the grading chart is applied
       row: null, // 'all_normal' | 'e_only' | 'other' | 'three'
@@ -219,6 +263,7 @@
             ? null
             : 'e′ is reduced, but none of the Step 2 markers (average E/e′, LARS, E/A, LAVI) was measured';
     trace.screen = lacking ? 'not_assessed' : present ? 'positive' : 'not_present';
+    if (lacking) trace.lacking = lacking;
     if (lacking) show('dd_screen', 'Step 1–2: diastolic dysfunction present?', { shown: 'Not assessed', status: 'warn', how: sHow });
     else
       show('dd_screen', 'Step 1–2: diastolic dysfunction present?', {
@@ -352,10 +397,12 @@
       } else res = purple(n === 2 ? 'Two abnormal' : b ? 'Increased E/e′ only' : 'Increased TR/PASP only');
       Object.assign(trace, {
         vars: [
-          { met: v1, why: why1 },
-          { met: v2, why: why2 },
-          { met: v3, why: why3 }
+          { met: v1, why: why1, name: 'Reduced e′', cut: `septal ≤${c.e_sept}, lateral ≤${c.e_lat} or average ≤${c.e_avg} cm/s` },
+          { met: v2, why: why2, name: 'Increased E/e′', cut: `septal ≥${c.ee_sept}, lateral ≥${c.ee_lat} or average ≥${c.ee_avg}` },
+          { met: v3, why: why3, name: 'Increased TR velocity or PASP', cut: `TR velocity ≥${c.trv} m/s or PASP ≥${c.pasp} mmHg` }
         ],
+        path: (res.path || res.why).split(' → '),
+        undetermined: res.grade === 'NC' || !res.grade,
         row: n === 0 ? (v1 === null ? null : 'all_normal') : n === 3 ? 'three' : a && n === 1 ? 'e_only' : 'other',
         markers: res.viaMarkers ? { present: lapMark, how: lapHow } : null,
         lap: res.lap || null,

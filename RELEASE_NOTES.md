@@ -1,9 +1,12 @@
-# Echo Stoplight beta 2026-12-16a
+# Echo Stoplight beta 2026-12-16b
 
 > Echo Stoplight is a reference calculator and consistency check for health professionals trained in echocardiography. A grade is the published criteria applied to the numbers entered, not a diagnosis. It does not replace clinical judgement; the reporting physician remains responsible for the report. Not reviewed or licensed by Health Canada. Use it with patient reports only as your institution permits, and never enter patient identifiers.
 
 ## What's new
 
+- Detailed analysis lays the diastolic chart out step by step in one block: Step 1 (is e′ reduced?), Step 2 (are other markers abnormal?), Steps 1–2 (diastolic dysfunction present?), the grading chart's three variables, and the result. Each measurement shows its value, the chart's cut-off and what it counted as.
+- It replaces the one-line Step 1–2 explanation and the separate rows for LA pressure and the three variables. With a diastolic exclusion ticked, the rows show as before.
+- No grade, rule or result changed: the block only shows what the calculator already worked out.
 - Findings: the RV systolic function row now shows every measurement it rests on, TAPSE, RV S′ and FAC as measured, instead of only the first one. Grading and results are unchanged.
 - Bringing in the report is now its own first step, and it fills the page. A row of four steps runs across the top: Bring in report, Measurements, Findings, Summary statements. It replaces the three tabs and the side panel that folded away.
 - On step 1, Paste, Male or Female, Contrast, "Confirmed de-identified data" and Check report sit in one row, and the measurements and the report text are in two large boxes side by side, so you can see what was pasted before you confirm it.
@@ -54,4 +57,4 @@ gh attestation verify echo-stoplight.html -R atulkj/echoguide-stoplight
 - The ASE figures are not included. Each "ASE table" button opens an EchoGuide reference card: the values the calculator grades with, typed from the published table or flowchart, with a link to the guideline.
 - A downloaded copy does not update itself. New versions are published here.
 
-Built from commit `ca2352b260ae2fa3960b58e7af56b7670f0710ad` of EchoGuide's main repository. Apache License 2.0, provided "as is", without warranty. Credits in NOTICE. Feedback: echoguide.feedback@gmail.com (never send patient information).
+Built from commit `b19dca412956e4eb32114812c0349ee850e6a62f` of EchoGuide's main repository. Apache License 2.0, provided "as is", without warranty. Credits in NOTICE. Feedback: echoguide.feedback@gmail.com (never send patient information).

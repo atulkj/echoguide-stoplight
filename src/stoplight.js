@@ -1796,7 +1796,10 @@
       let c = `<div class="cgrp" id="cg-${g.key}"><div class="cgh"><b>${esc(g.title)}</b>${g.topic ? `<button type="button" class="ctabtn" style="margin:0" data-ase="${esc(g.topic)}" data-img="${g.img || 0}">ASE table</button>` : ''}</div>`;
       if (g.notes && g.notes.length) c += `<ul class="cnotes gnotes">${g.notes.map(n => `<li>${esc(n)}</li>`).join('')}</ul>`;
       if (g.key === 'dia') c += ddxBox(g);
+      // reading test page (Atul, Dec 15): the diastolic chart's rows as one step-by-step block (src/stoplight-diasteps.js, display only)
+      const DS = g.key === 'dia' && window.EchoSLDiaSteps && window.EchoSLDiaSteps.ready(g.items) ? window.EchoSLDiaSteps : null;
       for (const it of g.items) {
+        if (DS && DS.replaces(it.id)) continue;
         const warnMsg = WARN[it.status] ? it.message : '';
         const meta = [it.normal, warnMsg, it.status === 'info' && it.message ? it.message : ''].filter(Boolean);
         const ck = g.key + ':' + it.id,
@@ -1819,7 +1822,8 @@
             ? `<button type="button" class="linkbtn" data-ravhelp>Recalculate RAVI from RA area</button>`
             : '');
         c += `<div class="citem dense${chg || ed ? ' chg' : ''}"><div class="cl"><span class="nm">${esc(it.label)}</span>${badge(it)}${val}</div>
-          ${marks}${meta.length ? `<div class="cmeta">${meta.map(x => esc(mmText(mmb ? String(x).replace(/range \((\d+(?:\.\d+)?)\s*[–-]\s*(\d+(?:\.\d+)?)\)/g, (a0, a1, a2) => `range (${x10(a1)}–${x10(a2)} ${dv.unit})`) : x))).join(' · ')}</div>` : ''}${it.how && it.how !== 'As entered' ? `<div class="${it.cta ? 'csum' : 'chow'}">${esc(mmText(it.how))}</div>` : ''}${it.link ? `<div><a class="linkbtn" href="${esc(it.link)}" target="_blank" rel="noopener">${esc(it.linkText || 'Source')}</a></div>` : ''}</div>`;
+          ${marks}${meta.length ? `<div class="cmeta">${meta.map(x => esc(mmText(mmb ? String(x).replace(/range \((\d+(?:\.\d+)?)\s*[–-]\s*(\d+(?:\.\d+)?)\)/g, (a0, a1, a2) => `range (${x10(a1)}–${x10(a2)} ${dv.unit})`) : x))).join(' · ')}</div>` : ''}${it.how && it.how !== 'As entered' ? `<div class="${it.cta ? 'csum' : 'chow'}">${esc(DS && it.id === 'dd_grade' ? DS.lead : mmText(it.how))}</div>` : ''}${it.link ? `<div><a class="linkbtn" href="${esc(it.link)}" target="_blank" rel="noopener">${esc(it.linkText || 'Source')}</a></div>` : ''}</div>`;
+        if (DS && it.id === 'dd_grade') c += DS.html(g.items);
       }
       return c + '</div>';
     };
