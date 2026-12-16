@@ -140,6 +140,7 @@
       const x = row(k);
       if (!x || x.tone === 'na') return null;
       const o = { word: x.word, detail: x.detail, group: x.group, k };
+      if (x.main) o.main = x.main; // the row's deciding measurements in one line (RV function: TAPSE, S′, FAC)
       // Atul (Dec 13): a measurement between two printed ranges is on the boundary of both: either grade in the text agrees
       if (x.between) return Object.assign(o, { set: x.between.map(g => RANK[g]), between: true });
       if (x.tone === 'warn') return Object.assign(o, { unclear: true }, extra ? extra(x) : {});
@@ -779,7 +780,14 @@
       byKey.get(k).push(st);
     }
     const ref = st => ({ q: st.q, start: st.start, end: st.end, v: st.v, n: st.n, section: st.section, by: st.by, skip: st.skip });
-    const mref = m => (m ? Object.assign({ word: m.word, detail: m.detail || '', group: m.group }, m.plain ? { plain: true } : {}) : null);
+    const mref = m =>
+      m
+        ? Object.assign(
+            { word: m.word, detail: m.detail || '', group: m.group },
+            m.plain ? { plain: true } : {},
+            m.main ? { main: m.main } : {}
+          )
+        : null;
     const INFO = new Set(['comparison', 'limitation', 'quality', 'rhythm', 'other']);
 
     for (const [k, list] of byKey) {

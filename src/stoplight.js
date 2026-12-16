@@ -1354,8 +1354,10 @@
       ? (() => {
           const d = x.measured.detail ? mmText(x.measured.detail) : '',
             cut = x.measured.plain ? 0 : d.search(/ \(| · /),
-            main = cut < 0 ? d : d.slice(0, cut),
-            rest = cut < 0 ? '' : (x.measured.plain && d ? ' · ' : '') + d.slice(cut); // plain (Dec 3): a list of values, none in bold
+            also = d.indexOf(' · Also measured'),
+            // Dec 16: a row that names its deciding measurements (RV function: TAPSE, S′, FAC) shows them all in bold
+            main = x.measured.main ? mmText(x.measured.main) : cut < 0 ? d : d.slice(0, cut),
+            rest = x.measured.main ? (also < 0 ? '' : d.slice(also)) : cut < 0 ? '' : (x.measured.plain && d ? ' · ' : '') + d.slice(cut); // plain (Dec 3): a list of values, none in bold
           return `<div class="mm"><span class="k">Measurements:</span><b>${esc(x.measured.word)}${main ? ` · ${esc(main)}` : ''}</b>${esc(rest)}</div>`;
         })()
       : '';
@@ -1503,6 +1505,7 @@
         )
         .join(', ');
     if (x.key === 'valves' || x.key === 'peri') return '';
+    if (x.main) return x.main; // RV function: TAPSE, S′ and FAC as measured (Dec 16)
     return bare(seg[0]);
   }
   function secKeys(title) {

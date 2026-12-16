@@ -342,7 +342,10 @@
       const list = xs => xs.map(said).join(', ');
       const also = O.length ? ` · Also measured, not used for this row: ${list(O)}` : '';
       const G = P.filter(gs),
-        R = (tone, word, detail) => row('rv_fn', 'RV systolic function', 'rv_function', { tone, word, detail: detail + also });
+        // Dec 16 (Atul: "RV s′ should be in findings with TAPSE"): the measurements that decide the row, as printed, for the
+        // Findings row's short value (it showed only the first one); display only, nothing graded here
+        main = P.map(x => `${x.n} ${val(x.it)}`).join(', '),
+        R = (tone, word, detail) => row('rv_fn', 'RV systolic function', 'rv_function', { tone, word, detail: detail + also, main });
       const OWN = ' (EchoGuide’s own rule)';
       if (!P.length)
         row('rv_fn', 'RV systolic function', 'rv_function', { tone: 'na', word: 'Not assessed', detail: 'Needs TAPSE, S′ or FAC' + also });

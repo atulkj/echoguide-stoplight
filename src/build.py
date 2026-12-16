@@ -28,8 +28,9 @@ LINK_FIX = {
     "tricuspid-stenosis": "https://www.asecho.org/wp-content/uploads/2014/05/2009_Echo-Assessment-of-Valve-Stenosis.pdf",
 }
 # Version shown on the About page, the Stoplight footer and in copied reading details. Change it with each deploy.
-VERSION = "beta 2026-12-15e"
+VERSION = "beta 2026-12-16a"
 WHATS_NEW = [
+    "Echo Stoplight, Findings: the RV systolic function row now shows every measurement it rests on (TAPSE, RV S′ and FAC, as measured), not only the first one. Nothing is graded differently.",
     "The Echo Stoplight download opens on Bring in report as its own first step (tried first on the reading test page). A row of steps (Bring in report, Measurements, Findings, Summary statements) replaces the tabs and the folded side panel. The first step fills the page: Paste, Male or Female, Contrast, the de-identified tick and Check report in one row, and the measurements and the report text in two large boxes, so you can see what was pasted before you confirm it. The measurements show as a list of the values read, with Edit as text for the pasted lines. Step 1 takes you back to the report at any time. The tour follows the new steps.",
     "The physician test page (echoguide.ca/stoplight/physician/, the earlier layout kept while the Chrome extension was in use) is retired: its address now opens the Echo Stoplight download page.",
     "Echo Stoplight, on the unlisted reading test page only: bringing in the report is its own first step. A row of steps (Bring in report, Measurements, Findings, Summary statements) replaces the tabs; the first step fills the page with Paste, Male or Female, Contrast, the de-identified tick and Check report in one row and the measurements and report text in two large boxes, and the measurements show as a list of the values read, with Edit as text for the pasted lines. Going back to the first step shows the report again. The download and the other pages are unchanged.",

@@ -115,6 +115,11 @@ expect('RV function: both abnormal, different grades', { tapse: 1.5, rv_s: 5 }, 
 expect('RV function: TAPSE 1.3 alone (two columns)', { tapse: 1.3 }, 'rv_fn', 'flag', 'Reduced RV function – not graded', /between two grades/);
 expect('RV function: TAPSE 1.3 agrees with a mild S′', { tapse: 1.3, rv_s: 9 }, 'rv_fn', 'mild', 'Mildly reduced');
 expect('RV function: TAPSE 1.3 agrees with a moderate S′', { tapse: 1.3, rv_s: 6.5 }, 'rv_fn', 'moderate', 'Moderately reduced');
+// Dec 16 (Atul: "RV s′ should be in findings with TAPSE"): the row names every deciding measurement for the Findings row
+for (const [vals, want] of [[{ tapse: 2.2, rv_s: 12 }, 'TAPSE 2.2 cm, S′ 12.0 cm/s'], [{ tapse: 1.5, rv_s: 12, rv_fac: 30 }, 'TAPSE 1.5 cm, S′ 12.0 cm/s, FAC 30 %'], [{ rv_s: 8 }, 'S′ 8.0 cm/s']]) {
+  n++; const x = sum(vals).row('rv_fn');
+  if (!x || x.main !== want) { fail++; console.log('FAIL RV function main', JSON.stringify(vals), '→', x && x.main, '| expected', want); }
+}
 expect('RV function: FAC alone decides', { rv_fac: 30 }, 'rv_fn', 'mild', 'Mildly reduced', /FAC 30/);
 expect('RV function: abnormal FAC against a normal TAPSE', { tapse: 2.2, rv_fac: 30 }, 'rv_fn', 'warn', 'Not graded – measurements disagree', /Normal: TAPSE.*reduced: FAC/);
 expect('RV function: 3D RVEF alone does not decide', { rv_3d_ef: 30 }, 'rv_fn', 'na', 'Not assessed', /Needs TAPSE, S′ or FAC · Also measured/);

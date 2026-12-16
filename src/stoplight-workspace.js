@@ -72,7 +72,7 @@
           core: true,
           i: 'c' + k,
           why: '',
-          measured: sx.tone === 'na' ? null : { word: sx.word, detail: sx.detail || '', group: sx.group, plain: false }
+          measured: sx.tone === 'na' ? null : { word: sx.word, detail: sx.detail || '', group: sx.group, plain: false, main: sx.main }
         });
       });
       const rank = x => {
@@ -137,6 +137,7 @@
     /* ---------- the findings table ---------- */
     const mainOf = x => {
       if (!x.measured) return '';
+      if (x.measured.main) return mmText(x.measured.main); // every measurement the row rests on (TAPSE and S′, Dec 16)
       const d = x.measured.detail ? mmText(x.measured.detail) : '',
         cut = x.measured.plain ? -1 : d.search(/ \(| · /);
       return cut < 0 ? d : d.slice(0, cut);

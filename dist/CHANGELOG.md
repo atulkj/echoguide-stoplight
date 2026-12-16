@@ -1,9 +1,10 @@
-# Echo Stoplight beta 2026-12-15e
+# Echo Stoplight beta 2026-12-16a
 
 > Echo Stoplight is a reference calculator and consistency check for health professionals trained in echocardiography. A grade is the published criteria applied to the numbers entered, not a diagnosis. It does not replace clinical judgement; the reporting physician remains responsible for the report. Not reviewed or licensed by Health Canada. Use it with patient reports only as your institution permits, and never enter patient identifiers.
 
 ## What's new
 
+- Findings: the RV systolic function row now shows every measurement it rests on, TAPSE, RV S′ and FAC as measured, instead of only the first one. Grading and results are unchanged.
 - Bringing in the report is now its own first step, and it fills the page. A row of four steps runs across the top: Bring in report, Measurements, Findings, Summary statements. It replaces the three tabs and the side panel that folded away.
 - On step 1, Paste, Male or Female, Contrast, "Confirmed de-identified data" and Check report sit in one row, and the measurements and the report text are in two large boxes side by side, so you can see what was pasted before you confirm it.
 - The Measurements box shows what was read as a list: each label, value and unit as written in your reporting app, in the order pasted, with a line that is not used or not recognised tagged. "Edit as text" shows the pasted lines themselves. Nothing is graded on this step.
@@ -53,4 +54,4 @@ gh attestation verify echo-stoplight.html -R atulkj/echoguide-stoplight
 - The ASE figures are not included. Each "ASE table" button opens an EchoGuide reference card: the values the calculator grades with, typed from the published table or flowchart, with a link to the guideline.
 - A downloaded copy does not update itself. New versions are published here.
 
-Built from commit `479dcc3c0f220228871160db30bc5f5cdc293a80` of EchoGuide's main repository. Apache License 2.0, provided "as is", without warranty. Credits in NOTICE. Feedback: echoguide.feedback@gmail.com (never send patient information).
+Built from commit `ca2352b260ae2fa3960b58e7af56b7670f0710ad` of EchoGuide's main repository. Apache License 2.0, provided "as is", without warranty. Credits in NOTICE. Feedback: echoguide.feedback@gmail.com (never send patient information).
