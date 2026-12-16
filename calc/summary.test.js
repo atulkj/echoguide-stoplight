@@ -24,6 +24,11 @@ expect('LV size: both normal → normal', { lvedv_i: 60, lvidd: 5.0 }, 'lv_size'
 expect('LV size: index only → it decides', { lvedv_i: 92 }, 'lv_size', 'moderate', 'Moderately dilated');
 expect('LV size: absolute LVEDV alone decides as a last resort', { lvedv: 210 }, 'lv_size', 'severe', 'Severely dilated', /^LVEDV \(not indexed\) 210 mL/);
 expect('LV size: absolute LVEDV is not used beside LVIDd', { lvedv: 210, lvidd: 5.0 }, 'lv_size', 'normal', 'Normal', /^LVIDd 5\.0/);
+// Atul (Dec 16): an LVIDd/BSA set aside ("check the measurement") is not used: the plain LVIDd decides
+expect('LV size: LVIDd/BSA set aside, LVIDd decides', { bsa: 2.5, lvidd: 3.5 }, 'lv_size', 'normal', 'Normal', /^LVIDd 3\.5 cm \(normal: below the ASE range, EchoGuide treats a small LV as normal\) · LVIDd\/BSA 1\.4 cm\/m² \(unusually low: check the measurement; not used\) · LVEDV\/BSA not available$/, 'F');
+expect('LV size: LVIDd/BSA set aside, dilated LVIDd decides', { bsa: 4.6, lvidd: 6.6 }, 'lv_size', 'moderate', 'Moderately dilated', /^LVIDd 6\.6 cm \(moderately abnormal\) · LVIDd\/BSA 1\.4/);
+expect('LV size: LVEDV/BSA set aside, LVIDd decides', { lvedv_i: 15, lvidd: 5.0 }, 'lv_size', 'normal', 'Normal', /^LVIDd 5\.0 cm/);
+expect('LV size: everything set aside → not graded', { bsa: 2.11, lvidd: 2.96 }, 'lv_size', 'warn', 'Not graded', /^LVIDd\/BSA 1\.4 cm\/m²: Unusually low/, 'F');
 expect('RV size: 3D index normal, basal dilated → disagree', { rv_3d_edv_i: 60, rv_basal: 5.2 }, 'rv_size', 'warn', 'Not graded – measurements disagree', /RV 3D EDV\/BSA 60/);
 expect('RV size: basal only → it decides', { rv_basal: 5.2 }, 'rv_size', 'severe', 'Severely dilated');
 // the engine's chamber result (used by the valve criteria) always says what the Simplified row says
@@ -32,7 +37,7 @@ expect('RV size: basal only → it decides', { rv_basal: 5.2 }, 'rv_size', 'seve
   const pick = (a) => a[Math.floor(rnd() * a.length)];
   for (let i = 0; i < 3000; i++) {
     const v = {}; const put = (id, a) => { if (rnd() < 0.6) v[id] = pick(a); };
-    put('lvedv_i', [15, 40, 60, 76, 80, 92, 110]); put('lvidd', [2.5, 4.0, 5.0, 5.9, 6.1, 6.6, 7.2]); put('lvedv', [100, 210]);
+    put('lvedv_i', [15, 40, 60, 76, 80, 92, 110]); put('lvidd', [2.5, 4.0, 5.0, 5.9, 6.1, 6.6, 7.2]); put('lvedv', [100, 210]); put('bsa', [1.8, 2.5, 4.6]);
     put('rv_3d_edv_i', [50, 60, 90, 110, 130]); put('rv_basal', [3.0, 4.2, 4.6, 5.2]); put('rv_basal_i', [1.8, 2.2, 2.6, 3.0]); put('rv_mid', [3.0, 4.0]);
     put('tapse', [0.9, 1.3, 1.5, 2.2]); put('rv_s', [4, 7.2, 8, 12]); put('rv_fac', [20, 30, 40]);
     const sex = pick(['M', 'F', null]), contrast = rnd() < 0.2;

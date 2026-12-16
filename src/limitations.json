@@ -38,7 +38,7 @@
    "kind": "own",
    "area": "Left ventricle",
    "title": "A small left ventricle is graded normal",
-   "text": "An LV diameter or volume below the table's range is not a finding. Very low values read \"check the measurement\" instead: LVIDd under 30 mm, LVIDd/BSA under 15 mm/m², LVEDV under 30 mL, LVEDV/BSA under 20 mL/m².",
+   "text": "An LV diameter or volume below the table's range is not a finding. Very low values read \"check the measurement\" instead: LVIDd under 30 mm, LVIDd/BSA under 15 mm/m², LVEDV under 30 mL, LVEDV/BSA under 20 mL/m². A value set aside this way is not used: the next LV size measurement decides (an LVIDd/BSA set aside leaves the plain LVIDd), and the Simplified analysis shows the set-aside value as \"not used\".",
    "src": "ASE/EACVI 2015 chamber quantification, LV table (prints a lower limit)"
   },
   {

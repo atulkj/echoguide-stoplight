@@ -88,6 +88,7 @@ async function click(html, file, frameHtml) {
   ok(/INTERPRETATION SUMMARY/.test(c) && /LVEF 60%/.test(c) && /Mild mitral regurgitation/.test(c) && /LVIDd: 4.8 cm/.test(c), 'IntelliSpace: report text from the summary on');
   ok(!LEAK.test(c) && !/Sonographer|Reading Physician/.test(c), 'IntelliSpace: no patient header, no header line inside the text, no signature block: ' + c);
   ok(r.sent.length === 0, 'IntelliSpace: no network request');
+  ok(c === 'Height: 170 cm\nWeight: 70 kg\nBSA: 1.81 m2\nHR: 64 bpm\nBlood pressure: 120/80 mmHg\n\nINTERPRETATION SUMMARY\nNormal left ventricular size and systolic function.\n\nLEFT VENTRICLE:\nThe left ventricle is normal in size. LVEF 60%.\n\nMITRAL VALVE:\nMild mitral regurgitation.\n\nLVIDd: 4.8 cm\nEF(MOD-bp): 60 %', 'IntelliSpace: the copy, character for character (the same as before Dec 16): ' + JSON.stringify(c));
   const sp = ST.splitISCV(c);
   ok(sp && /LVIDd/.test(sp.measurements) && /normal in size/.test(sp.text), 'IntelliSpace: Echo Stoplight splits the paste into measurements and text');
 }
@@ -95,6 +96,113 @@ async function click(html, file, frameHtml) {
 {
   const r = await click(iscv, 'copy-for-echo-stoplight-iscv.bookmark.txt', '<html><body><pre>Patient: TESTPERSON, ALEX\nMRN: 7654321\nLVIDd 4.8 cm, normal.\n</pre></body></html>');
   ok(!LEAK.test(r.copied || '') && !/LVIDd/.test(r.copied || '') && /NOT found/.test(r.note), 'IntelliSpace: no heading → no report text, and it says so');
+}
+// 5 to 12: Atul, Dec 16, 2026 ("its cutting off and not bringing in measurements sometimes"; his paste held the side-panel
+// values and two "margin-bottom: 0.9em;" lines). Every report below is made up.
+// runs the IntelliSpace bookmark on a page with several report frames: frames = [[iframe attributes, frame html], …]
+async function clickFrames(frames, outer) {
+  const page = await browser.newPage();
+  const tags = frames.map((f, i) => `<iframe id="f${i}" ${f[0]}></iframe>`).join('');
+  await page.setContent(iscv.replace('<iframe id="rv"></iframe>', outer ? outer.replace('FRAMES', tags) : tags));
+  await page.evaluate(hs => hs.forEach((h, i) => { const d = document.getElementById('f' + i).contentDocument; d.open(); d.write(h); d.close(); }), frames.map(f => f[1]));
+  await page.evaluate(() => { window.__copied = null; document.execCommand = c => { if (c === 'copy') window.__copied = document.activeElement.value; return true; }; });
+  await page.evaluate(bookmark('copy-for-echo-stoplight-iscv.bookmark.txt'));
+  const copied = (await page.evaluate(() => window.__copied)) || '', note = await page.evaluate(() => document.body.lastElementChild.textContent);
+  await page.close();
+  return { copied, note };
+}
+const VITALS = 'Height: 170 cm\nWeight: 70 kg\nBSA: 1.81 m2\nHR: 64 bpm\nBlood pressure: 120/80 mmHg';
+// a report laid out as HTML, with its style sheet inside the body (as a report viewer writes it) and the measurement
+// table after the text: the stress-echo layout. `mr` tells two copies apart.
+const styled = (mr, bodyAttr) => `<html><head><title>Report</title></head><body ${bodyAttr || ''}>
+<div class="hdr">Patient: TESTPERSON, ALEX</div>
+<div class="hdr">MRN: 7654321</div>
+<div class="sec"><b>INTERPRETATION SUMMARY</b></div>
+<style>
+.sec {
+  margin-bottom: 0.9em;
+}
+p {
+  margin-bottom: 0.9em;
+}
+.signature { color: gray; }
+</style>
+<p>Normal left ventricular size and systolic function.</p>
+<div class="sec"><b>LEFT VENTRICLE:</b></div>
+<p>The left ventricle is normal in size. LVEF 60%.</p>
+<div class="sec"><b>MITRAL VALVE:</b></div>
+<p>${mr || 'Mild'} mitral regurgitation.</p>
+<div class="sec"><b>LEFT VENTRICLE</b></div>
+<table><tr><td>LVIDd: 4.8 cm</td><td>IVSd: 0.9 cm</td></tr>
+<tr><td>EF(MOD-bp): 60 %</td><td>LVPWd: 0.9 cm</td></tr></table>
+<div class="signature">Electronically Signed by Dr. Example 02-Jan-2026</div>
+</body></html>`;
+const reads = (c, label, mr) => {
+  ok(!/margin|[{}]|signature/.test(c), `${label}: no style sheet text: ` + JSON.stringify(c));
+  ok(!LEAK.test(c), `${label}: no patient header or signature: ` + JSON.stringify(c));
+  const sp = ST.splitISCV(c), m = sp ? ST.parse(sp.measurements) : null;
+  ok(m && ['LVIDd', 'IVSd', 'EF(MOD-bp)', 'LVPWd'].every(k => m.blocks.some(b => b.label === k && b.status === 'used')), `${label}: the four measurements come through: ` + JSON.stringify(sp && sp.measurements));
+  ok(sp && /normal in size/.test(sp.text) && new RegExp((mr || 'Mild') + ' mitral regurgitation').test(sp.text), `${label}: report text kept`);
+};
+// 5. the styled report shown on screen: read as before
+{
+  const r = await clickFrames([['', styled()]]);
+  reads(r.copied, 'IntelliSpace (styled report, shown)');
+  ok(/Copied the report text with 4 measurement lines and 5 of 5 side-panel values/.test(r.note), 'IntelliSpace: the note counts the measurement lines: ' + r.note);
+}
+// 6. the report's page is not laid out on screen: the browser would give the raw text (style lines, table run together), so
+// it is not read, and the note says to open the report. Each way a page can be off screen without being laid out.
+for (const [label, attr, outer, bodyAttr] of [
+  ['frame display:none', 'style="display:none"'],
+  ['frame hidden attribute', 'hidden'],
+  ['frame in a hidden panel', '', '<div style="display:none">FRAMES</div>'],
+  ['frame in a closed <details>', '', '<details><summary>Report</summary>FRAMES</details>'],
+  ['body hidden while the page loads', '', '', 'style="display:none"'],
+  ['body with the hidden attribute', '', '', 'hidden']
+]) {
+  const r = await clickFrames([[attr, styled('Mild', bodyAttr)]], outer);
+  ok(r.copied === VITALS && /Report NOT copied: it is not showing on screen/.test(r.note) && /only 5 of 5 side-panel values/.test(r.note), `IntelliSpace (${label}): the report is not read, the side-panel values are, and the note says why: ` + JSON.stringify(r.copied) + ' / ' + r.note);
+}
+// 7. a hidden copy of a report earlier on the page than the report on screen: the one on screen is read
+// (before, the hidden one was taken: its raw text, and possibly another report)
+for (const hidden of ['style="display:none"', 'hidden']) {
+  const r = await clickFrames([[hidden, styled('Severe')], ['', styled('Mild')]]);
+  reads(r.copied, 'IntelliSpace (hidden copy first, ' + hidden + ')', 'Mild');
+  ok(!/Severe/.test(r.copied), 'IntelliSpace: nothing from the hidden copy');
+}
+// 8. frames that are laid out but out of sight (off screen, zero size, visibility hidden, transparent) and a body with
+// display:contents have their own innerText and are read as before
+for (const [label, attr, bodyAttr] of [
+  ['off screen', 'style="position:absolute;left:-9999px"'],
+  ['zero size', 'style="width:0;height:0;border:0"'],
+  ['visibility hidden', 'style="visibility:hidden"'],
+  ['transparent', 'style="opacity:0"'],
+  ['body display:contents', '', 'style="display:contents"']
+]) reads((await clickFrames([[attr, styled('Mild', bodyAttr)]])).copied, `IntelliSpace (${label})`);
+// 9. the resting-echo layout: the measurement tables sit ABOVE the summary heading, under the patient header, and the
+// signature block is at the end. Nothing above the heading is read and nothing from the signature line down (Atul,
+// Dec 16, 2026: "keep old boundary no reading above summary"), so the copy is the report text alone, and the note says how
+// few measurement lines it holds.
+const HEAD9 = ['Patient: TESTPERSON, ALEX', 'MRN: 7654321', 'DOB: 01-Jan-1950', 'Age: 76 years', 'Study Date: 02-Jan-2026, 2:12 PM', 'Referring: Dr. Example', 'Performed By: Sonographer Example',
+  'TESTPERSON ALEX 76 y M Height: 170 cm', 'Height: 170 cm', 'Weight: 70 kg', 'BSA: 1.81 m2', 'BP: 120/80 mmHg'];
+const TEXT9 = ['INTERPRETATION SUMMARY:', '1. Normal left ventricular size and systolic function.', '', 'LEFT VENTRICLE:', 'The left ventricle is normal in size. LVEF 60%.', 'MITRAL VALVE:', 'Mild mitral regurgitation.', '', 'RWT:  0.38'];
+const restingFrame = `<html><body><pre>${[...HEAD9,
+  'LEFT VENTRICLE', 'LVIDd (F 3.8-5.2: M 4.2-5.8):  4.80 cm', 'IVSd (F 0.6-0.9: M 0.6-1.0):  0.90 cm\tLVPWd (F 0.6-0.9: M 0.6-1.0):  0.90 cm', 'EF(MOD-bp):  60.00 %', 'LV mass(C)dI:  80.00 grams/m²',
+  'LV DIASTOLIC FUNCTION/LEFT ATRIUM', 'MV E max vel:  80.00 cm/sec', 'MV E/A:  1.20', 'MV dec time:  0.20 sec', 'AORTIC VALVE', 'DVI:  0.80', '',
+  ...TEXT9, '', 'Reading Physician', '', 'Example, Doctor', 'Electronically Signed by Dr. Example 02-Jan-2026 14:12', 'TR max vel:  2.40 m/sec', ''].join('\n')}</pre></body></html>`;
+{
+  const r = await clickFrames([['', restingFrame]]);
+  const c = r.copied;
+  ok(c === VITALS + '\n\n' + TEXT9.join('\n'), 'IntelliSpace (tables above the summary): the copy is the side-panel values and the report text from the heading to the signature, nothing else: ' + JSON.stringify(c));
+  ok(!LEAK.test(c) && !/LVIDd|IVSd|EF\(MOD|MV E|DVI|TR max vel|Age|Study|Referring|Performed|Reading Physician|Example|7654321/.test(c), 'IntelliSpace (tables above the summary): nothing above the heading or below the signature line is read: ' + JSON.stringify(c));
+  ok(/Copied the report text with 1 measurement line and 5 of 5/.test(r.note), 'IntelliSpace (tables above the summary): the note counts the one measurement line in the text: ' + r.note);
+  const sp = ST.splitISCV(c);
+  ok(sp && sp.count === 1 && sp.style === 0, 'IntelliSpace (tables above the summary): Echo Stoplight counts one measurement line, so its note shows: ' + JSON.stringify(sp && [sp.count, sp.style]));
+}
+// 10. a report with no measurement line at all: copied, and the note says none was found
+{
+  const r = await clickFrames([['', '<html><body><pre>INTERPRETATION SUMMARY\nNormal left ventricular size and systolic function.\n\nLEFT VENTRICLE:\nThe left ventricle is normal in size.\n</pre></body></html>']]);
+  ok(/normal in size/.test(r.copied) && /but NO measurements were found in it/.test(r.note), 'IntelliSpace: a copy with no measurement line says so: ' + r.note);
 }
 await browser.close();
 console.log(bad ? `${bad} of ${n} bookmark browser checks FAILED` : `all ${n} bookmark browser checks pass`);

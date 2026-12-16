@@ -382,12 +382,31 @@
       narrative: keep.join('\n').trim()
     };
   }
-  // split an ISCV paste: measurement lines (and the plain headings among them) vs the report's narrative text
+  // A line of the reporting page's style sheet: one or more declarations ("margin-bottom: 0.9em;"), the opening or closing
+  // line of a rule (".sec {", "}") or a whole rule on one line. A copy holds them only when it was taken from a page that
+  // was not showing on screen (an IntelliSpace bookmark set up before Dec 16, 2026 read such a page); they are never a
+  // measurement or report text. A declaration must start with a style property, so "comment: see below;" is not one,
+  // and a one-line rule must hold declarations, so a sentence ending in "{see note}" is not one either.
+  const CSSPROP =
+    /^(?:-(?:webkit|moz|ms|o)-)?(?:margin|padding|font|color|background|border|width|height|min|max|line|text|display|float|position|top|left|right|bottom|overflow|white|vertical|list|letter|word|page|table|box|outline|opacity|visibility|z|clear|cursor|content|direction|flex|grid|align|justify|transform|transition|animation|size|break|print|tab|counter|quotes|filter|object|orphans|widows|zoom|gap|row|column|order|appearance|pointer|unicode|hyphens|caption|empty|user|writing|resize|scroll|inset|mso)(?:-[a-z]+)*$/;
+  const styleLine = l => {
+    const t = l.trim();
+    if (/^[^{};]*\{$/.test(t) || t === '}' || /^[^{}]*\{\s*(?:[a-z-]+\s*:[^;{}]*;?\s*)*\}$/.test(t)) return true;
+    const d = t.match(/^(?:[a-z-]+\s*:\s*[^;{}]+;\s*)+$/) ? t.split(';').filter(x => x.trim()) : null;
+    return !!d && d.every(x => CSSPROP.test(x.split(':')[0].trim()));
+  };
+  // the lines the IntelliSpace bookmark writes from the side panel
+  const SIDE = /^\s*(?:height|weight|bsa|hr|heart rate|bp|blood pressure)\s*:/i;
+  // split an ISCV paste: measurement lines (and the plain headings among them) vs the report's narrative text.
+  // Also returned (Atul, Dec 16, 2026: "its cutting off and not bringing in measurements sometimes"): `style`, how many
+  // style-sheet lines were left out, and `count`, how many measurement lines came in beyond the side-panel values, so
+  // the page can say when a copy looks incomplete.
   function splitISCV(text) {
     // fields side by side are tab-separated; the report's date and time on a line of its own is left out (Atul, Nov 26)
-    const lines = clean(text)
+    const all = clean(text)
       .split(/\r?\n|\t/)
       .filter(l => !/^\s*\d{1,2}[-\s][A-Za-z]{3}[-\s]\d{4}(?:,?\s*\d{1,2}:\d{2}(?:\s*[AP]M)?)?\s*$/i.test(l));
+    const lines = all.filter(l => !styleLine(l));
     if (!isISCV(lines)) return null;
     const meas = [],
       txt = [];
@@ -424,7 +443,9 @@
       text: txt
         .join('\n')
         .replace(/\n{3,}/g, '\n\n')
-        .trim()
+        .trim(),
+      style: all.length - lines.length,
+      count: meas.filter(l => isMeas(l) && !SIDE.test(l)).length
     };
   }
 

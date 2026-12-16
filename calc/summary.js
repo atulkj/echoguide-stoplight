@@ -41,6 +41,8 @@
         .map(g => GW[g] || g)
         .join(' and ')}`;
     const BWORD = 'On the boundary – not graded';
+    // Atul (Nov 27; EchoGuide's own rule): an LV measurement below the ASE table's normal range is graded normal
+    const SMALL = 'normal: below the ASE range, EchoGuide treats a small LV as normal';
     // a measurement's result in a few words, for the small text
     const gw = (it, kind) =>
       graded(it)
@@ -49,15 +51,14 @@
           ? bsaid(it.grades)
           : lc1(it.message || it.warnText || 'not graded').replace(/\.$/, '');
     // the first candidate that has a value; ungraded ones (needs sex, gap, boundary…) are shown as they are
-    const pick = cands => {
-      for (const [k, id, name] of cands) {
-        const it = item(k, id);
-        if (it) return { it, k, name };
-      }
-      return null;
+    // Atul (Dec 16): for LV size a measurement set aside as "check the measurement" (status 'invalid') is passed over when a
+    // later one is there, as the engine's chamber result does (r.chambers.lv_size)
+    const pick = (cands, skipBad) => {
+      const all = cands.map(([k, id, name]) => ({ it: item(k, id), k, name })).filter(p => p.it);
+      return (skipBad && all.find(p => p.it.status !== 'invalid')) || all[0] || null;
     };
     const sizeRow = (key, label, cands, kind, need) => {
-      const p = pick(cands);
+      const p = pick(cands, key === 'lv_size');
       if (!p) return na(key, label, cands[0][0], need);
       used.add(p.it.id);
       if (bnd(p.it))
@@ -78,7 +79,7 @@
         return row(key, label, p.k, {
           tone: p.it.grades[0],
           word: word(p.it, kind),
-          detail: `${p.name} ${val(p.it)}${p.it.hyper ? ' (above the normal range; EchoGuide’s own word, counted as normal function)' : p.it.grades[0] !== 'normal' ? ` (${p.it.message.toLowerCase()})` : ''}`,
+          detail: `${p.name} ${val(p.it)}${p.it.hyper ? ' (above the normal range; EchoGuide’s own word, counted as normal function)' : p.it.small ? ` (${SMALL})` : p.it.grades[0] !== 'normal' ? ` (${p.it.message.toLowerCase()})` : ''}`,
           src: { id: p.it.id, value: p.it.value, unit: p.it.unit, normal: p.it.normal || '', uln: p.it.uln } // the measurement that decides the row (Dec 12: borderline band)
         });
       // Atul (Nov 26): LVEDV/BSA below the reference range with a normal LV diastolic diameter → normal LV size; the low index is a flag only
@@ -166,7 +167,16 @@
           const it = item('lv', id);
           if (!it || used.has(id)) continue;
           used.add(id);
-          x.detail += ` · ${n} ${val(it)} (${gw(it, 'dilated')})`;
+          // Dec 16: a value set aside says so; one below the ASE range says it is EchoGuide's convention that calls it normal
+          const said =
+            it.status === 'invalid'
+              ? lc1(it.message || 'check the measurement')
+                  .replace(/ \([^)]*\)/, '')
+                  .replace(/\.$/, '') + '; not used'
+              : it.small
+                ? SMALL
+                : gw(it, 'dilated');
+          x.detail += ` · ${n} ${val(it)} (${said})`;
         }
         if (!di && !d) x.detail += ' · LVIDd not available';
         if (!ei) x.detail += ' · LVEDV/BSA not available';

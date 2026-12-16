@@ -392,6 +392,27 @@
     left.length
       ? msg(`${left.map(x => '“' + esc(x) + '”').join(', ')} was not brought in: the check doesn’t use it, and it can contain identifiers.`)
       : 0;
+  // Atul (Dec 16, 2026: "its cutting off and not bringing in measurements sometimes"): an IntelliSpace copy that carried
+  // lines of the reporting page's style sheet (left out by splitISCV), or fewer than three measurement lines beyond the
+  // side-panel values (a report has dozens), is said to look incomplete, with what to do. The style lines come from an
+  // IntelliSpace bookmark set up before Dec 16, which could read a report that was not showing on screen. Few measurements
+  // with the report text in: the bookmark copies from the interpretation summary down (Atul, Dec 16: "keep old boundary
+  // no reading above summary"), so the measurement tables of a report that prints them above the summary are not copied;
+  // a copy made by hand from the first table down brings them in. Nothing is blocked: a limited study can have very few.
+  function copyNote(sp) {
+    if (!sp || sp.count == null || !(sp.style || sp.count < 3)) return;
+    const again = 'open the report on screen in your reporting app, click the bookmark again, then press Paste here.';
+    const setup = '<button class="linkbtn" type="button" data-setup>set it up again</button>';
+    const few = sp.count
+      ? `Only ${sp.count} measurement${sp.count > 1 ? 's' : ''} came in with this report`
+      : 'No measurements came in with this report';
+    const html = sp.style
+      ? `<b>This copy looks incomplete.</b> It carried ${sp.style} line${sp.style > 1 ? 's' : ''} of the reporting page’s style sheet (such as “margin-bottom: 0.9em;”), left out here. That happens when the report was not showing on screen as the bookmark was clicked, and measurements are then usually missing. To fix it, ${again} An IntelliSpace bookmark set up before Dec 16, 2026 does this: ${setup}.`
+      : sp.text
+        ? `<b>${few}.</b> The IntelliSpace bookmark copies a report from its interpretation summary down: measurement tables printed above the summary are not copied. If this report has them there, select the report yourself in your reporting app, from the first measurement table to the end of the text (not the patient header), copy it (Ctrl+C), then press Paste here.`
+        : `<b>${few}</b>, only the side-panel values (height, weight, BSA, heart rate, blood pressure), and no report text. To fix it, ${again}`;
+    $('#slMsg').insertAdjacentHTML('beforeend', `<div class="msg err">${html}</div>`);
+  }
   function place(t) {
     t = fits(t);
     if (t == null) return;
@@ -409,6 +430,7 @@
     }
     changed(true);
     leftOut(nr.left);
+    copyNote(sp);
   }
   // Atul (Dec 12): the Paste button turns green with "✓ Received" once a paste is in. Atul (Dec 16: "make the paste button
   // stay green until check button pressed"): it stays green until Check report runs (it went back after 2.5 s before);

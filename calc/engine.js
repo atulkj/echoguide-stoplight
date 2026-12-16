@@ -530,7 +530,15 @@
     return {
       // Atul (Dec 13): LVIDd is taken as its BSA index when there is one, like the RV basal diameter ("let's be consistent and use
       // RV index and LV index"); an absolute LVEDV decides only when there is no volume index and no LVIDd
-      lv_size: pair(G.lvedv_i, G.lvidd_i || G.lvidd, [G.lvidd_i && G.lvidd, G.lvedv]),
+      // Atul (Dec 16): a measurement set aside as "check the measurement" (LVIDd/BSA below 1.5 cm/m², LVEDV/BSA below 20 mL/m²…)
+      // is not used, so the next one decides ("if we still have LVIDd then we should still grade"); only when every LV size
+      // measurement is set aside does the row show the first of them, not graded
+      lv_size: (() => {
+        const use = it => (it && it.status !== 'invalid' ? it : null);
+        const lin = use(G.lvidd_i) || use(G.lvidd);
+        const set = [G.lvedv_i, G.lvidd_i, G.lvidd, G.lvedv].filter(it => it && !use(it));
+        return pair(use(G.lvedv_i), lin, [lin === G.lvidd_i ? use(G.lvidd) : null, use(G.lvedv)].filter(Boolean).concat(set));
+      })(),
       rv_size: pair(G.rv_3d_edv_i, G.rv_basal_i || G.rv_basal, [G.rv_basal_i && G.rv_basal, G.rv_mid], 'graded'),
       rv_fn: rvFn,
       ra_size: one(first(['ravi_disks', 'ravi_al', 'ra_minor', 'ra_major', 'ra_area'])),
@@ -1184,6 +1192,7 @@
           status: 'graded',
           grades: ['normal'],
           message: 'Normal',
+          small: true, // Dec 16: the Simplified row says so beside the value
           how: (it.how ? it.how + '. ' : '') + 'Below the table’s normal range; EchoGuide treats a small LV as normal'
         });
     }

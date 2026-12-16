@@ -1,9 +1,13 @@
-# Echo Stoplight beta 2026-12-16d
+# Echo Stoplight beta 2026-12-16f
 
 > Echo Stoplight is a reference calculator and consistency check for health professionals trained in echocardiography. A grade is the published criteria applied to the numbers entered, not a diagnosis. It does not replace clinical judgement; the reporting physician remains responsible for the report. Not reviewed or licensed by Health Canada. Use it with patient reports only as your institution permits, and never enter patient identifiers.
 
 ## What's new
 
+- IntelliSpace bookmark, for copies that came in cut off: the bookmark reads only the report showing on screen. A report viewer kept off screen could be read before it, and its copy carried the page's style lines ("margin-bottom: 0.9em;") and no measurements. Its note now says how many measurement lines it copied, and says when the report is not showing on screen. Drag the IntelliSpace bookmark in again once to get it (Set up).
+- What the bookmark reads is unchanged: the report text from the interpretation summary down to the signature, and the side-panel values. Measurement tables printed above the summary are still not copied: for such a report, select it yourself from the first measurement table to the end of the text, copy it and press Paste.
+- Echo Stoplight says when a copy looks incomplete or came in with few measurements, and what to do.
+- Simplified analysis, LV size: a measurement set aside as "check the measurement" (an LVIDd/BSA below 15 mm/m², an LVEDV/BSA below 20 mL/m²) is no longer what the row rests on: the next LV size measurement decides, so LVIDd still grades the row. The set-aside value is shown beside it with "not used". A value below the ASE normal range that EchoGuide calls normal says so in the row (EchoGuide's own rule).
 - The built-in reader reads "<50%" and ">50%" written beside an IVC collapse, and passes over a cut-off in brackets such as "(<2.1 cm)". "Normal IVC size (<2.1 cm) and <50% collapse (RAP 8 mmHg)" had been read in part as a normal RA pressure; it is now read whole as intermediate, 8 mmHg. Nothing is graded differently.
 - Bring in report: after a paste, the Paste button stays green with "Received" until you press Check report, so you can see the report is in while you choose Male or Female and confirm it. It went back after a moment before. Reset, or emptying both boxes, also puts it back.
 - Detailed analysis lays the diastolic chart out step by step in one block: Step 1 (is e′ reduced?), Step 2 (are other markers abnormal?), Steps 1–2 (diastolic dysfunction present?), the grading chart's three variables, and the result. Each measurement shows its value, the chart's cut-off and what it counted as.
@@ -59,4 +63,4 @@ gh attestation verify echo-stoplight.html -R atulkj/echoguide-stoplight
 - The ASE figures are not included. Each "ASE table" button opens an EchoGuide reference card: the values the calculator grades with, typed from the published table or flowchart, with a link to the guideline.
 - A downloaded copy does not update itself. New versions are published here.
 
-Built from commit `245e9884e7cd96f947e8d11c9bdbfccc50584923` of EchoGuide's main repository. Apache License 2.0, provided "as is", without warranty. Credits in NOTICE. Feedback: echoguide.feedback@gmail.com (never send patient information).
+Built from commit `ea606d4133f17567e3f26ef0e9b67afb90b49037` of EchoGuide's main repository. Apache License 2.0, provided "as is", without warranty. Credits in NOTICE. Feedback: echoguide.feedback@gmail.com (never send patient information).
