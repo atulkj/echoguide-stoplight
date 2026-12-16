@@ -81,6 +81,8 @@
   // /stoplight/reading/ (Atul, Dec 8, 2026; unlisted test page): the physician page plus src/stoplight-workspace.js, which lays the
   // Stoplight out as a findings table (WS is that file's hooks, or null on every other page)
   let WS = null;
+  // the ESC/EACTS AS flowchart's LVEF ≥50% / <50% step (Atul, Dec 16, 2026): src/stoplight-efstep.js, reading test page only
+  const EF = window.EchoSLEfStep || null;
   const C = { red: 'Definitely different', yellow: 'Unclear', green: 'Agrees', grey: 'No measurement to compare' };
   const S = {
     sex: null,
@@ -577,6 +579,8 @@
     S.changed = null;
     S.orig = null;
     S.asideEdit = [];
+    S.efCat = null; // the LVEF step's answer belongs to one report
+    S.efBad = false;
     measRead();
     if (!m.trim()) return;
     const st = ST.parse(m),
@@ -755,7 +759,11 @@
     }
     if (S.src.bsa === 'back-calculated') methods.bsa = S.bsaHow;
     else if (S.src.bsa === 'you typed') methods.bsa = 'Typed in Echo Stoplight';
-    const r = EchoEngine.compute({ sex: S.sex, values: S.values, contrast: !!S.contrast, methods }, REF, INPUTS);
+    const r = EchoEngine.compute(
+      { sex: S.sex, values: S.values, contrast: !!S.contrast, methods, efCat: EF ? EF.state(S.efCat, allSt()) : null },
+      REF,
+      INPUTS
+    );
     const rows = EchoSummary.summarize(r, S.values);
     const ck = SL.check(allSt(), r, rows, S.values);
     S.res = {
@@ -1851,7 +1859,7 @@
             ? `<button type="button" class="linkbtn" data-ravhelp>Recalculate RAVI from RA area</button>`
             : '');
         c += `<div class="citem dense${chg || ed ? ' chg' : ''}"><div class="cl"><span class="nm">${esc(it.label)}</span>${badge(it)}${val}</div>
-          ${marks}${meta.length ? `<div class="cmeta">${meta.map(x => esc(mmText(mmb ? String(x).replace(/range \((\d+(?:\.\d+)?)\s*[–-]\s*(\d+(?:\.\d+)?)\)/g, (a0, a1, a2) => `range (${x10(a1)}–${x10(a2)} ${dv.unit})`) : x))).join(' · ')}</div>` : ''}${it.how && it.how !== 'As entered' ? `<div class="${it.cta ? 'csum' : 'chow'}">${esc(DS && it.id === 'dd_grade' ? DS.lead : mmText(it.how))}</div>` : ''}${it.link ? `<div><a class="linkbtn" href="${esc(it.link)}" target="_blank" rel="noopener">${esc(it.linkText || 'Source')}</a></div>` : ''}</div>`;
+          ${marks}${meta.length ? `<div class="cmeta">${meta.map(x => esc(mmText(mmb ? String(x).replace(/range \((\d+(?:\.\d+)?)\s*[–-]\s*(\d+(?:\.\d+)?)\)/g, (a0, a1, a2) => `range (${x10(a1)}–${x10(a2)} ${dv.unit})`) : x))).join(' · ')}</div>` : ''}${it.how && it.how !== 'As entered' ? `<div class="${it.cta ? 'csum' : 'chow'}">${esc(DS && it.id === 'dd_grade' ? DS.lead : mmText(it.how))}</div>` : ''}${it.link ? `<div><a class="linkbtn" href="${esc(it.link)}" target="_blank" rel="noopener">${esc(it.linkText || 'Source')}</a></div>` : ''}${EF ? EF.tag(it, g.items, S) + EF.ask(it, g.items, S, allSt()) : ''}</div>`;
         if (DS && it.id === 'dd_grade') c += DS.html(g.items);
       }
       return c + '</div>';
@@ -2609,6 +2617,14 @@
     }
     if (e.target.closest('[data-ocopen]')) {
       ocOpen();
+      return;
+    }
+    if (EF && e.target.closest('[data-efcat], [data-efnum], [data-efundo]')) {
+      const a = EF.click(e, allSt());
+      if (a === undefined) return;
+      S.efBad = a === 'bad';
+      if (!S.efBad) S.efCat = a;
+      recompute();
       return;
     }
     if (e.target.closest('[data-eon]')) {

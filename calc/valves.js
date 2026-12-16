@@ -20,6 +20,20 @@
      "AVA ≤1 cm² (AVAi ≤0.6 cm²/m²)" box; when indexed AVA falls on the other side of 0.6 that step is not determined.
      Shown only for suspected AS: a parameter beyond the ASE mild column (Vmax >2.5 m/s, mean gradient ≥20, AVA ≤1.5, AVAi ≤0.85, DVI ≤0.5). */
   let ESC_CTX = null;
+  /* The LVEF for the flowchart's last step: the measured LVEF, else the reader's answer to the step's own question, "LVEF ≥50%
+     or <50%?" (Atul, Dec 16, 2026, card "LVEF ≥50% or <50% in the row": the missing LVEF is often a visual normal EF). The answer
+     (ctx.efCat = { cat: 'ge50' | 'lt50', from }) is not a measurement: only this step uses it, it has no number, and the result
+     says it was supplied by the reader. */
+  function efStep(C) {
+    if (C.has('lvef')) {
+      const ef = C.V.lvef;
+      return { ge: ef >= 50, txt: `LVEF ${Math.round(ef)}% → ${ef >= 50 ? '≥' : '<'}50%` };
+    }
+    const a = C.efCat;
+    if (!a || (a.cat !== 'ge50' && a.cat !== 'lt50')) return null;
+    const ge = a.cat === 'ge50';
+    return { ge, you: true, txt: `LVEF ${ge ? '≥' : '<'}50% (supplied by you${a.from ? ', ' + a.from : ''}; not a measurement)` };
+  }
   function escAS(rowRes) {
     const C = ESC_CTX;
     if (!C) return null;
@@ -43,7 +57,8 @@
       has = C.has,
       bsa = C.bsa;
     const svi = has('svi') ? V.svi : has('sv') && bsa ? V.sv / bsa : null,
-      ef = has('lvef') ? V.lvef : null;
+      ef = efStep(C);
+    let askEf = false;
     const r1 = x => Math.round(x * 10) / 10,
       r2 = x => Math.round(x * 100) / 100;
     const path = [];
@@ -87,13 +102,14 @@
       else {
         path.push(`SVi ${r1(svi)} mL/m² → ${svi <= 35 ? '≤' : '>'}35 mL/m²`);
         if (svi > 35) msg = 'Normal-flow, low-gradient AS (severe AS less likely)';
-        else if (ef === null) nd('Low-flow, low-gradient; the next step needs the LVEF');
-        else {
-          path.push(`LVEF ${Math.round(ef)}% → ${ef >= 50 ? '≥' : '<'}50%`);
-          msg =
-            ef >= 50
-              ? 'Consider paradoxical low-flow, low-gradient severe AS'
-              : 'Consider classical low-flow, low-gradient severe AS (or pseudo-severe AS)';
+        else if (ef === null) {
+          nd('Low-flow, low-gradient; the next step needs the LVEF');
+          askEf = true;
+        } else {
+          path.push(ef.txt);
+          msg = ef.ge
+            ? 'Consider paradoxical low-flow, low-gradient severe AS'
+            : 'Consider classical low-flow, low-gradient severe AS (or pseudo-severe AS)';
         }
       }
     }
@@ -120,7 +136,9 @@
       esc: true,
       link: 'https://doi.org/10.1093/eurheartj/ehaf194',
       linkText: 'ESC/EACTS 2025 guideline',
-      img: 1
+      img: 1,
+      askEf,
+      efYou: !!(ef && ef.you && /^Consider/.test(msg))
     };
   }
 
@@ -598,7 +616,7 @@
             ].filter(Boolean);
             if (C && G !== 'severe' && lowA.length) {
               const svi = C.has('svi') ? C.V.svi : C.has('sv') && C.bsa ? C.V.sv / C.bsa : null,
-                ef = C.has('lvef') ? C.V.lvef : null;
+                ef = efStep(C);
               const r1 = x => Math.round(x * 10) / 10;
               const base = `Peak velocity and mean gradient are not severe (${dd}) but ${lowA.join(' and ')}: the gradients and the valve area disagree, so the ESC/EACTS 2025 AS flowchart’s low-gradient side is followed.`;
               const END = ` ${RULE}${famNote}${extra}`;
@@ -614,20 +632,23 @@
                   'Normal-flow, low-gradient AS (severe AS less likely)',
                   `${base} SVi ${r1(svi)} mL/m² → >35 mL/m².${END}`
                 );
-              else if (ef === null)
+              else if (ef === null) {
                 noGrade(
                   'Overall (ESC/EACTS 2025 flowchart)',
                   'Low-flow, low-gradient AS – not graded',
                   `${base} SVi ${r1(svi)} mL/m² → ≤35 mL/m². The next step needs the LVEF, which isn’t in the measurements.${END}`
                 );
-              else
+                items[0].askEf = true;
+              } else {
                 lean(
                   'Overall (ESC/EACTS 2025 flowchart)',
-                  ef >= 50
+                  ef.ge
                     ? 'Consider paradoxical low-flow, low-gradient severe AS'
                     : 'Consider classical low-flow, low-gradient severe AS (or pseudo-severe AS)',
-                  `${base} SVi ${r1(svi)} mL/m² → ≤35 mL/m² · LVEF ${Math.round(ef)}% → ${ef >= 50 ? '≥' : '<'}50%. The flowchart’s later steps use information the measurements don’t contain.${END}`
+                  `${base} SVi ${r1(svi)} mL/m² → ≤35 mL/m² · ${ef.txt}. The flowchart’s later steps use information the measurements don’t contain.${END}`
                 );
+                if (ef.you) items[0].efYou = true;
+              }
             } else if (worse.length && G === 'mild' && !drv.some(o => o.x.row.id === 'av_vmax'))
               noGrade(
                 'Overall (no flowchart)',

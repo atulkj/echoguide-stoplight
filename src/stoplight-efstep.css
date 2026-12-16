@@ -1,0 +1,11 @@
+/* the ESC/EACTS AS flowchart's LVEF ≥50% / <50% step (src/stoplight-efstep.js), main Stoplight, the download and the reading page */
+.efask{margin:8px 0 4px;padding:10px 12px;border:1.5px dashed rgba(var(--accent-rgb),.75);border-radius:10px;background:rgba(var(--accent-rgb),.07);font-size:13.5px;line-height:1.45}
+.efask.efask-s{padding:6px 10px}
+.efask .efq,.efask .efsm{display:block;opacity:.8}
+.efopts{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:6px 0}
+.efopts .vbtn{height:34px;font-size:13.5px}
+.efopts .vbtn.eftxt{border-color:var(--accent);background:rgba(var(--accent-rgb),.14);height:auto;min-height:34px;padding:4px 14px;text-align:left}
+.efor{opacity:.65;font-size:12.5px}
+.efnum{width:64px;height:32px;border-radius:7px;border:1px solid var(--line-2);background:var(--bg);color:var(--ink);padding:0 8px;font-size:14px}
+.efnum.ebad{border-color:var(--red)}
+.eftag{margin:6px 0 2px;padding:5px 10px;border-radius:8px;border:1.5px dashed rgba(var(--accent-rgb),.85);font-size:12.5px;font-weight:600;line-height:1.45}

@@ -1266,7 +1266,7 @@
         : '';
     const eoai = has('pav_eoai') ? V.pav_eoai : calc.pav_eoai ? calc.pav_eoai.v : null;
     const vres = VALVES
-      ? VALVES.evaluate(REF, { V, has, G, chambers, calc, methods, pasp: paspVal, paspHow, bmi, bsa, eoai, sex, inputs: INPUTS || [] })
+      ? VALVES.evaluate(REF, { V, has, G, chambers, calc, methods, efCat: state.efCat || null, pasp: paspVal, paspHow, bmi, bsa, eoai, sex, inputs: INPUTS || [] })
       : { groups: [], used: new Set() };
     for (const k of ['av', 'ms', 'mr'])
       out[k] = out[k].filter(

@@ -1,9 +1,11 @@
-# Echo Stoplight beta 2026-12-16f
+# Echo Stoplight beta 2026-12-16g
 
 > Echo Stoplight is a reference calculator and consistency check for health professionals trained in echocardiography. A grade is the published criteria applied to the numbers entered, not a diagnosis. It does not replace clinical judgement; the reporting physician remains responsible for the report. Not reviewed or licensed by Health Canada. Use it with patient reports only as your institution permits, and never enter patient identifiers.
 
 ## What's new
 
+- Aortic stenosis, ESC/EACTS 2025 flowchart: when the low-flow, low-gradient side stops because the report has no LVEF, Detailed analysis now asks the step's own question, "is the LVEF 50% or more?". Use the report text (offered when it says normal or hyperdynamic, moderately or severely reduced, or gives an LVEF on one side of 50%), choose ≥50% or <50%, or type an LVEF. The result then reads "Consider paradoxical…" or "Consider classical…", marked "Supplied by you", with Undo.
+- The answer is used for that step only and is not a measurement: LV systolic function, the Simplified analysis, the colours and the summary statements don't use it. A measured LVEF always comes first. Taking the text's "normal" as 50% or more is EchoGuide's own convention.
 - IntelliSpace bookmark, for copies that came in cut off: the bookmark reads only the report showing on screen. A report viewer kept off screen could be read before it, and its copy carried the page's style lines ("margin-bottom: 0.9em;") and no measurements. Its note now says how many measurement lines it copied, and says when the report is not showing on screen. Drag the IntelliSpace bookmark in again once to get it (Set up).
 - What the bookmark reads is unchanged: the report text from the interpretation summary down to the signature, and the side-panel values. Measurement tables printed above the summary are still not copied: for such a report, select it yourself from the first measurement table to the end of the text, copy it and press Paste.
 - Echo Stoplight says when a copy looks incomplete or came in with few measurements, and what to do.
@@ -63,4 +65,4 @@ gh attestation verify echo-stoplight.html -R atulkj/echoguide-stoplight
 - The ASE figures are not included. Each "ASE table" button opens an EchoGuide reference card: the values the calculator grades with, typed from the published table or flowchart, with a link to the guideline.
 - A downloaded copy does not update itself. New versions are published here.
 
-Built from commit `ea606d4133f17567e3f26ef0e9b67afb90b49037` of EchoGuide's main repository. Apache License 2.0, provided "as is", without warranty. Credits in NOTICE. Feedback: echoguide.feedback@gmail.com (never send patient information).
+Built from commit `f2e647c7bc68ab341a5fb406d1a8c219c20ec857` of EchoGuide's main repository. Apache License 2.0, provided "as is", without warranty. Credits in NOTICE. Feedback: echoguide.feedback@gmail.com (never send patient information).
