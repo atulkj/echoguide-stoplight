@@ -287,6 +287,10 @@ const READ = [
   ['IVC is dilated with less than a 50% collapse with a RAP of 11mmHg.', 'rap:elevated:11'],
   ['IVC is dilated with more than 50% collapse with a RAP of 8 mmHg.', 'rap:intermediate:8'],
   ['Inferior vena cava is normal size and collapses more than 50% - RAP 3mmHg.', 'rap:normal:3'],
+  // Dec 16 (Atul's screenshot): the signs as written, a bracketed cut-off passed over
+  ['Normal IVC size (<2.1 cm) and <50% collapse (RAP 8mmHg).', 'rap:intermediate:8'],
+  ['Normal IVC size (<2.1 cm) with >50% collapse (RAP 3 mmHg).', 'rap:normal:3'],
+  ['Dilated IVC (>2.1 cm) with < 50% collapse (RAP 15 mmHg).', 'rap:elevated:15'],
   ['Large circumferential pericardial effusion (greater than 20 mm).', 'peri_eff:large'],
   ['Mild to moderate PI.', 'valve:pulmonic:regurgitation:mild_moderate'],
   ['Thrombus.', 'other:stated'],

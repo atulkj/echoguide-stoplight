@@ -99,8 +99,15 @@
         i++;
         continue;
       } // "pacemaker/ICD"
-      if (c === '>') {
-        out.push({ kind: 'Q', data: { gt: true }, a: i, b: i + 1 });
+      if (
+        (c === '>' || c === '<') &&
+        !WORDS.some(w => {
+          w.re.lastIndex = i;
+          return w.re.test(s);
+        })
+      ) {
+        // Dec 16 (Atul's screenshot): "<" is a sign like ">" ("(<2.1 cm)", a cut-off in brackets, is dropped with its bracket); a word that starts with the sign ("<50%") is read as the word
+        out.push({ kind: 'Q', data: c === '>' ? { gt: true } : { lt: true }, a: i, b: i + 1 });
         i++;
         continue;
       }

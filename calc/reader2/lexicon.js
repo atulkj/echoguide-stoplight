@@ -627,6 +627,8 @@
   add('A', AJ, { a: 'relax' }, 'impaired relaxation pattern', 'restrictive physiology', 'restrictive filling');
   add('V', AJ, { v: 'gt50' }, 'more than (?:a )?50%', 'greater than (?:a )?50%');
   add('V', AJ, { v: 'lt50' }, 'less than (?:a )?50%');
+  add('V', 'EG', { v: 'gt50' }, '> ?50 ?%'); // Dec 16 (Atul's screenshot): the signs as written beside an IVC collapse ("<50% collapse")
+  add('V', 'EG', { v: 'lt50' }, '< ?50 ?%');
   add('V', AJ, { v: 'normal' }, 'normally');
   add('V', AJ, { v: 'normfn' }, 'with normal function', 'functioning normally', 'is functioning normally');
   add('V', AJ, { v: 'tri' }, 'trileaflet', 'has 3 cusps'); // Atul, Dec 2: a three-cusp aortic valve is read as structure normal

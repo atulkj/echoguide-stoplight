@@ -1,9 +1,10 @@
-# Echo Stoplight beta 2026-12-16c
+# Echo Stoplight beta 2026-12-16d
 
 > Echo Stoplight is a reference calculator and consistency check for health professionals trained in echocardiography. A grade is the published criteria applied to the numbers entered, not a diagnosis. It does not replace clinical judgement; the reporting physician remains responsible for the report. Not reviewed or licensed by Health Canada. Use it with patient reports only as your institution permits, and never enter patient identifiers.
 
 ## What's new
 
+- The built-in reader reads "<50%" and ">50%" written beside an IVC collapse, and passes over a cut-off in brackets such as "(<2.1 cm)". "Normal IVC size (<2.1 cm) and <50% collapse (RAP 8 mmHg)" had been read in part as a normal RA pressure; it is now read whole as intermediate, 8 mmHg. Nothing is graded differently.
 - Bring in report: after a paste, the Paste button stays green with "Received" until you press Check report, so you can see the report is in while you choose Male or Female and confirm it. It went back after a moment before. Reset, or emptying both boxes, also puts it back.
 - Detailed analysis lays the diastolic chart out step by step in one block: Step 1 (is e′ reduced?), Step 2 (are other markers abnormal?), Steps 1–2 (diastolic dysfunction present?), the grading chart's three variables, and the result. Each measurement shows its value, the chart's cut-off and what it counted as.
 - It replaces the one-line Step 1–2 explanation and the separate rows for LA pressure and the three variables. With a diastolic exclusion ticked, the rows show as before.
@@ -58,4 +59,4 @@ gh attestation verify echo-stoplight.html -R atulkj/echoguide-stoplight
 - The ASE figures are not included. Each "ASE table" button opens an EchoGuide reference card: the values the calculator grades with, typed from the published table or flowchart, with a link to the guideline.
 - A downloaded copy does not update itself. New versions are published here.
 
-Built from commit `fd5cc22f40cef37ea536e0fb7b61654c56ee6aa2` of EchoGuide's main repository. Apache License 2.0, provided "as is", without warranty. Credits in NOTICE. Feedback: echoguide.feedback@gmail.com (never send patient information).
+Built from commit `245e9884e7cd96f947e8d11c9bdbfccc50584923` of EchoGuide's main repository. Apache License 2.0, provided "as is", without warranty. Credits in NOTICE. Feedback: echoguide.feedback@gmail.com (never send patient information).

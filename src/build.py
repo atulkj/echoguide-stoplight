@@ -28,8 +28,9 @@ LINK_FIX = {
     "tricuspid-stenosis": "https://www.asecho.org/wp-content/uploads/2014/05/2009_Echo-Assessment-of-Valve-Stenosis.pdf",
 }
 # Version shown on the About page, the Stoplight footer and in copied reading details. Change it with each deploy.
-VERSION = "beta 2026-12-16c"
+VERSION = "beta 2026-12-16d"
 WHATS_NEW = [
+    "Echo Stoplight's built-in reader reads the signs \"<50%\" and \">50%\" beside an IVC collapse, and passes over a cut-off in brackets such as \"(<2.1 cm)\". \"Normal IVC size (<2.1 cm) and <50% collapse (RAP 8 mmHg)\" had been read in part as a normal RA pressure; it is now read whole as intermediate, 8 mmHg. Nothing is graded differently.",
     "Echo Stoplight, Bring in report: after a paste the Paste button stays green with \"Received\" until you press Check report (it went back after a moment before). Reset, or emptying both boxes, also puts it back.",
     "Echo Stoplight, Detailed analysis: the diastolic chart is laid out step by step in one block (Step 1, Step 2, Steps 1–2, the grading chart, the result), with each measurement's value, the chart's cut-off and what it counted as. It replaces the Step 1–2 sentence and the separate rows for LA pressure and the three variables. No grade or rule changed. On the reading test page and in the Echo Stoplight download.",
     "Echo Stoplight, Findings: the RV systolic function row now shows every measurement it rests on (TAPSE, RV S′ and FAC, as measured), not only the first one. Nothing is graded differently.",
