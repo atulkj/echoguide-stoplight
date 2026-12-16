@@ -28,8 +28,9 @@ LINK_FIX = {
     "tricuspid-stenosis": "https://www.asecho.org/wp-content/uploads/2014/05/2009_Echo-Assessment-of-Valve-Stenosis.pdf",
 }
 # Version shown on the About page, the Stoplight footer and in copied reading details. Change it with each deploy.
-VERSION = "beta 2026-12-16b"
+VERSION = "beta 2026-12-16c"
 WHATS_NEW = [
+    "Echo Stoplight, Bring in report: after a paste the Paste button stays green with \"Received\" until you press Check report (it went back after a moment before). Reset, or emptying both boxes, also puts it back.",
     "Echo Stoplight, Detailed analysis: the diastolic chart is laid out step by step in one block (Step 1, Step 2, Steps 1–2, the grading chart, the result), with each measurement's value, the chart's cut-off and what it counted as. It replaces the Step 1–2 sentence and the separate rows for LA pressure and the three variables. No grade or rule changed. On the reading test page and in the Echo Stoplight download.",
     "Echo Stoplight, Findings: the RV systolic function row now shows every measurement it rests on (TAPSE, RV S′ and FAC, as measured), not only the first one. Nothing is graded differently.",
     "The Echo Stoplight download opens on Bring in report as its own first step (tried first on the reading test page). A row of steps (Bring in report, Measurements, Findings, Summary statements) replaces the tabs and the folded side panel. The first step fills the page: Paste, Male or Female, Contrast, the de-identified tick and Check report in one row, and the measurements and the report text in two large boxes, so you can see what was pasted before you confirm it. The measurements show as a list of the values read, with Edit as text for the pasted lines. Step 1 takes you back to the report at any time. The tour follows the new steps.",

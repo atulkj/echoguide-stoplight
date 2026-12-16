@@ -88,7 +88,7 @@
   inp.textContent = ''; // the numbered headings of the side panel go: the step row carries the numbers now
   inp.append(bar, keep[0], keep[1], boxes, keep[2]);
 
-  // the boxes get a green edge while the Paste button says "✓ Received"
+  // the boxes get a green edge while the Paste button says "✓ Received" (since Dec 16: until Check report, Reset or empty boxes)
   const paste = $('#slPaste');
   new MutationObserver(() => B.classList.toggle('bi-got', paste.classList.contains('got'))).observe(paste, {
     attributes: true,

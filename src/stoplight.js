@@ -201,6 +201,7 @@
   // Edits made in Detailed analysis recalculate at once and never touch the box, so they are not out of date.
   function changed(textChanged) {
     renderPhi();
+    if (!meas.value.trim() && !text.value.trim()) unpasted();
     const tCh = textChanged && S.res && text.value !== S.textRead,
       mCh = !!S.res && S.measRead != null && meas.value !== S.measRead && !S.staleMeas;
     if (tCh || mCh) {
@@ -409,8 +410,9 @@
     changed(true);
     leftOut(nr.left);
   }
-  // Atul (Dec 12): the Paste button turns green with "✓ Received" for a moment once a paste is in, then goes back to how it was
-  let pastedT = 0;
+  // Atul (Dec 12): the Paste button turns green with "✓ Received" once a paste is in. Atul (Dec 16: "make the paste button
+  // stay green until check button pressed"): it stays green until Check report runs (it went back after 2.5 s before);
+  // Reset, or both boxes emptied by hand, also put it back, because nothing is "in the boxes" then
   function pasted() {
     const b = $('#slPaste');
     if (!b) return;
@@ -423,12 +425,15 @@
     b.classList.add('got');
     if (bb) bb.textContent = '✓ Received';
     if (sm) sm.textContent = 'The report is in the boxes below';
-    clearTimeout(pastedT);
-    pastedT = setTimeout(() => {
-      b.classList.remove('got');
-      if (bb) bb.textContent = b.dataset.b;
-      if (sm) sm.textContent = b.dataset.s;
-    }, 2500);
+  }
+  function unpasted() {
+    const b = $('#slPaste');
+    if (!b || !b.classList.contains('got')) return;
+    const bb = b.querySelector('b'),
+      sm = b.querySelector('small');
+    b.classList.remove('got');
+    if (bb) bb.textContent = b.dataset.b;
+    if (sm) sm.textContent = b.dataset.s;
   }
   $('#slPaste').addEventListener('click', async () => {
     let t = '';
@@ -495,6 +500,7 @@
   $('#slReset').addEventListener('click', () => {
     meas.value = '';
     text.value = '';
+    unpasted();
     S.sex = null;
     S.contrast = false;
     $('#slDeid').checked = false;
@@ -798,6 +804,7 @@
     if (tidy(meas.value) !== meas.value) meas.value = tidy(meas.value);
     if (tidy(text.value) !== text.value) text.value = tidy(text.value);
     const t = text.value;
+    unpasted(); // the check is running: the Paste button goes back to how it was (Atul, Dec 16)
     $('#slGo').disabled = true;
     $('#slMsg').innerHTML = '<div class="wait">Reading the report…</div>';
     try {
