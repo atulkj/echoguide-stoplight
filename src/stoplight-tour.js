@@ -118,6 +118,11 @@
     }
   };
   const tap = () => (matchMedia('(pointer:coarse)').matches ? 'tap' : 'double-click');
+  /* Since Dec 15, 2026 the page opens on "Bring in report" as its own first step (src/stoplight-intake.js, body class bi):
+     the step row replaces the tabs and the folded panel, and the tour's numbers follow the row (1 Bring in report,
+     2 Measurements, 3 Findings, 4 Summary statements). Without that file the earlier steps and numbers are used. */
+  const BI = document.body.classList.contains('bi');
+  const num = (steps, tabs) => (BI ? steps : tabs);
   const WSTEPS = [
     {
       t: 'Welcome to Echo Stoplight',
@@ -132,18 +137,34 @@
       b: 'The tour has brought in a sample report for you. With your own reports: click the Copy for Echo Stoplight bookmark on your echo report, then press Paste here. Set up, at the top, shows how to add the bookmark.'
     },
     {
+      when: () => BI,
       on: wsOn('simple', false, false, true),
-      el: q('#slReq'),
-      t: '2. Confirm, then check',
+      el: q('.biboxes'),
+      t: '1. See what came in',
+      b: 'The two boxes fill the page so you can see what was pasted. Measurements: each line as a list, in the order pasted, with a line that is not used or not recognised tagged; Edit as text shows the lines themselves. Report text: the sections of your report. Nothing is graded on this step.'
+    },
+    {
+      on: wsOn('simple', false, false, true),
+      el: q(BI ? '.bibar' : '#slReq'),
+      t: num('1. Confirm, then check', '2. Confirm, then check'),
       b: 'For each report you choose Male or Female, turn on Contrast if it was used, and tick Confirmed de-identified data (done here for the sample). Then you press Check report. Everything is read in your browser; nothing is sent.'
     },
     {
+      when: () => BI,
+      on: wsOn('simple'),
+      el: q('#slSteps'),
+      t: 'Four steps, left to right',
+      b: 'Bring in report, Measurements, Findings, Summary statements. After a check the page moves on to Measurements. Step 1 takes you back to the two boxes, to see or change what was pasted. Summary statements opens once you approve the text.'
+    },
+    {
+      when: () => !BI,
       on: wsOn('simple'),
       el: q('#slRes .wsstrip'),
       t: 'The report folds away',
       b: 'Once a report is checked, the left panel folds into this line so the results take the whole page. Show, beside Report brought in, brings the panel back on the left; Reset clears everything for the next report.'
     },
     {
+      when: () => !BI,
       on: wsOn('simple'),
       el: q('#slRes .wstabs'),
       t: 'Three tabs, left to right',
@@ -152,43 +173,45 @@
     {
       on: wsOn('simple'),
       el: q('#slRes .csimple'),
-      t: '3. Measurements: Simplified',
+      t: num('2. Measurements: Simplified', '3. Measurements: Simplified'),
       b: 'Results open here: one line per structure, graded by fixed code with ASE algorithms. In this sample the LV wall thickness, LA size and aorta lines are abnormal. Details jumps to the values behind a line.'
     },
     {
       on: wsOn('detailed'),
       el: q('#slRes .cres'),
-      t: '3. Measurements: Detailed',
+      t: num('2. Measurements: Detailed', '3. Measurements: Detailed'),
       b: 'The switch above the results changes to Detailed: every value with its grade and the ASE range. ASE table opens the original guideline image. Edit measurements corrects a value and recalculates; Calculate other measurements works out values the report doesn’t give. Neither changes your report.'
     },
     {
       on: wsOn('stoplight'),
       el: q('#slRes .wsgrid .wspanel'),
-      t: '4. Findings',
+      t: num('3. Findings', '4. Findings'),
       b: 'One row per finding, always in the same order, starting with the left ventricle. Your report says: your own words. Measurements say: the calculator’s result. Rows that agree stay quiet; a red or yellow edge marks a difference. Red: definitely different. Yellow: unclear. Grey: nothing measured to compare. The chips at the top filter the list.'
     },
     {
       on: wsOn('stoplight', false, false, false, true),
       el: q('#slRes .wsx'),
-      t: '4. Open a row',
+      t: num('3. Open a row', '4. Open a row'),
       b: 'Click a row to open it. What you can do: Change statement (pick a proposed wording, choose a different grade, or type your own), Accept as written if the text stands, or Remove statement. The row is checked again at once. Under them, the ASE table and the measurements behind the result. A section with no measurement to compare is folded: click its title to open it. Nothing here changes your report.'
     },
     {
       on: wsOn('stoplight', false, false, false, true),
       el: q('#slRes .wstext'),
-      t: '4. The report text',
+      t: num('3. The report text', '4. The report text'),
       b: 'Your report text stays beside the findings, coloured where it was compared. The open row’s sentence is outlined. Click any sentence to jump to its row.'
     },
     {
       on: wsOn('stoplight'),
       el: q('#slWsBar'),
-      t: '5. The review bar',
-      b: 'Under the tabs: how many flagged items are left, Previous and Next flagged item, and Accept as written. With a keyboard: J next, K previous, R accept, A approve. When the text is right, Approve text opens the summary statements. The tour approves the sample for you on Next.'
+      t: num('3. The review bar', '5. The review bar'),
+      b: () =>
+        num('Under the step row', 'Under the tabs') +
+        ': how many flagged items are left, Previous and Next flagged item, and Accept as written. With a keyboard: J next, K previous, R accept, A approve. When the text is right, Approve text opens the summary statements. The tour approves the sample for you on Next.'
     },
     {
       on: wsOn('summary', true, true),
       el: q('#slPickHd'),
-      t: '6. Add other findings',
+      t: num('4. Add other findings', '6. Add other findings'),
       b: () =>
         'Before the summary statements: ' +
         tap() +
@@ -197,14 +220,17 @@
     {
       on: wsOn('summary', true),
       el: q('#slImpBox'),
-      t: '6. Summary statements',
+      t: num('4. Summary statements', '6. Summary statements'),
       b: 'Proposed from your approved text, in your own words, in the ASE 2025 summary order, with the findings you added. Drag ⋮⋮ to change the order, or drop one statement on another to put both on one line. Edit them, then copy them into your report yourself. Sentences you changed are listed below, section by section, to copy too. Nothing here changes your report.'
     },
     {
       on: wsOn('summary', true),
       el: q('#slRes [data-wsnew]'),
       t: 'Your turn',
-      b: 'The sample stays open so you can explore every view. Reset clears it; then bring in your own report. Take the tour replays this; Help has the details.'
+      b: () =>
+        'The sample stays open so you can explore every step. Reset clears it' +
+        num(' and returns to step 1', '') +
+        '; then bring in your own report. Take the tour replays this; Help has the details.'
     }
   ];
   if (W) document.body.classList.add('hastour');

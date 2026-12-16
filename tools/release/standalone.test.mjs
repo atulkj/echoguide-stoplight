@@ -48,7 +48,7 @@ const loaded = (page, sel) => page.waitForFunction(s => { const i = document.que
   await page.click('[data-sw] >> text=Cerebrum');
   await page.click('[data-ssready]');
   await page.click('#slSample');
-  ok(await page.waitForSelector('.wstabs').then(() => true, () => false), 'Stoplight: the sample report is checked');
+  ok(await page.waitForSelector('.wsseg').then(() => true, () => false), 'Stoplight: the sample report is checked');
   await page.click('.wsseg >> text=Detailed');
   await page.click('[data-ase] >> visible=true >> nth=0');
   ok(await loaded(page, '.asewrap img'), 'Stoplight: the ASE table picture loads from the local folder');

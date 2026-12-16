@@ -1,6 +1,6 @@
 /* Echo Stoplight, reading workspace (Atul, Dec 8, 2026). echoguide.ca/stoplight/reading/ only: an unlisted test page, a fork of the
    physician page for trying a layout closer to reading software. Loaded after src/stoplight-physician.js and before src/stoplight.js,
-   which calls window.EchoSLWorkspace(P) when present and uses its hooks through WS (top, findings, bar, click, afterRender).
+   which calls window.EchoSLWorkspace(P) when present and uses its hooks through WS (top, findings, bar, click, afterRender; and inputs, checked, hint on the reading page, from src/stoplight-intake.js).
    What it changes, and only on this page:
    - the Stoplight is a findings table: one row per finding, the report's own words beside the calculator's result; a row opens to
      show the measurements behind the result and Change statement / Change grade (the same fixed code as the physician page);
@@ -47,6 +47,9 @@
       ['peri', k => k === 'peri_eff']
     ];
     const isFlag = x => (x.c === 'red' || x.c === 'yellow') && !x.resolved;
+    // the reading page's "Bring in report" step (src/stoplight-intake.js, loaded only there): it draws the step row in place of
+    // the tabs and of the strip's [Show] link; null on every other page
+    const IN = window.EchoSLIntake ? window.EchoSLIntake(P, { isFlag }) : null;
     // every row of the Stoplight (findings, then the grey notes), each with a stable id, in structure order
     function rowsOf(V, ck) {
       const seen = {},
@@ -99,7 +102,10 @@
         nv = Object.keys(S.values).filter(k => k !== 'rhythm_af' && !/^dd_x_/.test(k)).length; // conditions (AF, diastolic exclusions) aren't measurements
       const open = document.body.classList.contains('ws-show');
       const bits = [
-        `<b>${S.wsSample ? 'Sample report' : 'Report'}</b> brought in <button type="button" class="linkbtn wsshow" data-wscontents aria-expanded="${open}" title="${open ? 'Hides the report panel on the left' : 'Opens the report panel on the left: the measurements and report text boxes'}">[${open ? 'Hide' : 'Show'}]</button>`,
+        `<b>${S.wsSample ? 'Sample report' : 'Report'}</b> brought in` +
+          (IN
+            ? ''
+            : ` <button type="button" class="linkbtn wsshow" data-wscontents aria-expanded="${open}" title="${open ? 'Hides the report panel on the left' : 'Opens the report panel on the left: the measurements and report text boxes'}">[${open ? 'Hide' : 'Show'}]</button>`),
         S.sex ? (S.sex === 'M' || S.sex === 'male' ? 'Male' : 'Female') : '',
         S.contrast ? 'Contrast' : '',
         `${nv} value${nv === 1 ? '' : 's'}`,
@@ -118,7 +124,9 @@
         nf = V.rows.filter(isFlag).length;
       return (
         strip() +
-        `<div class="wstabs" role="tablist">${b('simple', 'Measurements', meas)}${b('stoplight', `Findings${nf && S.tab !== 'stoplight' ? `<span class="wscnt">${nf} flagged</span>` : ''}`, S.tab === 'stoplight')}${b('summary', `${ok ? '<span class="tok">✓</span> ' : ''}Summary statements`, S.tab === 'summary', ok ? '' : 'Approve the text on Findings first')}</div>` +
+        (IN
+          ? ''
+          : `<div class="wstabs" role="tablist">${b('simple', 'Measurements', meas)}${b('stoplight', `Findings${nf && S.tab !== 'stoplight' ? `<span class="wscnt">${nf} flagged</span>` : ''}`, S.tab === 'stoplight')}${b('summary', `${ok ? '<span class="tok">✓</span> ' : ''}Summary statements`, S.tab === 'summary', ok ? '' : 'Approve the text on Findings first')}</div>`) +
         bar() +
         (meas
           ? `<div class="wsseg" role="group" aria-label="Measurements view">${b('simple', 'Simplified', S.tab === 'simple')}${b('detailed', 'Detailed', S.tab === 'detailed')}</div>`
@@ -391,7 +399,7 @@
     // keys on Findings: J / K next and previous flagged item, R mark as reviewed, A approve, Esc closes the open row.
     // Not while typing, with a modifier key, or with a window open.
     document.addEventListener('keydown', e => {
-      if (!S.res || S.tab !== 'stoplight' || e.ctrlKey || e.metaKey || e.altKey) return;
+      if (!S.res || S.tab !== 'stoplight' || e.ctrlKey || e.metaKey || e.altKey || (IN && IN.on())) return;
       const el = e.target;
       const sec = el.closest && el.closest('[data-wssec]');
       if (sec && (e.key === 'Enter' || e.key === ' ')) {
@@ -435,6 +443,7 @@
     function afterRender() {
       const has = !!S.res;
       document.body.classList.toggle('ws-in', has);
+      if (IN) IN.afterRender();
       barHeight();
       if (!has) document.body.classList.remove('ws-show');
       if (has && !had) window.scrollTo({ top: 0 });
@@ -462,6 +471,7 @@
     // the guided tour on /stoplight/ (src/stoplight-tour.js): show or fold the report panel, open the first flagged row
     window.EchoSLWsGuide = {
       contents: on => {
+        if (IN) return IN.show(on);
         if (S.res) document.body.classList.toggle('ws-show', !!on);
         if (on) window.scrollTo({ top: 0 });
       },
@@ -474,6 +484,15 @@
         render();
       }
     };
-    return { top, findings, bar: () => '', click, afterRender };
+    return {
+      top,
+      findings,
+      bar: () => '',
+      click,
+      afterRender,
+      inputs: IN && IN.inputs,
+      checked: IN && IN.checked,
+      hint: IN && IN.hint
+    };
   };
 })();

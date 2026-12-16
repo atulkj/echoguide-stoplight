@@ -1,4 +1,4 @@
-ECHO STOPLIGHT beta 2026-12-15c
+ECHO STOPLIGHT beta 2026-12-15e
 ==========================
 
 Echo Stoplight checks an echo report against its own measurements, on your own computer. Made by Dr. Atul Jaidka.

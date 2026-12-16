@@ -176,7 +176,8 @@
       two = m.filter(x => /^(choose|tick)/.test(x)),
       rest = m.filter(x => !one.includes(x) && !two.includes(x));
     const parts = one.concat(two.length ? [(one.length ? 'then ' : '') + two.join(' and ') + ' (step 2)'] : [], rest);
-    return 'To check the report: ' + parts.join(', ') + '.';
+    const s = 'To check the report: ' + parts.join(', ') + '.';
+    return WS && WS.hint ? WS.hint(s) : s; // the reading page's Bring in report step has no numbered side panel
   }
   function sync() {
     const m = missing();
@@ -193,6 +194,7 @@
     const cb = $('#slContrast');
     cb.setAttribute('aria-pressed', String(!!S.contrast));
     cb.textContent = S.contrast ? 'Contrast ✓' : 'Contrast';
+    if (WS && WS.inputs) WS.inputs(mb); // the reading page's Bring in report step: the boxes' counts and the measurements list
   }
   // Pre-submission review C1 (Atul, Dec 13, 2026: "c1 c2 i agree"): typing in the Measurements box after a check marks the
   // results out of date too, like the report text (S.staleMeas; cleared by the next Check report, a new report and Reset).
@@ -823,9 +825,12 @@
       S.spop = null;
       S.sedit = false;
       S.tab = 'simple'; // a new check opens on the simplified analysis (Atul, Nov 30)
+      if (WS && WS.checked) WS.checked(); // the reading page's Bring in report step moves on to Measurements
       msg('');
       recompute();
-      document.getElementById('slRes').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      if (WS && WS.checked)
+        window.scrollTo({ top: 0 }); // the step row stays in view
+      else document.getElementById('slRes').scrollIntoView({ behavior: 'smooth', block: 'start' });
     } catch (e) {
       msg(esc(e.message || 'Something went wrong.'), true);
       sync();

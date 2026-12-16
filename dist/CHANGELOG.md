@@ -1,9 +1,14 @@
-# Echo Stoplight beta 2026-12-15c
+# Echo Stoplight beta 2026-12-15e
 
 > Echo Stoplight is a reference calculator and consistency check for health professionals trained in echocardiography. A grade is the published criteria applied to the numbers entered, not a diagnosis. It does not replace clinical judgement; the reporting physician remains responsible for the report. Not reviewed or licensed by Health Canada. Use it with patient reports only as your institution permits, and never enter patient identifiers.
 
 ## What's new
 
+- Bringing in the report is now its own first step, and it fills the page. A row of four steps runs across the top: Bring in report, Measurements, Findings, Summary statements. It replaces the three tabs and the side panel that folded away.
+- On step 1, Paste, Male or Female, Contrast, "Confirmed de-identified data" and Check report sit in one row, and the measurements and the report text are in two large boxes side by side, so you can see what was pasted before you confirm it.
+- The Measurements box shows what was read as a list: each label, value and unit as written in your reporting app, in the order pasted, with a line that is not used or not recognised tagged. "Edit as text" shows the pasted lines themselves. Nothing is graded on this step.
+- After a check the page moves on to Measurements. Step 1 takes you back to the two boxes at any time; change a box and press "Check again" to update the results.
+- The tour follows the new steps. Grading, the built-in reader and the results are unchanged.
 - A reference card opened from Detailed analysis now shows this study on it. Each measured value sits beside its row in a "This study" column, with the printed range it is in marked in blue; a value between two printed ranges is marked across both. For a sex-specific row the other sex's ranges are greyed.
 - Flowchart cards show the study too: each regurgitation criterion is marked met, not met or not available; the diastolic chart shows the steps the study went through; LV geometry marks the quadrant; the IVC table marks the row. The calculator's result is printed under the table.
 - The card marks only what the calculator found, the same result as in Detailed analysis. Nothing is graded on the card. Where EchoGuide reads a value in its own way (a small LV, a hyperdynamic LVEF, RA pressure, the aorta's bands), the card says so in the calculator's words instead of marking a range the number is not in.
@@ -48,4 +53,4 @@ gh attestation verify echo-stoplight.html -R atulkj/echoguide-stoplight
 - The ASE figures are not included. Each "ASE table" button opens an EchoGuide reference card: the values the calculator grades with, typed from the published table or flowchart, with a link to the guideline.
 - A downloaded copy does not update itself. New versions are published here.
 
-Built from commit `34e8918198288f066d4283f354b153679af31ca0` of EchoGuide's main repository. Apache License 2.0, provided "as is", without warranty. Credits in NOTICE. Feedback: echoguide.feedback@gmail.com (never send patient information).
+Built from commit `479dcc3c0f220228871160db30bc5f5cdc293a80` of EchoGuide's main repository. Apache License 2.0, provided "as is", without warranty. Credits in NOTICE. Feedback: echoguide.feedback@gmail.com (never send patient information).

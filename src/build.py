@@ -28,8 +28,11 @@ LINK_FIX = {
     "tricuspid-stenosis": "https://www.asecho.org/wp-content/uploads/2014/05/2009_Echo-Assessment-of-Valve-Stenosis.pdf",
 }
 # Version shown on the About page, the Stoplight footer and in copied reading details. Change it with each deploy.
-VERSION = "beta 2026-12-15c"
+VERSION = "beta 2026-12-15e"
 WHATS_NEW = [
+    "The Echo Stoplight download opens on Bring in report as its own first step (tried first on the reading test page). A row of steps (Bring in report, Measurements, Findings, Summary statements) replaces the tabs and the folded side panel. The first step fills the page: Paste, Male or Female, Contrast, the de-identified tick and Check report in one row, and the measurements and the report text in two large boxes, so you can see what was pasted before you confirm it. The measurements show as a list of the values read, with Edit as text for the pasted lines. Step 1 takes you back to the report at any time. The tour follows the new steps.",
+    "The physician test page (echoguide.ca/stoplight/physician/, the earlier layout kept while the Chrome extension was in use) is retired: its address now opens the Echo Stoplight download page.",
+    "Echo Stoplight, on the unlisted reading test page only: bringing in the report is its own first step. A row of steps (Bring in report, Measurements, Findings, Summary statements) replaces the tabs; the first step fills the page with Paste, Male or Female, Contrast, the de-identified tick and Check report in one row and the measurements and report text in two large boxes, and the measurements show as a list of the values read, with Edit as text for the pasted lines. Going back to the first step shows the report again. The download and the other pages are unchanged.",
     "In the Echo Stoplight download, a reference card opened from Detailed analysis shows this study on it: each value beside its row with the printed range it is in marked, a value between two ranges marked across both, the criteria of a regurgitation flowchart marked met, not met or not available, the steps of the diastolic chart the study went through, and the calculator's result underneath. The card marks only what the calculator found; nothing is graded on it. A calculated value on the boundary of two ranges is no longer written out with all its decimals.",
     "Cerebrum's new mitral regurgitation fields are read: EROA (PISA), MR peak velocity and MR VTI. When no regurgitant volume is printed, EchoGuide calculates it as EROA × MR VTI and labels it. As for every regurgitation, the values are listed by their printed range and no overall grade is given. The PISA area and flow rate and the MR gradients are read and set aside, so they no longer go to the Match list.",
     "The Echo Stoplight download page explains what Echo Stoplight does, below the download: five steps from bringing in a report to summary statements, with pictures of a made-up sample report, and what you get (runs on your computer, no AI, shows its working, conventions labelled, other calculations, open source).",
@@ -251,11 +254,12 @@ bmi = open(os.path.join(repo, "tools", "bookmarklet", "copy-for-echo-stoplight-i
 ase_images = sorted(f for f in os.listdir(os.path.join(site, "images")) if re.match(r"^[a-z0-9-]+-\d+\.(png|jpe?g|webp)$", f))
 sl_data = serve_data("stoplight-data.js", {"inputs": compact("inputs.json"), "ref": compact("reference.json"), "sample": sample,
                                            "bookmark": bm, "bookmarkISCV": bmi, "images": ase_images})
-def stoplight_scripts(ws, tour=True):
+def stoplight_scripts(ws, tour=True, intake=False):
     files = CALC_JS + ["calc/summary.js", "calc/sanitize.js", "src/terms.js", "calc/structured.js", "calc/freetext.js",
              "calc/reporttext.js", "calc/reader2/guard.js", "calc/reader2/measures.js", "calc/reader2/lexicon.js", "calc/reader2/reader.js",
              "calc/othercalcs.js", "src/ocpop.js", "calc/stoplight.js", "calc/corrections.js", "calc/grade-choice.js", "calc/matching.js", "calc/recalc-check.js", "src/count.js"]
     files += ["calc/summary-statements.js", "src/stoplight-physician.js"]
+    if intake: files += ["src/stoplight-intake.js"]  # before the workspace, which calls window.EchoSLIntake
     if ws: files += ["src/stoplight-workspace.js"]
     files += ["src/stoplight.js"] + (["src/stoplight-tour.js"] if tour else [])
     return "\n".join([sl_data] + [serve(f) for f in files])
@@ -282,8 +286,8 @@ def testbar(html, name, what):
     a = '<body>'
     assert html.count(a) == 1, a
     return html.replace(a, a + '\n<div class="testbar" role="note"><div class="wrap"><b>%s</b><span>%s</span><a href="/stoplight/">Open Echo Stoplight</a></div></div>' % (name, what))
-def with_ws(html, title=None):
-    css = WS_CSS
+def with_ws(html, title=None, more=""):
+    css = WS_CSS + more
     for a, b in ((("<title>Echo Stoplight (beta) — EchoGuide</title>", title),) if title else ()) + (("</style>\n</head>", css + "</style>\n</head>"),):
         assert html.count(a) == 1, a
         html = html.replace(a, b)
@@ -291,17 +295,21 @@ def with_ws(html, title=None):
 os.makedirs(os.path.join(site, "stoplight"), exist_ok=True)
 # /stoplight/ (Atul, Dec 9, 2026): the reading workspace UI (src/stoplight-workspace.js and .css: Findings table, review bar,
 # Approve text, Summary statements), bookmark Paste.
-open(os.path.join(site, "stoplight", "index.html"), "w").write(with_ws(for_page(sl).replace("__SCRIPTS__", stoplight_scripts(True, True)).replace("__VERSION__", VERSION)))
+# Since Dec 15, 2026 (Atul: "deploy everywhere") it opens on "Bring in report" as its own first step (src/stoplight-intake.js
+# and .css, first tried on the reading page), so the download made from this page has it too.
+IN_CSS = open(os.path.join(here, "stoplight-intake.css")).read()
+open(os.path.join(site, "stoplight", "index.html"), "w").write(with_ws(for_page(sl).replace("__SCRIPTS__", stoplight_scripts(True, True, True)).replace("__VERSION__", VERSION), None, IN_CSS))
 if HAS_PHYS:
-  # /stoplight/physician/ (unlisted): the earlier layout (tabs 4 Measurements, 5 Stoplight, 6 Summary statements), bookmark Paste
-  os.makedirs(os.path.join(site, "stoplight", "physician"), exist_ok=True)
-  open(os.path.join(site, "stoplight", "physician", "index.html"), "w").write(testbar(for_page(sl), "PHYSICIAN VIEW · TESTING", "The earlier layout. Unlisted.").replace("__SCRIPTS__", stoplight_scripts(False)).replace("__VERSION__", VERSION)
-      .replace("<title>Echo Stoplight (beta) — EchoGuide</title>", "<title>Echo Stoplight, physician view (beta) — EchoGuide</title>", 1))
-  # /stoplight/reading/ (unlisted): the page for experimental features and drastic UI changes (Atul, Dec 9, 2026); today it is
-  # the /stoplight/ UI. No tour.
+  # /stoplight/physician/ (the earlier layout: tabs 4 Measurements, 5 Stoplight, 6 Summary statements) is retired (Atul,
+  # Dec 15, 2026: "we no long have chrome extension so we can deprecate the physician page"): it is no longer built, and
+  # netlify.toml sends its address to /stoplight/. To build it again: for_page(sl) with stoplight_scripts(False) and the
+  # testbar, as in commit e22d576 (project files ui-versions/HANDOVER.md).
+  # /stoplight/reading/ (unlisted): the page for experimental features and drastic UI changes (Atul, Dec 9, 2026). No tour.
+  # Today it is the /stoplight/ page without the tour.
   os.makedirs(os.path.join(site, "stoplight", "reading"), exist_ok=True)
   open(os.path.join(site, "stoplight", "reading", "index.html"), "w").write(
-      with_ws(testbar(for_page(sl), "READING WORKSPACE · TESTING", "The page for experimental features and layout changes. Unlisted.").replace("__SCRIPTS__", stoplight_scripts(True, False)).replace("__VERSION__", VERSION), "<title>Echo Stoplight, reading workspace (test) — EchoGuide</title>"))
+      with_ws(testbar(for_page(sl), "READING WORKSPACE · TESTING", "The page for experimental features and layout changes. Unlisted.").replace("__SCRIPTS__", stoplight_scripts(True, False, True)).replace("__VERSION__", VERSION), "<title>Echo Stoplight, reading workspace (test) — EchoGuide</title>",
+              IN_CSS))
 # Get Echo Stoplight (Atul, Dec 12, 2026: "an intermediate step between the main site and the GitHub"): the download page,
 # built into site/stoplight/get/ and shown at /stoplight/ by netlify.toml (a rewrite: site/stoplight/index.html is still
 # written above because the release generators read it, but nobody is served it). Its Download button is

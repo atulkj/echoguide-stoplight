@@ -35,7 +35,7 @@ await page.click('[data-sw] >> text=Cerebrum');
 await page.click('[data-ssready]');
 await page.click('#slSample');
 ok(
-  await page.waitForSelector('.wstabs').then(
+  await page.waitForSelector('.wsseg').then(
     () => true,
     () => false
   ),
