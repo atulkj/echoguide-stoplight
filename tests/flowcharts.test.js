@@ -4,7 +4,8 @@
 //     - The test recounts the specific criteria itself from the typed criteria and checks the calculator's counts.
 //     - Same counts + same quantitative grade must always give the same verdict (no hidden dependence).
 //  B. Diastolic 2025 chart and prosthetic AV flowchart: every combination of the decision inputs.
-//  Every verdict is compared with tests/golden/flowcharts.json, a snapshot that Atul signs off
+//  C. Aortic stenosis (a table, not a flowchart): every combination is recounted from Atul's rule, typed here on its own.
+//  Every verdict of B is compared with tests/golden/flowcharts.json, a snapshot that Atul signs off
 //  from tests/golden/flowcharts-review.xlsx. Run with --update to rewrite the snapshot after a reviewed change.
 const fs = require('fs'), path = require('path');
 const E = require('../calc/engine.js'), VALVES = require('../calc/valves.js');
@@ -154,6 +155,60 @@ for (const v of REF.valves.filter(x => x.method === 'zoghbi' || x.method === 'mo
         table[`prosthetic AV|Vmax ${vmax}|contour ${ct}|${dl}|${ml}`] = { verdict: out.verdict, tone: out.tone, path: out.path, example: V };
       }
   console.log(`  Prosthetic aortic valve: ${n} combinations`);
+}
+
+/* ---------- C. native aortic stenosis (Dec 24, 2026: before, a changed AS rule passed this file unnoticed) ---------- */
+// The columns are typed again from the ASE table, and the rule from Atul's words (limits C39 and C40), without the calculator's code.
+// Values between two printed columns of the velocity row (2.51–2.59, 2.91–2.99) are left to calc/valves.test.js.
+{
+  const NAME = { none: 'No AS (aortic sclerosis column)', mild: 'Mild AS', moderate: 'Moderate AS', severe: 'Severe AS' };
+  const TONE = { none: 'normal', mild: 'mild', moderate: 'moderate', severe: 'severe' }, UP = ['none', 'mild', 'moderate', 'severe'];
+  const vCol = x => (x <= 2.5 ? 'none' : x <= 2.9 ? 'mild' : x < 4 ? 'moderate' : 'severe');
+  const gCol = x => (x < 20 ? 'mild' : x < 40 ? 'moderate' : 'severe');
+  const aCol = x => (x > 1.5 ? 'mild' : x >= 1 ? 'moderate' : 'severe');
+  const iCol = x => (x > 0.85 ? 'mild' : x >= 0.6 ? 'moderate' : 'severe');
+  const rCol = x => (x > 0.5 ? 'mild' : x >= 0.25 ? 'moderate' : 'severe');
+  const expected = V => {
+    const has = id => id in V;
+    const area = [has('ava') && aCol(V.ava), has('avai') && iCol(V.avai)].filter(Boolean), ratio = has('av_vr') ? [rCol(V.av_vr)] : [];
+    const others = [...area, ...ratio];
+    if (has('av_vmax') || has('av_meangrad')) {
+      const v = has('av_vmax') ? vCol(V.av_vmax) : null;
+      let g = has('av_meangrad') ? gCol(V.av_meangrad) : null;
+      if (v === 'none' && g === 'mild') g = 'none';
+      const lead = UP[Math.max(UP.indexOf(v), UP.indexOf(g))];
+      const small = (has('ava') && V.ava <= 1) || (has('avai') && V.avai <= 0.6);
+      if (lead !== 'severe' && small) {
+        if (!has('svi')) return ['Low-gradient AS with a small valve area – not graded', 'warn'];
+        if (V.svi > 35) return ['Normal-flow, low-gradient AS (severe AS less likely)', 'warn'];
+        if (!has('lvef')) return ['Low-flow, low-gradient AS – not graded', 'warn'];
+        return [V.lvef >= 50 ? 'Consider paradoxical low-flow, low-gradient severe AS' : 'Consider classical low-flow, low-gradient severe AS (or pseudo-severe AS)', 'warn'];
+      }
+      if (v === null && lead === 'mild')
+        return [others.some(c => c !== 'mild') ? 'Parameters disagree' : 'No significant AS (mild column, which includes normal valves)', 'warn'];
+      return [NAME[lead], TONE[lead]];
+    }
+    if ((area.length ? 1 : 0) + ratio.length < 2) return ['Not enough information to grade', 'warn'];
+    if (new Set(others).size > 1) return ['Parameters disagree', 'warn'];
+    return others[0] === 'mild' ? ['No significant AS (mild column, which includes normal valves)', 'warn'] : [NAME[others[0]], TONE[others[0]]];
+  };
+  const GRID = {
+    av_vmax: [null, 2.0, 2.5, 2.6, 2.9, 3.0, 3.9, 4.0], av_meangrad: [null, 19.9, 20, 39.9, 40],
+    ava: [null, 0.9, 1.0, 1.01, 1.5, 1.6], avai: [null, 0.6, 0.61, 0.9], av_vr: [null, 0.2, 0.3, 0.6], svi: [null, 35, 35.1], lvef: [null, 49.9, 50]
+  };
+  const ids = Object.keys(GRID), kinds = new Set(), ONLY = { ...REF, valves: REF.valves.filter(v => v.id === 'as') }; // only this table: faster
+  let n = 0;
+  const walk = (i, V) => {
+    if (i < ids.length) { for (const x of GRID[ids[i]]) walk(i + 1, x === null ? V : { ...V, [ids[i]]: x }); return; }
+    const out = verdictOf(VALVES.evaluate(ONLY, { V, has: id => typeof V[id] === 'number', G: {}, calc: {}, pasp: null, inputs: INPUTS }).groups, 'as');
+    if (!out) return;
+    n++;
+    const [say, tone] = expected(V);
+    kinds.add(out.verdict);
+    if (out.verdict !== say || out.tone !== tone) report('aortic stenosis', `${JSON.stringify(V)}: calculator "${out.verdict}" (${out.tone}), recount "${say}" (${tone})`);
+  };
+  walk(0, {});
+  console.log(`  Aortic stenosis: ${n} combinations → ${kinds.size} kinds of result, each recounted independently`);
 }
 
 /* ---------- golden snapshot ---------- */

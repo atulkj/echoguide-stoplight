@@ -5,15 +5,17 @@ const M = require('./matching.js'), RT = require('./reporttext.js'), R2 = requir
 let n = 0;
 const t = (name, f) => { f(); n++; };
 const labels = s => M.suggest(s, '').statements.map(M.label);
+// what the page shows for one sentence: read whole if the reader can, else what is suggested for it (a newer reader needs fewer suggestions)
+const shown = s => { const o = R2.read(s); return o.rest.length ? labels(s) : o.reply.statements.map(M.label); };
 
 t('a suggestion rests on words written in the sentence; no grade is added', () => {
   assert.deepStrictEqual(labels('Dilated right atrial size [45m/m²].'), ['RA size · Dilated (no grade written)']);
-  assert.deepStrictEqual(labels('The right ventricle appears mildly enlarged on subcostal views.'), ['RV size · Mildly dilated']);
+  assert.deepStrictEqual(shown('The right ventricle appears mildly enlarged on subcostal views.'), ['RV size · Mildly dilated']);
   const g = M.suggest('Dilated right atrial size [45m/m²].', '');
   assert.ok(g.words.length >= 2, 'the words it rests on are returned for highlighting');
 });
 t('numbers are blanked for a second try', () => {
-  assert.deepStrictEqual(labels('Moderately dilated left atrium measuring 45 mL/m2 by biplane.'), ['LA size · Moderately dilated']);
+  assert.deepStrictEqual(shown('Moderately dilated left atrium measuring 45 mL/m2 by biplane.'), ['LA size · Moderately dilated']);
 });
 t('a guard word stops the suggestion', () => {
   const g = M.suggest('Possible small mobile echodensity on the aortic valve.', '');

@@ -2,6 +2,8 @@
 # Runs every calculator test. Usage: bash tests/run_all.sh   (from the repo root)
 set -e
 cd "$(dirname "$0")/.."
+if [ -d .claude/rules ]; then echo "== the notes Claude works from"; python3 -I tests/notes_check.py; fi # not in the release copies
+[ -d node_modules/@netlify/blobs ] || [ ! -e tools/stats-fn.test.mjs ] || { echo "Run npm ci first: without it the tests stop half way."; exit 1; }
 echo "== reference data is up to date with refdata.py / valvedata.py / inputs.py"
 (cd calc && python3 -I refdata.py /tmp/reference.check.json >/dev/null) && cmp -s /tmp/reference.check.json calc/reference.json \
   || { echo "calc/reference.json is out of date: run (cd calc && python3 -I refdata.py reference.json)"; exit 1; }
@@ -21,7 +23,14 @@ done
 opt() { if [ -e "$2" ]; then node "$1"; else echo "(not run here: $1 needs $2, which this release leaves out)"; fi; }
 echo "== grading spot checks";            node calc/test.js | head -1
 echo "== hand-worked cases";              node calc/engine.test.js; node calc/valves.test.js; node calc/summary.test.js; opt calc/structured.test.js tests/reports; node calc/freetext.test.js
-echo "== Echo Stoplight";                  opt calc/stoplight.test.js tests/stoplight/v1-readings.json; node calc/othercalcs.test.js; node calc/corrections.test.js; opt calc/grade-choice.test.js calc/grade-choice.js; node calc/matching.test.js; node calc/recalc-check.test.js; node tools/reader2/reader2.test.mjs; node tools/release/refcards.test.mjs; node calc/diasteps.test.js; node tools/stats-fn.test.mjs
+echo "== Echo Stoplight";                  opt calc/stoplight.test.js tests/stoplight/v1-readings.json; node calc/othercalcs.test.js; node calc/corrections.test.js; opt calc/grade-choice.test.js calc/grade-choice.js; node calc/matching.test.js; node calc/recalc-check.test.js; node tools/reader2/reader2.test.mjs; node tools/reader2/wrong.test.mjs; node tools/release/refcards.test.mjs; node calc/diasteps.test.js; node calc/efstep.test.js; node tools/stats-fn.test.mjs
+if [ -e calc/reader4 ]; then # the built-in reader V4, on the reading test page only: the releases leave it out
+echo "== built-in reader V4 (reading test page)"
+python3 -I tools/reader4/build-text.py /tmp/reporttext.check.js && cmp -s /tmp/reporttext.check.js calc/reader4/reporttext.js \
+  || { echo "calc/reader4/reporttext.js is out of date: run python3 -I tools/reader4/build-text.py"; exit 1; }
+node tools/reader4/reader4.test.mjs; node tools/reader4/mix.test.mjs; node tools/reader4/mix.test.mjs 2400 1 2; node tools/reader4/bench.test.mjs
+for t in stoplight corrections grade-choice matching; do node -r ./tools/reader4/swap.cjs calc/$t.test.js; done
+fi
 echo "== independent cut-off oracle";     python3 -I tests/oracle.py && node tests/bands.test.js
 echo "== properties and random patients"; node tests/invariants.test.mjs
 echo "== every flowchart combination";    node tests/flowcharts.test.js

@@ -794,7 +794,7 @@
     // passed-over negation, hedge or history word (TURN) still stop it. Marked "Read in part", with the words passed over.
     if (MT && MT.suggest)
       for (const s of sents) {
-        if (s.indication || s.quality || !lib.rest.some(r => r.start === s.start)) continue;
+        if (s.indication || s.quality || !lib.rest.some(r => r.start === s.start && !r.elsewhere)) continue;
         const g = MT.suggest(s.text, s.section);
         if (!g.statements.length) continue;
         const core = s.text.replace(/[.;:\s]+$/, ''),

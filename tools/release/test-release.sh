@@ -14,7 +14,7 @@ for b in copy-for-echo-stoplight copy-for-echo-stoplight-iscv; do
 done
 echo "== grading spot checks";            node calc/test.js | head -1
 echo "== hand-worked cases";              node calc/engine.test.js; node calc/valves.test.js; node calc/summary.test.js; node calc/freetext.test.js
-echo "== Echo Stoplight";                  node calc/othercalcs.test.js; node calc/corrections.test.js; node calc/grade-choice.test.js; node calc/matching.test.js; node calc/recalc-check.test.js; node tools/reader2/reader2.test.mjs
+echo "== Echo Stoplight";                  node calc/othercalcs.test.js; node calc/corrections.test.js; node calc/grade-choice.test.js; node calc/matching.test.js; node calc/recalc-check.test.js; node calc/efstep.test.js; node tools/reader2/reader2.test.mjs; node tools/reader2/wrong.test.mjs
 echo "== reference cards";                 node tools/release/refcards.test.mjs
 echo "== independent cut-off oracle";     python3 -I tests/oracle.py && node tests/bands.test.js
 echo "== properties and random patients"; node tests/invariants.test.mjs

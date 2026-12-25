@@ -28,8 +28,10 @@ LINK_FIX = {
     "tricuspid-stenosis": "https://www.asecho.org/wp-content/uploads/2014/05/2009_Echo-Assessment-of-Valve-Stenosis.pdf",
 }
 # Version shown on the About page, the Stoplight footer and in copied reading details. Change it with each deploy.
-VERSION = "beta 2026-12-16g"
+VERSION = "beta 2026-12-25a"
 WHATS_NEW = [
+    "Echo Stoplight download: the built-in reader is corrected (version 2.1). It no longer gives a finding the grade, the \"no\" or the number of the finding beside it: \"Global hypokinesis, AR none\" had been read as normal LV systolic function, and \"LVEF 35% (normal 52-72%)\" as a normal LVEF. A sentence that can be read two ways is now left unread for you to check, so more sentences can be listed as not read. A reason for the study written on one line (\"Reason for study: Severe AS\") is no longer read as a finding, and a finding is no longer lost when the reason uses the same words. A wrong finding no longer stops the diastolic grade. No grading rule changed. The reading test page keeps version 4, unchanged.",
+    "Echo Stoplight, on the unlisted reading test page only: version 4 of the built-in reader (V4). It reads many more ways of wording a report, from the UK, Europe, the US, the Middle East, Asia, Africa and Australia, and leaves a sentence for you to check where two findings in it could be mixed up. The Echo Stoplight download keeps version 2, unchanged.",
     "Echo Stoplight (and the reading test page): when the ESC/EACTS 2025 aortic stenosis flowchart stops because the report has no LVEF (low-flow, low-gradient side), Detailed analysis asks the step's own question, \"is the LVEF 50% or more?\". Use the report text (offered when the text says normal or hyperdynamic, moderately or severely reduced, or gives an LVEF number on one side of 50%), choose ≥50% or <50%, or type an LVEF. The answer is used for that step only, is marked \"Supplied by you\" with Undo, and is not a measurement: LV systolic function, the Simplified analysis, the colours and the summary statements don't use it. Taking the text's \"normal\" as 50% or more is EchoGuide's own convention.",
     "Simplified analysis, LV size: a measurement set aside as \"check the measurement\" (an LVIDd/BSA below 15 mm/m², an LVEDV/BSA below 20 mL/m²) is no longer what the row rests on: the next LV size measurement decides, so LVIDd still grades the row. The set-aside value is shown beside it with \"not used\". A value below the ASE normal range that EchoGuide calls normal now says so in the row (EchoGuide's own rule).",
     "Echo Stoplight, IntelliSpace bookmark, for copies that came in cut off. The bookmark reads only the report showing on screen: a report viewer kept off screen could be read before it, and its copy carried the page's style lines (\"margin-bottom: 0.9em;\") and no measurements. Its note now says how many measurement lines it copied, and says when the report is not showing on screen. What it reads is unchanged: the report text from the interpretation summary down to the signature, and the side-panel values; measurement tables printed above the summary are still not copied (select and copy such a report yourself). Drag the IntelliSpace bookmark in again once to get it (Set up). Echo Stoplight now says when a copy looks incomplete or came in with few measurements, and what to do.",
@@ -261,10 +263,13 @@ bmi = open(os.path.join(repo, "tools", "bookmarklet", "copy-for-echo-stoplight-i
 ase_images = sorted(f for f in os.listdir(os.path.join(site, "images")) if re.match(r"^[a-z0-9-]+-\d+\.(png|jpe?g|webp)$", f))
 sl_data = serve_data("stoplight-data.js", {"inputs": compact("inputs.json"), "ref": compact("reference.json"), "sample": sample,
                                            "bookmark": bm, "bookmarkISCV": bmi, "images": ase_images})
-def stoplight_scripts(ws, tour=True, intake=False, diasteps=False, efstep=False):
+def stoplight_scripts(ws, tour=True, intake=False, diasteps=False, efstep=False, reader4=False):
     files = CALC_JS + ["calc/summary.js", "calc/sanitize.js", "src/terms.js", "calc/structured.js", "calc/freetext.js",
              "calc/reporttext.js", "calc/reader2/guard.js", "calc/reader2/measures.js", "calc/reader2/lexicon.js", "calc/reader2/reader.js",
              "calc/othercalcs.js", "src/ocpop.js", "calc/stoplight.js", "calc/corrections.js", "calc/grade-choice.js", "calc/matching.js", "calc/recalc-check.js", "src/count.js"]
+    # the built-in reader V4 (Atul, Dec 24, 2026: "Put it to the reading test page"): it takes V2's place, with its own copy of the
+    # shared text file. The guard list and the measurement names stay V2's.
+    if reader4: files = [{"calc/reporttext.js": "calc/reader4/reporttext.js", "calc/reader2/lexicon.js": "calc/reader4/lexicon.js", "calc/reader2/reader.js": "calc/reader4/reader.js"}.get(f, f) for f in files]
     files += ["calc/summary-statements.js", "src/stoplight-physician.js"]
     if intake: files += ["src/stoplight-intake.js"]  # before the workspace, which calls window.EchoSLIntake
     if diasteps: files += ["src/stoplight-diasteps.js"]  # the diastolic chart step by step (Dec 15, 2026): src/stoplight.js calls window.EchoSLDiaSteps when it is there
@@ -319,10 +324,10 @@ if HAS_PHYS:
   # netlify.toml sends its address to /stoplight/. To build it again: for_page(sl) with stoplight_scripts(False) and the
   # testbar, as in commit e22d576 (project files ui-versions/HANDOVER.md).
   # /stoplight/reading/ (unlisted): the page for experimental features and drastic UI changes (Atul, Dec 9, 2026). No tour.
-  # Today it is the /stoplight/ page without the tour.
+  # Today it is the /stoplight/ page without the tour, with the built-in reader V4 (calc/reader4/) in place of V2.
   os.makedirs(os.path.join(site, "stoplight", "reading"), exist_ok=True)
   open(os.path.join(site, "stoplight", "reading", "index.html"), "w").write(
-      with_ws(testbar(for_page(sl), "READING WORKSPACE · TESTING", "The page for experimental features and layout changes. Unlisted.").replace("__SCRIPTS__", stoplight_scripts(True, False, True, True, True)).replace("__VERSION__", VERSION), "<title>Echo Stoplight, reading workspace (test) — EchoGuide</title>",
+      with_ws(testbar(for_page(sl), "READING WORKSPACE · TESTING", "Built-in reader V4, for reports from many centres. The Echo Stoplight download uses V2. Unlisted.").replace("__SCRIPTS__", stoplight_scripts(True, False, True, True, True, reader4=True)).replace("__VERSION__", VERSION + " · built-in reader V4"), "<title>Echo Stoplight, reading workspace (test) — EchoGuide</title>",
               IN_CSS + DS_CSS + EF_CSS))
 # Get Echo Stoplight (Atul, Dec 12, 2026: "an intermediate step between the main site and the GitHub"): the download page,
 # built into site/stoplight/get/ and shown at /stoplight/ by netlify.toml (a rewrite: site/stoplight/index.html is still

@@ -26,6 +26,7 @@ verdict('AS low gradient, SVi ≤35, no LVEF → not graded', { av_vmax: 3.5, av
 verdict('AS low flow, LVEF ≥50 → paradoxical', { av_vmax: 3.5, av_meangrad: 30, ava: 0.9, svi: 30, lvef: 50 }, 'as', 'warn', 'Consider paradoxical low-flow, low-gradient severe AS');
 verdict('AS low flow, LVEF <50 → classical', { av_vmax: 3.5, av_meangrad: 30, ava: 1.0, svi: 30, lvef: 49 }, 'as', 'warn', 'Consider classical low-flow, low-gradient severe AS');
 verdict('AS low gradient, AVA 1.1 but indexed AVA 0.55 → low-gradient side (either one enters)', { av_vmax: 3.5, av_meangrad: 30, ava: 1.1, avai: 0.55, svi: 30, lvef: 60 }, 'as', 'warn', 'Consider paradoxical low-flow, low-gradient severe AS');
+verdict('AS low gradient, indexed AVA exactly 0.6 enters the low-gradient side', { av_vmax: 3.5, av_meangrad: 30, ava: 1.1, avai: 0.6, svi: 30, lvef: 60 }, 'as', 'warn', 'Consider paradoxical low-flow, low-gradient severe AS');
 verdict('AS low gradient, AVA 0.95 with indexed AVA 0.7 → low-gradient side', { av_vmax: 3.5, av_meangrad: 30, ava: 0.95, avai: 0.7 }, 'as', 'warn', 'Low-gradient AS with a small valve area – not graded');
 verdict('AS moderate gradients, AVA 1.2 → moderate, AVA not noted as higher', { av_vmax: 3.5, av_meangrad: 30, ava: 1.2 }, 'as', 'moderate', 'Moderate AS');
 verdict('AS severe by velocity, AVA 0.9 → severe (the low-gradient side is not used)', { av_vmax: 4.2, av_meangrad: 35, ava: 0.9 }, 'as', 'severe', 'Severe AS');

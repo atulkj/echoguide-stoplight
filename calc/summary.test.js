@@ -207,6 +207,10 @@ expect('MR vena contracta 0.8 alone', { mr_vcw: 0.8 }, 'valves', 'flag', 'Mitral
 expect('severe patient–prosthesis mismatch is listed', { pav_eoai: 0.5, bmi: 25 }, 'valves', 'severe', 'Severe PPM', null);
 expect('mild-column AS still reads none', { av_vmax: 2.0, av_meangrad: 8 }, 'valves', 'normal', 'No moderate or more aortic stenosis', /Valves assessed: aortic/);
 expect('normal prosthetic AV still reads none', { pav_vmax: 2.4, pav_meangrad: 12, pav_dvi: 0.5 }, 'valves', 'normal', 'No moderate or more prosthetic aortic valve stenosis', null);
+expect('low-flow, low-gradient AS is listed as severe', { av_vmax: 3.2, ava: 0.9, svi: 30, lvef: 60 }, 'valves', 'severe', 'Consider paradoxical low-flow, low-gradient severe AS');
+expect('a stroke volume with BSA gives the SVi for that step', { av_vmax: 3.2, ava: 0.9, sv: 60, bsa: 2, lvef: 60 }, 'valves', 'severe', 'Consider paradoxical low-flow, low-gradient severe AS');
+expect('RA pressure of exactly 15 is a red flag', { rap: 15 }, 'flags', 'moderate', '1 found', /RA pressure 15/);
+expect('RA pressure below 15 is not', { rap: 14.9 }, 'flags', 'normal', 'None identified');
 expect('a graded valve plus an ungraded one', { ava: 0.8, mr_eroa: 0.45, mr_rvol: 65 }, 'valves', 'flag', 'Mitral regurgitation: 2 findings in the severe range (not graded)', /Not graded \(not enough information\): Aortic stenosis/);
 
 console.log(fail ? `${fail} of ${n} summary checks FAILED` : `all ${n} summary checks pass`);

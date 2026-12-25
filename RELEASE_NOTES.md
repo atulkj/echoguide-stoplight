@@ -1,9 +1,14 @@
-# Echo Stoplight beta 2026-12-16g
+# Echo Stoplight beta 2026-12-25a
 
 > Echo Stoplight is a reference calculator and consistency check for health professionals trained in echocardiography. A grade is the published criteria applied to the numbers entered, not a diagnosis. It does not replace clinical judgement; the reporting physician remains responsible for the report. Not reviewed or licensed by Health Canada. Use it with patient reports only as your institution permits, and never enter patient identifiers.
 
 ## What's new
 
+- The built-in reader is corrected (version 2.1). It no longer gives a finding the grade, the "no" or the number of the finding beside it. "Global hypokinesis, AR none" had been read as normal LV systolic function, "LVEF 35% (normal 52-72%)" as a normal LVEF, and "Mildly dilated LA and RA, normal LV size" as a normal RA. Such a reading could turn a row green that should not be.
+- When a sentence can be read two ways, the reader now leaves it unread, underlines it in the report text and counts it there ("3 unread sentences"). Read those yourself. Expect more of them than before in some reports.
+- A reason for the study written on one line ("Reason for study: Severe AS"), a finding from an earlier study ("Severe AS (2021)") and another test's finding ("LVH on ECG") are no longer read as findings of this study. A finding is no longer lost when the same words stand earlier in the report, for example in the indication.
+- Some findings in the text also stop the diastolic grade, for example atrial fibrillation or mitral stenosis. A wrong one no longer does: "Mild LVH, QRS 150 ms" had been read as mitral stenosis. "Paroxysmal atrial fibrillation" is not taken as the rhythm of this study. When such a finding stands only in an unread sentence, the grade is still given: tick the condition yourself in Detailed analysis, under "The ASE 2025 diastolic algorithm (Figure 3) is not applied in".
+- No grading rule, cut-off or flowchart changed. The colour of a row can change, because the finding read from the text does.
 - Aortic stenosis, ESC/EACTS 2025 flowchart: when the low-flow, low-gradient side stops because the report has no LVEF, Detailed analysis now asks the step's own question, "is the LVEF 50% or more?". Use the report text (offered when it says normal or hyperdynamic, moderately or severely reduced, or gives an LVEF on one side of 50%), choose ≥50% or <50%, or type an LVEF. The result then reads "Consider paradoxical…" or "Consider classical…", marked "Supplied by you", with Undo.
 - The answer is used for that step only and is not a measurement: LV systolic function, the Simplified analysis, the colours and the summary statements don't use it. A measured LVEF always comes first. Taking the text's "normal" as 50% or more is EchoGuide's own convention.
 - IntelliSpace bookmark, for copies that came in cut off: the bookmark reads only the report showing on screen. A report viewer kept off screen could be read before it, and its copy carried the page's style lines ("margin-bottom: 0.9em;") and no measurements. Its note now says how many measurement lines it copied, and says when the report is not showing on screen. Drag the IntelliSpace bookmark in again once to get it (Set up).
@@ -65,4 +70,4 @@ gh attestation verify echo-stoplight.html -R atulkj/echoguide-stoplight
 - The ASE figures are not included. Each "ASE table" button opens an EchoGuide reference card: the values the calculator grades with, typed from the published table or flowchart, with a link to the guideline.
 - A downloaded copy does not update itself. New versions are published here.
 
-Built from commit `f2e647c7bc68ab341a5fb406d1a8c219c20ec857` of EchoGuide's main repository. Apache License 2.0, provided "as is", without warranty. Credits in NOTICE. Feedback: echoguide.feedback@gmail.com (never send patient information).
+Built from commit `b55d0e4b93623d43e5709462e77757232e51d09b` of EchoGuide's main repository. Apache License 2.0, provided "as is", without warranty. Credits in NOTICE. Feedback: echoguide.feedback@gmail.com (never send patient information).

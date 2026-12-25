@@ -248,7 +248,12 @@
       const nq = norm(q).s.replace(/[.;,:]+$/, '');
       let at = -1,
         from = used.get(nq) || 0;
-      at = N.s.indexOf(nq, from);
+      // Dec 25: V2 says where its quote stands (st.at). The same words can come earlier, in a sentence that was left unread
+      if (Number.isInteger(st.at)) {
+        const k = N.map.findIndex(i => i >= st.at);
+        if (k >= 0 && N.s.startsWith(nq, k)) at = k;
+      }
+      if (at < 0) at = N.s.indexOf(nq, from);
       if (at < 0) at = N.s.indexOf(nq);
       if (at < 0) {
         why('quote not found in the text');
@@ -323,6 +328,12 @@
     return { statements, dropped };
   }
 
+  // a line needs a word of three letters, or one of the two-letter echo words ("No MR.", "EF 55%"), to say something.
+  // Bare numbers and units ("4.5 cm", "250 ms") say nothing.
+  const SHORT =
+    /(?:^|[^a-z])(?:lv|rv|la|ra|mr|tr|ar|pr|as|ms|ts|ps|pe|ef|mv|tv|av|pv|ai|ti|pi|pa|ph|dd|dt|hr|af|sr|nl|hk|ak|fn|e\/a|e\/e)(?![a-z])/i;
+  const wordy = t => /[a-z]{3,}/i.test(t) || SHORT.test(String(t).replace(/\d[\d.,\s-]*ms\b/gi, ' '));
+
   // sentences, or parts of sentences, that no statement quotes (shown as "not read" so nothing is silently ignored).
   // A part counts when, after leaving out joining words, at least two words are left (e.g. "and mildly dilated LA").
   const STOP = new Set(
@@ -333,7 +344,7 @@
   function unread(text, statements) {
     const out = [];
     for (const s of sentences(text)) {
-      if (s.indication || s.quality || !/[a-z]{3,}/i.test(s.text)) continue;
+      if (s.indication || s.quality || !wordy(s.text)) continue;
       const cov = new Uint8Array(s.end - s.start);
       for (const st of statements) for (let i = Math.max(st.start, s.start); i < Math.min(st.end, s.end); i++) cov[i - s.start] = 1;
       if (!cov.some(Boolean)) {
@@ -471,6 +482,7 @@
     sentences,
     validate,
     unread,
+    wordy,
     phi,
     split,
     INDICATION,

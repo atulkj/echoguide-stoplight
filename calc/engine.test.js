@@ -248,5 +248,24 @@ const ok = (c, m) => { n++; if (!c) { fail++; console.log("FAIL", m); } };
   ok(/Grade 2/.test(dd(Object.assign({}, a0, { mv_a: 50 })).message), 'A 50 still Grade 2');
   ok(!item(run('M', { lvedv: 180, bsa: -2 }), 'lvedv_i'), 'BSA below 0 indexes nothing');
 }
+// The diastolic chart compares PASP as a whole number and leaves out a LAVI below 10 (Atul, Dec 13; limits C15, C28)
+{ const g = v => item(run('M', v), 'dd_grade').message;
+  const base = { mv_e: 50, mv_a: 80, e_sept: 4, e_lat: 5, bsa: 2, lav: 72 };
+  ok(g(Object.assign({}, base, { rvsp: 34.6 })) === g(Object.assign({}, base, { rvsp: 35 })), 'PASP 34.6 counts as 35 in the diastolic chart');
+  ok(g(Object.assign({}, base, { rvsp: 34.4 })) === g(Object.assign({}, base, { rvsp: 34 })), 'PASP 34.4 counts as 34 in the diastolic chart');
+  ok(g(Object.assign({}, base, { rvsp: 34 })) !== g(Object.assign({}, base, { rvsp: 35 })), 'PASP 34 and 35 give different results here, so the two checks above mean something');
+  const noLa = { mv_e: 80, mv_a: 50, e_sept: 4, e_lat: 5, trv: 2.4 };
+  ok(g(Object.assign({}, noLa, { bsa: 2, lav: 16 })) === g(noLa), 'LAVI 8 is left out of the diastolic chart');
+  ok(g(Object.assign({}, noLa, { bsa: 2, lav: 50 })) !== g(noLa), 'LAVI 25 is used, so the check above means something');
+}
+// A printed RVSP that disagrees with the report's own TR gradient + RA pressure is used nowhere else (Atul, Nov 23; limits C24)
+{ const g = v => item(run('M', v), 'dd_grade').message;
+  const base = { mv_e: 50, mv_a: 80, e_sept: 4, e_lat: 5, bsa: 2, lav: 72 };
+  const off = Object.assign({}, base, { tr_pg: 20, rap: 3, rvsp: 45 });
+  ok(/^Discrepancy/.test(item(run('M', off), 'rvsp').message || item(run('M', off), 'rvsp').warnText), 'RVSP 45 against 20 + 3 is a discrepancy');
+  ok(g(off) !== g(Object.assign({}, base, { rvsp: 45 })) && g(off) === g(Object.assign({}, base, { rvsp: 23 })), 'a discrepant RVSP is left out of the diastolic chart');
+  const w = v => { const i = item(run('M', Object.assign({ tr_pg: 31.4, rap: 3 }, v)), 'rvsp'); return /^Discrepancy/.test(i.message || i.warnText || ''); };
+  ok(w({ rvsp: 36 }) && !w({ rvsp: 35.9 }), 'the 2 mmHg are counted from the sum in whole mmHg (31.4 + 3 = 34)');
+}
 console.log(fail ? `${fail}/${n} engine checks failed` : `all ${n} engine checks pass`);
 process.exit(fail ? 1 : 0);

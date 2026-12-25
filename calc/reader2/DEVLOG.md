@@ -278,3 +278,65 @@ Sealed unread by reason: 66 unknown word, 25 guard, 21 grammar. The two sealed d
 - Atul sent a screenshot of the RA pressure row: "Normal IVC size (<2.1 cm) and <50% collapse (RAP 8mmHg)" was tagged Read in part and coloured red against an RA pressure of 8 mmHg (intermediate). Cause: the reader knew ">" as a sign but not "<", so the whole sentence was refused; read in part then passed over "<2.1" and "<50%", which left "Normal IVC size and collapse (RAP 8)" and gave a normal RA pressure. **A wrong reading, not only a wrong tag**: the dropped "<50%" was what made the collapse poor.
 - Fixed: "<" is a sign like ">" (a bracket holding only "<2.1 cm" is passed over like "(greater than 20 mm)"), and "<50%" / ">50%" are read as "less than 50%" / "more than 50%" (EG, PROVENANCE.md). The sentence is now read whole: intermediate RA pressure, 8 mmHg, which agrees with the measurements (green). Three made-up test sentences added. Sealed score unchanged (395 of 450 read, 87.8%). Nothing in the grading changed.
 
+## Dec 24, 2026: V4 starts from here
+
+V4 (`calc/reader4/`) is a copy of V2 with a much larger vocabulary and more sentence shapes, for reports from many centres. It is on the reading test page only. V2 itself did not change and stays in the main Stoplight and the download. V4 found several wrong readings that V2 still has; they are listed in `calc/reader4/DEVLOG.md`.
+
+## Dec 25, 2026: V2.1, wrong readings corrected
+
+- Atul, on a decision card: "Correct V2 now, show me first". Only V2's wrong readings are corrected, he sees every kind of change, and nothing reaches the main Stoplight or the download without a separate yes. The vocabulary did
+  not change, so this is V2.1, not a new version.
+- **What was wrong.** V2.0 passed a value, a "no" or a structure on to the finding beside it more freely than a sentence allows: "Global hypokinesis, AR none" was read as a normal LV function. When it read a sentence in part it could
+  pass over the very word that carried the meaning: "LVEF 35% (normal 52-72%)" was read as a normal LV function, "LA appendage dilated" as a dilated LA. Both can colour a row green that should not be.
+- **What changed.** V4's safeguards, written again in V2's own code (`calc/reader2/reader.js`): `scope()`, `borrow()`, `mixed()` and `clash()` for whole readings, `passed()` for readings in part, and `ranged()`, `CHANGE`, `TAKEN`, `EARLIER` and `older()`
+  for normal ranges, changes over time, turns of phrase and earlier studies. Where a value could belong to either of two findings the sentence stays unread.
+- **What did not change.** No word or phrase was added to what V2 knows: the new lists only hold words that stop a reading, and plain-English words that were passed over before and still are. A sentence V2.0 left unread is still unread, with
+  two exceptions. A line of two-letter words ("No MR.", "EF 55%.") was neither read nor listed, and is now one or the other. And a finding is now read in part where V2.0 gave up only because of a number beside it: milliseconds ("Dilated LV with
+  QRS 160 ms."), the grade of the diastolic dysfunction beside another number ("Grade 1 diastolic dysfunction, E/A 0.7, DT 240 ms."), or a leftover LVEF ("Bioprosthetic aortic valve, normal function, LVEF 55%."). V4 reads as it did: its own
+  code is untouched. The copy of the shared text file it uses has the new lines for a finding's place, and the shared page code one new condition (`elsewhere`, below); both do nothing without V2.1.
+- **A finding that was lost.** The page looks for a finding's words in the report, and took the first place where they stand. When the reason for the study says the same ("Severe AS." under Indication, and again under Findings), the
+  finding was placed there, left out as "from the indication section", and not listed as unread. When the same words came earlier in an unread sentence ("Possible mild MR."), those words were coloured instead. V2.1 says where each finding
+  stands (`at`), and `validate()` in `calc/reporttext.js` uses that place. It is as old as V2, and was seen only in the pictures made for Atul.
+- **The 15 kinds of wrong reading**, with 158 made-up examples (what V2.0 said and what V2.1 says), are in `tools/reader2/wrong.test.mjs`, which `tests/run_all.sh` runs.
+
+| Set (sentences) | V2.0: right / wrong | V2.1: right / wrong | How it was used |
+| --- | --- | --- | --- |
+| Open development set (528) | 20 wrong | 1 wrong (only less specific), 1 right one lost | Opened while correcting |
+| Held-back set (668) | 28 wrong | 0 wrong, 7 right ones lost | Counts only |
+| Held-back exam (273) | 4 wrong | 0 wrong, 1 right one lost, 2 more read | Counts only |
+| Last exam 1 (320), by a helper that had not seen the reader | 95 / 24 | 92 / 7 | Counts and codes only. The kinds behind the 7 were then corrected with made-up sentences, so a later score on it is no longer fair |
+| Last exam 2 (320), by another such helper | 80 / 16 | 73 / 1 | Counts and codes only. The one: "... moderate and mild respectively". Corrected since |
+| Every pair of 115 plain findings, 10 joining words (124,480) | 94,227 / 1,628 | 94,928 / 4 | The answer is what each finding says alone. 758 wrong ones are now right, 199 right ones are now unread, 30 read less. The 4 lack only a number |
+| Typing errors (5,456) | 1,158 wrong or incomplete | 9, harmless | The same finding with one letter wrong, left out or doubled |
+
+- Saved reports (20, counts and codes only): the same 395 sentences are read whole, 2 that were read in part are now unread, and none is read differently. None of their 449 findings stood in the wrong place.
+- Public reports (3,047 sentences, counts and codes only): 10 sentences read in part are now unread. 267 short lines that were skipped are now read, 266 of them an LVEF ("EF 55%."), and 8 are listed as unread. In 5 reports a finding was coloured in
+  an earlier sentence with the same words and now stands in its own. No other reading changed.
+- **Mistakes on the way.** The first versions were too strict, and the held-back sets did not show it: "However, moderate MR", "On colour flow imaging, ...", "Mild MR and TR, AS severe", "RV basal diameter normal" and "The aortic valve is
+  calcified with resulting severe stenosis" had become unread. They were found with 95 everyday phrases, 270 single words and all pairs of known findings, put back, and are in the test as right readings that must stay.
+- **Found late.** 330 more tricky sentences, written while reviewing the finished code, showed slips that no earlier set held: a finding with the year of an older study ("Moderate MR in 2019", "Severe AS (2021)"), another test's finding
+  ("LVH on ECG", "Chest x-ray shows an enlarged LV"), "severe AS per patient", ">mild MR", "≥ moderate MR", "MR mild/mod" and "normal-ish". All are now left unread. The year of a guideline ("by ASE 2016 guidelines") changes nothing, and
+  neither does the year of an operation when only the prosthesis is read.
+- **Two kinds found last, with what they switch.** A finding in the text also sets the calculator (atrial fibrillation, mitral stenosis, severe primary MR, a prosthesis and others). A check of just those findings, on 3,400 made-up sentences, showed
+  two kinds of wrong reading that no set held:
+  - *Milliseconds read as mitral stenosis*: "Mild LVH, QRS 150 ms" gave mild mitral stenosis, "Severe AS, ejection time 340 ms" severe mitral stenosis. Both also stopped the diastolic grade. V4 does not have it.
+  - *The reason for the study on one line*: "Reason for study: Severe AS.", "Indications: Atrial fibrillation.", "Cath: severe AS." were read as findings of this study, because the words before the colon were passed over. V2.1 reads after a label only
+    when every word of the label is known or merely opens a finding ("Conclusion:", "Echo diagnosis:", "Color Doppler:"). What follows on the same line, and the line below a title without a colon ("Reason for study"), belong to
+    the label too: V2.1 leaves them unread and marks them `elsewhere`, so that the page does not read them in part. V4 leaves the first sentence unread, but still reads "Severe AS." in "Reason for study: Dyspnea. Severe AS.".
+  - Atul's rule of Dec 2 that "paroxysmal" atrial fibrillation is not the rhythm of this study held only for whole readings. In part it was still read. Corrected, and with it "Candidate for MitraClip" and "Query constriction", which switched the
+    calculator as well.
+- **Put back.** The corrections for the 330 sentences had themselves made everyday right readings unread: "Atrial fibrillation on ECG", "LA 4.2 x 5.1 cm, mildly dilated", "Severe MR with flail P2", "Severe AS, averaged over 5 beats", "Severe LV
+  dysfunction with global hypokinesis", "Conclusion: Normal LV size and function". They were found with 1,058 new everyday sentences and 4,860 ways to open a line, and are in the test as right readings that must stay. The last ones put back set
+  the calculator: "Underlying rhythm: atrial fibrillation", "ECG tracing: atrial fibrillation", "Devices: LVAD in situ", "Surgery: mitral valve repair". Of the 1,058, V2.0 reads 783, V2.1 778 and V4 839. Of the 21 where V2.1 says less, 9 lose the false mitral stenosis of the milliseconds and 12 are left unread on purpose (below). No reading of V2.1 contradicts V4.
+- **What an unread sentence no longer does.** It no longer sets the calculator either. "Atrial fibrillation (12/20/2026)" stays unread on purpose, so the diastolic grade is given unless the rhythm is also stated elsewhere, or ticked.
+  Of the 3,400 sentences on such findings, 1,631 set the calculator with V2.0 and 1,509 with V2.1. 126 no longer do, 107 of them because of a date in brackets, and 4 newly do (a prosthesis beside an LVEF).
+- **Left unread on purpose:** "Otherwise ..." before a finding; "Normal LA and LV systolic function" (is the LA's size meant?); "Dilated LV and RV with reduced function" (whose?); "RV dilated, EF preserved"; "Descending aorta mildly dilated";
+  "No LVH, patent foramen ovale"; "RV size normal, moderate global hypokinesis" (which ventricle?); "At least moderate MR"; "Diastolic dysfunction, grade 2"; "Trivial MR, TR, PR"; "Mild MR, mild AR, no stenosis" (of which valve?);
+  "Calcified mitral annulus with mild MR"; "Diagnosis: Severe AS" (the referral's, or the conclusion?).
+- **V4 still has some of these**, to correct before it goes into the download: "No loculated pericardial effusion" read as none, "The LV apex is mildly dilated" as the size of the LV, two findings on one line of dots
+  ("Mitral regurgitation ..... mild Mitral stenosis ..... none"), and "On LVH" (a slip for "No LVH") as LVH. It also still loses a finding whose words stand in the reason for the study, and reads "Severe AS (2021)"
+  as this study's, ">mild MR" as mild and "Up to moderate MR" as moderate. And it reads what follows a label on the same line ("Reason for study: Dyspnea. Severe AS."). The other way round, it leaves
+  "Underlying rhythm: atrial fibrillation" and "Devices: LVAD in situ" unread, so the diastolic grade would still be given.
+- **V4 on the reading test page did not change with this**: 19,468 texts (made-up sentences, 3,000 of them put together from six, and the saved reports, compared by code only) give the same readings before and after.
+- **Speed.** The extra rules take time: a saved report is read in 60 ms instead of 35 (the slowest in 0.6 s instead of 0.3), and 60 pages of text in 8 s instead of 3. The page reads the text once, when Check report is pressed.
+- **Into the main Stoplight, the download**, with beta 2026-12-25a (Atul, Dec 25, 2026: "Yes, into the download").

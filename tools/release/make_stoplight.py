@@ -47,15 +47,20 @@ for f in ("stoplight/index.html", "js/data/main-data.js"):
     if not os.path.exists(os.path.join(site, f)): sys.exit("site/" + f + " is missing: run python3 -I src/build.py data/EchoGuide_References.xlsx .")
 
 OUT = [  # tracked files that are not part of the public release (same as the audit release, plus the server side)
-    r"^CLAUDE\.md$", r"^README\.md$", r"^\.github/", r"^\.gitignore$", r"^site/",
+    r"(^|/)CLAUDE\.md$", r"^\.claude/", r"^tests/notes_check\.py$",
+    r"^README\.md$", r"^\.github/", r"^\.gitignore$", r"^site/",
     r"^src/stats\.html$", r"^netlify/", r"^netlify\.toml$", r"^tools/stats-fn\.test\.mjs$",
     r"^tests/reports/", r"^tests/stoplight/(?!sample-(meas|text)\.txt$)", r"^calc/(structured|stoplight)\.test\.js$",
     r"^tools/reader-compare\.mjs$", r"^tools/make_", r"^tools/reader2/prep-",
+    r"^calc/reader4/", r"^tools/reader4/", r"^tests/reader-bench/",  # the built-in reader V4 is on the reading test page only
     r"^docs/(?!code-review-2026-12-05\.md$)", r"^tools/release/public/",
 ]
 files = [f for f in run(["git", "ls-files"]).split("\n") if f and not any(re.search(p, f) for p in OUT)]
 if dirty:  # a preview also takes new files that are not committed yet
     files += [f for f in run(["git", "ls-files", "--others", "--exclude-standard"]).split("\n") if f and not any(re.search(p, f) for p in OUT)]
+# a second lock: private notes and real reports must never leave this repository, whatever OUT says
+leak = [f for f in files if re.search(r"(^|/)(CLAUDE|AGENTS)[^/]*\.md$|^\.(?!prettier)|^docs/(changes|history|archive)/|^tests/reports/|^tests/stoplight/(?!sample-)|^tests/notes_check", f)]
+if leak: sys.exit("These must not be released; add them to OUT: " + ", ".join(leak))
 
 for name in os.listdir(dest):
     if name == ".git": continue

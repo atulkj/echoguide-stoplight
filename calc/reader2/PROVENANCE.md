@@ -113,3 +113,30 @@ VA EchoExtractor (Apache 2.0), medspaCy (MIT, copyright 2020 medspacy), pyConTex
 - St. Joseph's templates, Atul's answers of Dec 3: (1) a right atrial pressure called mildly, moderately, markedly or severely increased is read as elevated and never graded ("there is not a standard correlation"); borderline stays unread. (2) LV mass or mass index "increased" = LV hypertrophy with no grade; "normal" states nothing to compare; "borderline" stays unread. (3) Focal or diffuse thickening with preserved or restricted leaflet opening is not read as an abnormal valve: nothing to compare. (4) A gradient called normal or abnormal for a prosthetic valve = normal or abnormal prosthesis. (5) A prosthesis with a leak, thrombus, vegetation, rocking or limited opening = abnormal prosthesis only. (6) Sub- and supravalvular aortic stenosis are other findings, never aortic valve stenosis. (7) "Suggests" / "suggestive of" are read as stated; "cannot exclude", "suspected" and recommendations stay unread. (8) Stress, TEE and paediatric sections are not worked on for now.
 
 - Study quality, contrast and rhythm lines (Atul, Dec 3, his Cerebrum templates): all are shown under No measurement to compare. Quality stated without a limitation = `quality`; technically difficult = study limitation; contrast used = other finding; bradycardia, sinus with extra beats, rhythm not assessable = `rhythm: stated`; only atrial fibrillation switches the calculator.
+
+## V2.1 (Dec 25, 2026): nothing added to what V2 knows
+
+The corrections of V2.1 add no word, phrase or synonym for a finding. The lists they add are in `reader.js`, not in `lexicon.js`, and are EchoGuide's own (tag EG), written from plain English and from the
+stop words of V4 (`calc/reader4/PROVENANCE.md`), never from a report or from a held-back sentence:
+
+| List | What it does |
+| --- | --- |
+| `TURNS`, `FLIPS`, `TAKEN`, `CHANGE`, `RANGE`, `EARLIER`, `ranged()` | Words and turns of phrase that hedge, take back, date, say why the study was done, or give a normal range: the sentence, or the part of it, stays unread |
+| `TRACING`, `PAROXYSM` | Another test ("LVH on ECG"), and atrial fibrillation that comes and goes: stays unread. The rhythm on the ECG is read |
+| `TITLE`, `elsewhere()`, `labelled()` | A label that is not known to open a finding ("Reason for study:", "Cath:"): it, and what goes on after it, stays unread |
+| `OPENS`, `OPENING`, `RHYTHM`, `DEVICE` | Plain words of a label that only open a finding ("Conclusion:", "Color Doppler:", "Echo diagnosis:", "Underlying rhythm:", "Devices:"): passed over, as before |
+| `DATE`, `GUIDELINES`, `TIMELESS`, `dated()` | A year or a date beside a finding: the sentence stays unread. The year of a guideline, or of an operation when only the prosthesis is read, does not count |
+| `GRADEWORD`, `DENIALS`, `GRADES`, `misspelt()` | A grade or a "no" that V2 does not know, or that has a typing error: stays unread |
+| `PASS`, `KIND`, `VALVULAR`, `WALLS`, `LEAFLET`, `SIZES`, `SHAPE`, `BEATS`, `HARMLESS` | Plain words V2.0 already passed over in a reading in part, and that change nothing ("However, ...", "resulting severe stenosis"): still passed over |
+
+| Convention (Dec 25) | How V2.1 reads it | Who approved it |
+| --- | --- | --- |
+| A line of two-letter words only | "No MR.", "No AS or AR.", "EF 55%." are read. "LV" or "LA 38 mm" states nothing. Anything else ("AF.") is listed as unread. V2.0 skipped such lines without saying so | Atul, Dec 25: "Correct V2 now, show me first" |
+| A finding under a heading for an earlier study ("Previous examination") | stays unread, and is listed | the same |
+| A finding with a year or a date, or from another test ("Severe AS (2021)", "LVH on ECG") | stays unread: it is not this study's | the same |
+| A finding after a label for the reason of the study ("Reason for study: Severe AS."), to the end of the line; and the line below such a title without a colon | stays unread, and is listed. Under a heading of its own it was already left out (V2.0) | the same |
+| A device or an operation after its label ("Devices: LVAD in situ", "Surgery: mitral valve repair") | read as before: what was put in is still there. Any other finding after such a label ("Procedure: severe AS") stays unread | the same |
+| "ms" after a number | milliseconds. "MS" in capitals, or "ms" after a grade, is mitral stenosis | the same |
+| A grade before a regurgitation, then "with LA enlargement" | the grade is the regurgitation's only; the LA is dilated, with no grade | the same |
+| "Paroxysmal", "episodes of", "runs of" atrial fibrillation | stays unread, now also in a reading in part | Atul, Dec 2 (answer 19) |
+| A row of dots after a name ("Mitral regurgitation ..... mild") | what follows belongs to the name before the dots, so nothing is read from it | the same |
