@@ -109,6 +109,11 @@
     },
     other: { label: 'Other finding', v: ['stated'] }
   };
+  /* A range of grades ("mild to moderately dilated"): for a valve it is a grade word of its own (mild_moderate). For a chamber, its function,
+     a wall, the aorta and the RVSP the statement gives the worse word (v) and, since Dec 25, the milder end as well (lo), so that the
+     comparison can agree with either end (Atul, Dec 25). LOWER: the only milder end each grade can have. */
+  const LOWER = { moderate: 'mild', severe: 'moderate', lvh_moderate: 'lvh_mild', lvh_severe: 'lvh_moderate' };
+  const RANGED = /^(?:(?:lv|rv|la|ra)_size|(?:lv|rv)_fn|lv_wall|aorta|rvsp)$/;
   const ORDER = Object.keys(DOMAINS);
   const VALVE_NAME = { aortic: 'aortic', mitral: 'mitral', tricuspid: 'tricuspid', pulmonic: 'pulmonic' };
   /* ---------- text helpers ---------- */
@@ -263,6 +268,7 @@
       const start = N.map[at],
         end = N.map[at + nq.length - 1] + 1;
       const out = { d: st.d, v, q: text.slice(start, end), start, end };
+      if (st.lo && st.lo === LOWER[v] && RANGED.test(st.d)) out.lo = st.lo;
       if (D.valve) {
         const valve = String(st.valve || '').toLowerCase(),
           lesion = String(st.lesion || '').toLowerCase();
@@ -469,6 +475,43 @@
     return null; // no marker: the page decides where it goes
   }
 
+  /* ---------- the same report, or another one put over it? ---------- */
+  // Check again keeps what the reader did to the measurements (edits, matches) only for the same report. Two reports written from one
+  // template read alike, so their words are never compared: this follows every change in a box after a check, and tells whether more
+  // than half of what was checked was never taken out.
+  function follow(checked) {
+    let box = checked,
+      left = '1'.repeat(checked.length); // one mark for each character in the box: 1 = in the box since the check
+    const past = new Map([[checked, left]]); // the marks of the texts that the box held before, for Ctrl+Z and Ctrl+Y
+    const same = () => left.split('1').length - 1 > checked.length / 2;
+    const out = (from, to, n) => (left = left.slice(0, from) + '0'.repeat(n) + left.slice(to));
+    return {
+      same,
+      // the selected part of the box is about to be replaced, maybe by much the same words
+      replace: (from, to) => out(from, to, to - from),
+      // the box now holds t: one run of characters went out and another came in. how: 'back' for Ctrl+Z and Ctrl+Y, 'page' when the
+      // page itself took something out (an identifier, blank space), 'unseen' when a program wrote in the box and nothing told what
+      // it replaced: then anything taken out counts as the whole report
+      change(t, how) {
+        const most = Math.min(box.length, t.length);
+        let a = 0,
+          b = 0,
+          n = 0,
+          kept = '';
+        while (a < most && box[a] === t[a]) a++;
+        while (b < most - a && box[box.length - 1 - b] === t[t.length - 1 - b]) b++;
+        if (how === 'page') for (let i = 0; i < box.length && n < t.length; i++) if (box[i] === t[n]) (n++, (kept += left[i]));
+        if (how === 'back' && past.has(t)) left = past.get(t);
+        else if (how === 'page' && n === t.length) left = kept;
+        else if ((how === 'back' || how === 'unseen') && a + b < box.length) left = '0'.repeat(t.length);
+        else out(a, box.length - b, t.length - a - b);
+        box = t;
+        if (!past.has(t) || !same()) past.set(t, left);
+        if (past.size > 500) past.delete([...past.keys()][1]);
+      }
+    };
+  }
+
   const api = {
     STRESS_SEC,
     STRESS_Q,
@@ -485,6 +528,7 @@
     wordy,
     phi,
     split,
+    follow,
     INDICATION,
     QUALITY,
     CONCLUSION,

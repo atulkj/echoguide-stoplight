@@ -133,7 +133,7 @@
       said = L ? words(row) : [];
     // a finding the text doesn't mention (Add statement) has grades to choose from too (Atul, Dec 12): nothing is in the text now
     if (!L || (!said.length && !row.missing)) return null;
-    const cur = said.length && said.every(s => s.v === said[0].v) ? said[0].v : null;
+    const cur = said.length && said.every(s => SL.stated(s) === SL.stated(said[0])) ? SL.stated(said[0]) : null; // a chamber's range is none of its grades
     // Atul (Dec 13): regurgitation is described, never graded, so no grade in the list is marked as matching the measurements
     const noMark = /^valve:\w+:regurgitation$/.test(row.key);
     return {
@@ -152,8 +152,15 @@
     };
   }
 
-  // the standard sentence for a finding at a grade; each is checked against the built-in reader before it is offered
-  function sentence(k, v) {
+  // the standard sentence for a finding at a grade; each is checked against the built-in reader before it is offered.
+  // lo: the milder end of a range, for a finding that stays as the text had it ("Mildly to moderately dilated right ventricle.")
+  function sentence(k, v, lo) {
+    if (lo) {
+      const s = sentence(k, v),
+        a = s && s.split(' ')[0].toLowerCase(),
+        b = lo.replace(/^lvh_/, '') + (/ly$/.test(a || '') ? 'ly' : '');
+      return s && `${cap(b)} to ${a}${s.slice(a.length)}`;
+    }
     const sz = /^(lv|rv|la|ra)_size$/.exec(k);
     if (sz) {
       const [noun, adj] = CH[sz[1]];
@@ -226,7 +233,7 @@
     return null;
   }
 
-  const sig = s => SL.key(s) + '=' + s.v + (s.n ? ':' + s.n.join('-') : '');
+  const sig = s => SL.key(s) + '=' + SL.stated(s) + (s.n ? ':' + s.n.join('-') : '');
   const inside = (s, sents) => sents.some(t => s.start >= t.start && s.start < t.end);
   // kept only if the reader reads every sentence touched, gives this finding the chosen grade, and reads the rest as before
   function verify(text, edits, k, v) {
@@ -237,7 +244,7 @@
     const touched = r.ranges.flatMap(([a, b]) => sents.filter(s => s.start < Math.max(b, a + 1) && s.end > a));
     if (!touched.length || !touched.every(s => lib.done.includes(s.start))) return null;
     const mine = sts.filter(s => SL.key(s) === k && s.v !== 'number' && inside(s, touched));
-    if (!mine.length || !mine.every(s => s.v === v)) return null;
+    if (!mine.length || !mine.every(s => SL.stated(s) === v)) return null;
     // every other finding in the touched sentences: the same before and after
     const before = RT.sentences(text).filter(s => edits.some(e => s.start < Math.max(e.end, e.start + 1) && s.end > e.start)),
       old = RT.validate(PH.read(text).reply, text).statements;
@@ -304,7 +311,7 @@
       const parts = [];
       for (const x of old.filter(y => y.start >= sen.start && y.start < sen.end).sort((p, q) => p.start - q.start)) {
         const xk = SL.key(x),
-          w2 = xk === k && x.v !== 'number' ? t : sentence(xk, x.v);
+          w2 = xk === k && x.v !== 'number' ? t : sentence(xk, x.v, x.lo);
         if (!w2) return null;
         if (!parts.includes(w2)) parts.push(w2);
       }

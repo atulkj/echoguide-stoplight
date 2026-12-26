@@ -60,8 +60,9 @@ expect(r, 'as:ava', '0.78', 'severe'); expect(r, 'as:av_vr', '0.23', 'severe'); 
 n++; if (item(r, 'sv') || item(r, 'co') || item(r, 'ci')) { fail++; console.log('FAIL stroke volume / cardiac output calculated from LVOT'); }
 // f) PISA r 1.0, Va 40 cm/s, MR Vmax 5 m/s, MR VTI 150: EROA = 2π × 1 × 40/500 = 0.50; RVol 75
 r = run(null, { pisa_r: 1.0, alias_v: 40, mr_vmax: 5, mr_vti: 150 }); expect(r, 'mr:mr_eroa', '0.50', 'severe'); expect(r, 'mr:mr_rvol', '75', 'severe');
-// g) MVA by PHT 220/200 = 1.10; E/e' average 90/((6+10)/2) = 11.3
-r = run(null, { mv_pht: 200, mv_e: 90, e_sept: 6, e_lat: 10 }); expect(r, 'ms:mva', '1.10', 'moderate'); expect(r, 'ee_avg', '11.3');
+// g) PHT 200 ms is in the severe range by itself (Atul, Dec 25: no valve area is worked out from it); E/e' average 90/((6+10)/2) = 11.3
+r = run(null, { mv_pht: 200, mv_e: 90, e_sept: 6, e_lat: 10 }); expect(r, 'ms:mv_pht', '200', 'severe'); expect(r, 'ee_avg', '11.3');
+n++; if (item(r, 'ms:mva') || item(r, 'mva_pht')) { fail++; console.log('FAIL valve area worked out from the pressure half-time'); }
 // h) LV value without sex → needs-sex + note; RV value without sex is fine
 r = run(null, { lvedv: 120, tapse: 1.5 }); expect(r, 'lvedv', '120', 'needs-sex'); expect(r, 'tapse', '1.5', 'mild');
 n++; if (!r.notes.some(x => /Add sex/.test(x))) { fail++; console.log('FAIL missing sex note'); }
@@ -142,12 +143,16 @@ const BASE = { e_sept: 5, e_lat: 6, mv_e: 60, mv_a: 90, trv: 2.4 }; // e′ redu
 { const { G, L } = DX(Object.assign({ mr_eroa: 0.45, mr_rvol: 70 }, BASE));
   okx(/Grade 1/.test(G.message) && /Mitral regurgitation findings entered are in the severe range.*severe primary MR.*primary or secondary/.test(G.how) && /primary or secondary/.test(L.how), 'severe MR by measurements: grade kept, note added ' + G.how); }
 { const { G } = DX(Object.assign({ mr_eroa: 0.1, mr_rvol: 20 }, BASE)); okx(!/isn’t applied/.test(G.how), 'mild MR: no note'); }
-{ const { G } = DX(Object.assign({ mv_pht: 60 }, BASE)); okx(/Grade 1/.test(G.message) && !/isn’t applied|not applied/.test(G.how), 'normal MV area (mild column) does not exclude: ' + G.how); }
+{ const { G } = DX(Object.assign({ mv_pht: 60 }, BASE)); okx(/Grade 1/.test(G.message) && !/isn’t applied|not applied/.test(G.how), 'a normal half-time does not exclude: ' + G.how); }
+{ const { G } = DX(Object.assign({ mv_pht: 149, mva: 1.6 }, BASE)); okx(/Grade 1/.test(G.message) && !/isn’t applied|not applied/.test(G.how), 'half-time 149 ms and area 1.6 cm² do not exclude: ' + G.how); }
+{ const { G, L } = DX(Object.assign({ mv_pht: 150, mva: 2.2 }, BASE));
+  okx(G.warnText === 'Not graded – mitral stenosis' && !L && /mitral pressure half-time 150 ms \(150 ms or more\)/.test(G.how) && !/valve area/.test(G.how), 'half-time 150 ms → not graded ' + G.how); }
 { const { G } = DX(Object.assign({ ms_meangrad: 12 }, BASE));
-  okx(/Grade 1/.test(G.message) && /mean gradient \(12 mmHg\).*no valve area/.test(G.how), 'MS gradient alone: note only ' + G.how); }
+  okx(/Grade 1/.test(G.message) && /mean gradient \(12 mmHg\) is 5 mmHg or more, and no valve area or pressure half-time is in the severe range/.test(G.how), 'MS gradient alone: note only ' + G.how); }
+{ const { G } = DX(Object.assign({ ms_meangrad: 4, mva: 3 }, BASE)); okx(/Grade 1/.test(G.message) && !/isn’t applied/.test(G.how), 'gradient 4 mmHg: no note ' + G.how); }
 { const { G, L, S, d } = DX(Object.assign({ mva: 1.2 }, BASE));
-  okx(G.status === 'warn' && G.warnText === 'Not graded – mitral stenosis' && !L && !S && !d.some(i => /^dd_v/.test(i.id)), 'MVA 1.2 (moderate) → not graded ' + JSON.stringify([G.warnText, G.how]));
-  okx(/mitral valve area 1\.2 cm² \(moderate column/.test(G.how) && /would give: Grade 1/.test(G.how), 'MVA source and the would-give line ' + G.how); }
+  okx(G.status === 'warn' && G.warnText === 'Not graded – mitral stenosis' && !L && !S && !d.some(i => /^dd_v/.test(i.id)), 'MVA 1.2 → not graded ' + JSON.stringify([G.warnText, G.how]));
+  okx(/mitral valve area 1\.2 cm² \(1\.5 cm² or less\)/.test(G.how) && /would give: Grade 1/.test(G.how), 'MVA source and the would-give line ' + G.how); }
 { const { G } = DX(Object.assign({ pmv_meangrad: 4 }, BASE)); okx(G.warnText === 'Not graded – mitral valve replacement', 'prosthetic MV measurements → not graded ' + G.warnText); }
 for (const [id, name] of [['dd_x_ms', 'mitral stenosis'], ['dd_x_mr', 'severe primary mitral regurgitation'], ['dd_x_mac', 'moderate or severe mitral annular calcification'], ['dd_x_mvi', 'mitral valve repair, replacement or TEER'], ['dd_x_htx', 'heart transplant'], ['dd_x_ph', 'noncardiac pulmonary hypertension'], ['dd_x_cp', 'pericardial constriction'], ['dd_x_lvad', 'LV assist device']]) {
   const { G, L } = DX(Object.assign({ [id]: 1 }, BASE));
@@ -239,7 +244,7 @@ const ok = (c, m) => { n++; if (!c) { fail++; console.log("FAIL", m); } };
 }
 // ChatGPT review (Dec 9): impossible inputs are not graded
 { const e = item(run('M', { lvef: 120 }), 'lvef');
-  ok(e.status === 'invalid' && /above 100%/.test(e.message), 'LVEF 120 → check the measurement, not Hyperdynamic');
+  ok(e.status === 'invalid' && e.message === 'Not graded: check the measurement' && /believable range is 1–100%/.test(e.how), 'LVEF 120 → check the measurement, not Hyperdynamic');
   ok(item(run('M', { lvef: 0 }), 'lvef').status === 'invalid', 'LVEF 0 → check the measurement');
   const dd = v => item(run('M', v), 'dd_grade');
   const a0 = { mv_e: 80, mv_a: 0, e_sept: 4, e_lat: 5, trv: 3.1 };
@@ -248,14 +253,14 @@ const ok = (c, m) => { n++; if (!c) { fail++; console.log("FAIL", m); } };
   ok(/Grade 2/.test(dd(Object.assign({}, a0, { mv_a: 50 })).message), 'A 50 still Grade 2');
   ok(!item(run('M', { lvedv: 180, bsa: -2 }), 'lvedv_i'), 'BSA below 0 indexes nothing');
 }
-// The diastolic chart compares PASP as a whole number and leaves out a LAVI below 10 (Atul, Dec 13; limits C15, C28)
+// The diastolic chart compares PASP as a whole number and leaves out a LAVI below 5 (Atul, Dec 13 and 25; limits C15, C46)
 { const g = v => item(run('M', v), 'dd_grade').message;
   const base = { mv_e: 50, mv_a: 80, e_sept: 4, e_lat: 5, bsa: 2, lav: 72 };
   ok(g(Object.assign({}, base, { rvsp: 34.6 })) === g(Object.assign({}, base, { rvsp: 35 })), 'PASP 34.6 counts as 35 in the diastolic chart');
   ok(g(Object.assign({}, base, { rvsp: 34.4 })) === g(Object.assign({}, base, { rvsp: 34 })), 'PASP 34.4 counts as 34 in the diastolic chart');
   ok(g(Object.assign({}, base, { rvsp: 34 })) !== g(Object.assign({}, base, { rvsp: 35 })), 'PASP 34 and 35 give different results here, so the two checks above mean something');
   const noLa = { mv_e: 80, mv_a: 50, e_sept: 4, e_lat: 5, trv: 2.4 };
-  ok(g(Object.assign({}, noLa, { bsa: 2, lav: 16 })) === g(noLa), 'LAVI 8 is left out of the diastolic chart');
+  ok(g(Object.assign({}, noLa, { bsa: 2, lav: 8 })) === g(noLa), 'LAVI 4 is left out of the diastolic chart');
   ok(g(Object.assign({}, noLa, { bsa: 2, lav: 50 })) !== g(noLa), 'LAVI 25 is used, so the check above means something');
 }
 // A printed RVSP that disagrees with the report's own TR gradient + RA pressure is used nowhere else (Atul, Nov 23; limits C24)
@@ -266,6 +271,51 @@ const ok = (c, m) => { n++; if (!c) { fail++; console.log("FAIL", m); } };
   ok(g(off) !== g(Object.assign({}, base, { rvsp: 45 })) && g(off) === g(Object.assign({}, base, { rvsp: 23 })), 'a discrepant RVSP is left out of the diastolic chart');
   const w = v => { const i = item(run('M', Object.assign({ tr_pg: 31.4, rap: 3 }, v)), 'rvsp'); return /^Discrepancy/.test(i.message || i.warnText || ''); };
   ok(w({ rvsp: 36 }) && !w({ rvsp: 35.9 }), 'the 2 mmHg are counted from the sum in whole mmHg (31.4 + 3 = 34)');
+}
+// The lowest and highest believable values (Atul, Dec 25, 2026: "Yes, use these limits"; EchoGuide's own rule, C46), typed here again
+// from the card he approved, in the units it showed: [ids, lowest, highest, factor from the code's unit]. 0 as the lowest means "above 0".
+{ const CARD = [
+    [['lvef', 'rv_fac', 'rv_3d_ef', 'rv_fws', 'lars', 'ar_rf', 'mr_rf', 'pr_rf'], 1, 100], [['tapse', 'ivsd', 'lvpwd', 'ivc'], 3, 70, 10], [['rv_s', 'e_sept', 'e_lat', 'e_avg'], 1, 40],
+    [['ava', 'mva', 'ts_area'], 0, 15], [['avai'], 0, 10], [['av_vr'], 0, 3], [['svi'], 0, 200],
+    [['lvidd'], 20, 120, 10], [['lvidd_i'], 10, 80, 10], [['lvedv'], 10, 1000], [['lvedv_i', 'lavi'], 5, 500], [['lvmass_lin_i'], 0, 700], [['ravi_disks', 'ravi_al', 'rv_3d_edv_i'], 0, 500],
+    [['ra_area'], 0, 150], [['ra_minor', 'ra_major', 'ao_sinus', 'ao_asc'], 10, 150, 10], [['rv_basal', 'rv_mid', 'pa'], 10, 120, 10], [['rv_basal_i'], 5, 80, 10],
+    [['rvsp', 'av_meangrad'], 0, 200], [['trv', 'av_vmax'], 0, 8], [['ms_meangrad', 'ts_meangrad'], 0, 60], [['mv_pht', 'ts_pht'], 10, 1000], [['ts_vti'], 0, 300],
+    [['ar_eroa', 'mr_eroa', 'tr_eroa'], 0, 5], [['ar_rvol', 'mr_rvol', 'tr_rvol'], 0, 500], [['ee_sept', 'ee_lat', 'ee_avg'], 0, 100], [['mv_ea', 'pv_sd'], 0, 20], [['rap'], -1, 50], [['rwt'], 0, 5]
+  ];
+  const seen = new Set();
+  const used = (id, v) => { const x = run('M', { [id]: v }), its = x.groups.flatMap(g => g.items); return { in: id in x.values, bad: its.filter(i => i.status === 'invalid').length, ref: x.refused.length }; };
+  for (const [ids, lo, hi, k = 1] of CARD)
+    for (const id of ids) {
+      seen.add(id);
+      const inside = [lo > 0 ? lo / k : lo === 0 ? 0.001 : 0, hi / k], out = [lo > 0 ? lo / k - 0.01 : lo === 0 ? 0 : -1, hi / k + 0.01];
+      ok(inside.every(v => { const u = used(id, v); return u.in && !u.bad && !u.ref; }), `${id}: ${inside} are still used`);
+      ok(out.every(v => { const u = used(id, v); return !u.in && u.bad === 1 && u.ref === 1; }), `${id}: ${out} are listed as "check the measurement" and not used`);
+    }
+  ok(Object.keys(E.LIMITS).every(id => seen.has(id)) && [...seen].every(id => E.LIMITS[id]), 'the card and the code have limits for the same measurements');
+  const verdict = (v, k) => { const g = run('M', v).groups.find(x => x.key === k); return g && g.items.find(i => i.id.endsWith(':verdict')).message; };
+  // the examples of the card
+  ok(item(run('M', { lvef: 0.55 }), 'lvef').message === 'Not graded: check the measurement', 'LVEF 0.55 → check the measurement');
+  ok(verdict({ av_vmax: 42 }, 'v_as') === 'Not graded: check the measurement' && verdict({ mva: 0 }, 'v_ms') === 'Not graded: check the measurement', 'velocity 42 m/s and MVA 0 → check the measurement');
+  ok(item(run('M', { lvidd: 2.5 }), 'lvidd').message === 'Normal', 'LVIDd 25 mm → normal');
+  ok(item(run('M', { lvef: 4 }), 'lvef').grades[0] === 'severe' && item(run('M', { tapse: 0.4 }), 'tapse').grades[0] === 'severe' && verdict({ mva: 0.3 }, 'v_ms') === 'Consider severe mitral stenosis', 'LVEF 4%, TAPSE 4 mm and MVA 0.3 cm² are still graded');
+  // a minus sign on a velocity is ignored, on anything else it is not
+  ok(verdict({ av_vmax: -4.2 }, 'v_as') === 'Severe AS' && item(run('M', { trv: -3.2 }), 'trv').grades[0] === 'moderate' && item(run('M', { e_sept: -5 }), 'e_sept').shown === '5', '−4.2 m/s → Severe AS; a negative TR velocity and e′ count without their sign');
+  ok(run('M', { av_meangrad: -45 }).refused.length === 1 && run('M', { lars: -20, rv_fws: -20 }).refused.length === 0, 'a negative gradient is refused; a strain may be printed with its sign');
+  // the next measurement decides
+  ok(item(run('M', { lvef: 0.55, lvedv: 120, lvesv: 54 }), 'lvef').shown === '55', 'LVEF 0.55 printed: the volumes decide');
+  ok(item(run('M', { lavi: 0.3, lav: 60, bsa: 2 }), 'lavi').shown === '30' && item(run('M', { lavi: 0.3, lav: 60, bsa: 2 }), 'lavi_out').status === 'invalid', 'LAVI 0.3 printed: LA volume ÷ BSA decides, and the printed one is listed');
+  ok(verdict({ av_vmax: 42, av_meangrad: 45 }, 'v_as') === 'Severe AS' && verdict({ av_vmax: 42, ava: 0.8 }, 'v_as') === 'Consider severe AS', 'velocity 42 m/s beside another severe value: that one decides');
+  ok(verdict({ av_vmax: 42, ava: 1.2 }, 'v_as') === 'Not graded: check the measurement', 'velocity 42 m/s beside one value that gives no result');
+  ok(verdict({ ar_rf: 120 }, 'v_ar') === 'Not graded: check the measurement' && /severe range/.test(verdict({ ar_rf: 120, ar_vcw: 0.7 }, 'v_ar')), 'a regurgitant fraction of 120% is not a finding');
+  ok(/^Not graded: check/.test(verdict({ ts_area: 0 }, 'v_ts')) && verdict({ ts_area: 0, ts_meangrad: 7 }, 'v_ts') === 'Consider significant tricuspid stenosis', 'the same for the tricuspid valve');
+  // calculated values are checked too, and nothing is calculated from a refused one
+  ok(/^Not graded: check/.test(verdict({ lvot_d: 5, lvot_vti: 20, av_vti: 20, bsa: 2 }, 'v_as')), 'a calculated AVA of 19.6 cm² is refused, and no index is worked out from it');
+  ok(run('M', { trv: 7.5, rap: 15 }).refused.map(x => x.id + x.calc).join() === 'rvsptrue' && item(run('M', { trv: 7.5, rap: 15 }), 'rvsp').status === 'invalid', 'a calculated RVSP of 240 mmHg is refused');
+  ok(!item(run('M', { ivsd: 6, lvpwd: 6, lvidd: 10, bsa: 1.5 }), 'geometry') && !item(run('M', { ivsd: 6, lvpwd: 6, lvidd: 10, bsa: 1.5 }), 'dd_grade'), 'an impossible calculated LV mass index gives no geometry');
+  ok(item(run('M', { ee_avg: 240, mv_e: 80, e_sept: 8, e_lat: 10 }), 'ee_avg').shown === '8.9', 'E/e′ 240 printed: E ÷ e′ decides');
+  // the aortic stenosis LVEF step never uses an impossible LVEF (it did before: a known gap)
+  const low = { av_vmax: 3.2, av_meangrad: 25, ava: 0.8, svi: 28 };
+  ok(/^Consider paradoxical/.test(verdict({ ...low, lvef: 60 }, 'v_as')) && verdict({ ...low, lvef: 120 }, 'v_as') === 'Low-flow, low-gradient AS – not graded', 'low-flow AS with an LVEF of 120%: the LVEF is missing');
 }
 console.log(fail ? `${fail}/${n} engine checks failed` : `all ${n} engine checks pass`);
 process.exit(fail ? 1 : 0);

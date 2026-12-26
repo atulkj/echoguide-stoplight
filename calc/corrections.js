@@ -44,7 +44,8 @@
     }
     return M[k] || null;
   }
-  const definite = m => m && !m.unclear && !m.tentative && !m.notEnough && !m.set;
+  // (worse: a 3D RVEF or strain is worse than the RV function grade, so no wording can turn the row green)
+  const definite = m => m && !m.unclear && !m.tentative && !m.notEnough && !m.set && !m.worse;
 
   // standard sentences for a definite result; each is one the built-in reader knows (checked again in verify())
   // a grade word is used only when the calculator's own result says it ("Reduced" with no grade never becomes "mildly reduced")

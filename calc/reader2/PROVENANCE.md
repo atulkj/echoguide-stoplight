@@ -28,7 +28,7 @@ These are choices the sources do not print. Each is marked in the code.
 | "function" alone, for a ventricle ("normal RV size and function") | systolic function | ASE lists systolic and diastolic function separately |
 | "preserved" function | normal | The VA files list the word; ASE prints "normal" |
 | trivial, physiologic, minimal, insignificant regurgitation | trace | ASE 2025 names these as older words and recommends "trace" in their place |
-| A range for a chamber or function ("mild to moderately dilated") | the worse word | Rule of the shared vocabulary (`calc/reporttext.js`), kept so V2's output matches |
+| A range for a chamber, its function, a wall, the aorta or the RVSP ("mild to moderately dilated") | the worse word as the value (`v`), and since Dec 25 the milder end beside it (`lo`) | Rule of the shared vocabulary (`calc/reporttext.js`). Atul, Dec 25, on how "moderate to severe" is compared: "It agrees with both of its ends" |
 | "no LV dilatation" | normal size | Not printed as such |
 | A value word before a list carries on ("mild MR and TR", "no AS or AR") | applies to each item | Plain English reading |
 | "No thrombus / mass / vegetation / ASD ...", "No inter-atrial shunt", "No coarctation" | an "other finding" (changed Dec 2; before that, no finding stated) | Atul, Dec 2: "keep as other findings" |

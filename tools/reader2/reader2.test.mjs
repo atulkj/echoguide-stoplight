@@ -36,7 +36,11 @@ for (const f of fs.readdirSync(path.join(ROOT, 'calc/reader2')).filter(f => f.en
   check(!/require\([^)]*phrases/.test(fs.readFileSync(path.join(ROOT, 'calc/reader2', f), 'utf8')), f + ' loads calc/phrases.js');
 
 // 3) must read
-const key = s => [s.d, s.valve, s.lesion, s.level, s.v, (s.n || []).join('-')].filter(x => x !== undefined && x !== '').join(':');
+// a range for a chamber, its function, a wall, the aorta or the RVSP is written with both ends: "mild~moderate" (lo ~ v)
+const key = s =>
+  [s.d, s.valve, s.lesion, s.level, s.lo ? `${s.lo}~${s.v}` : s.v, (s.n || []).join('-')]
+    .filter(x => x !== undefined && x !== '')
+    .join(':');
 const READ = [
   ['Borderline mild aortic stenosis.', 'valve:aortic:stenosis:mild'],
   ['There is borderline mild mitral stenosis.', 'valve:mitral:stenosis:mild'], // Atul, Dec 10: borderline mild = mild, stenosis only
@@ -133,7 +137,21 @@ const READ = [
   ['The left ventricle is normal in size.', 'lv_size:normal'],
   ['LV size and systolic function are normal.', 'lv_size:normal | lv_fn:normal'],
   ['LV systolic function is mildly reduced.', 'lv_fn:mild'],
-  ['Moderately to severely reduced LV systolic function.', 'lv_fn:severe'],
+  ['Moderately to severely reduced LV systolic function.', 'lv_fn:moderate~severe'],
+  // Dec 25 (Atul: a range agrees with both of its ends): both ends are kept; the worse word stays the value
+  ['The left ventricle is mildly to moderately dilated.', 'lv_size:mild~moderate'],
+  ['Mild-moderate left atrial enlargement.', 'la_size:mild~moderate'],
+  ['Right atrium is moderate to severely dilated.', 'ra_size:moderate~severe'],
+  ['Right ventricular systolic function is mildly to moderately reduced.', 'rv_fn:mild~moderate'],
+  ['Moderate to severe left ventricular hypertrophy.', 'lv_wall:lvh_moderate~lvh_severe'],
+  ['Mild to moderate aortic root dilatation.', 'aorta:root:mild~moderate'],
+  ['RVSP is moderately to severely elevated at 60 mmHg.', 'rvsp:moderate~severe:60'],
+  ['Mild to moderate pulmonary hypertension.', 'rvsp:mild~moderate'],
+  [
+    'Mildly to moderately dilated RV with moderately to severely reduced systolic function.',
+    'rv_size:mild~moderate | rv_fn:moderate~severe'
+  ],
+  ['Small to moderate pericardial effusion.', 'peri_eff:moderate'], // an effusion is not compared: the larger word alone
   ['Hyperdynamic LV systolic function.', 'lv_fn:hyperdynamic'],
   ['LVEF 55-60%.', 'lv_fn:number:55-60'],
   ['Normal LV systolic function with ejection fraction of 60%.', 'lv_fn:normal | lv_fn:number:60'],

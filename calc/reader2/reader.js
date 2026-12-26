@@ -300,6 +300,8 @@
   // ---------- grammar ----------
   const CHAMBER = { lv: 1, rv: 1, la: 1, ra: 1 };
   const worse = sev => ({ mild_moderate: 'moderate', moderate_severe: 'severe' })[sev] || sev; // chambers and function: the worse word of a range (vocabulary rule in calc/reporttext.js)
+  // Dec 25 (Atul: "It agrees with both of its ends"): the milder end is kept beside it, as lo: "mild to moderately dilated" is v moderate, lo mild
+  const milder = { mild_moderate: 'mild', moderate_severe: 'moderate' };
   const ok = (d, v) => RT.DOMAINS[d] && RT.DOMAINS[d].v.includes(v);
 
   // one statement for (structure S, attribute A, value flags f), or null when the combination isn't one the grammar knows
@@ -308,7 +310,8 @@
       only = (...n) => (n.length ? keys.length > 0 : true) && keys.every(k => n.includes(k)); // with no value word at all, nothing is stated ("LV size" alone is a label)
     const sev = f.sev && f.sev.sev,
       graded = sev && sev !== 'trace';
-    const st = (d, v, x) => (v && ok(d, v) ? Object.assign({ d, v }, x || {}) : null);
+    const range = v => (milder[sev] && v.replace(/^lvh_/, '') === worse(sev) ? { lo: v.replace(worse(sev), milder[sev]) } : null);
+    const st = (d, v, x) => (v && ok(d, v) ? Object.assign({ d, v }, range(v), x || {}) : null);
     const s = S && S.s,
       a = A.a;
     const valve = (lesion, v) => (s === 'valve' && v ? { d: 'valve', valve: S.valve, lesion, v } : null);
@@ -1555,6 +1558,7 @@
             x =>
               x.d === out[k].d &&
               x.v === out[k].v &&
+              x.lo === out[k].lo &&
               x.valve === out[k].valve &&
               x.lesion === out[k].lesion &&
               x.level === out[k].level &&

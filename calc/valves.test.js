@@ -1,7 +1,8 @@
 // Valve grading: cases traced by hand through the EchoGuide tables and flowcharts.
 const E = require('./engine.js'); const REF = require('./reference.json'); const INPUTS = require('./inputs.json');
 let fail = 0, n = 0;
-const run = (vals, sex = null) => E.compute({ sex, values: vals }, REF, INPUTS);
+// prosthetic: true keeps the ASE 2024 tables for prosthetic valves tested; without it (as on the page) a treated valve is set aside, below
+const run = (vals, sex = null) => E.compute({ sex, values: vals, prosthetic: true }, REF, INPUTS);
 const grp = (r, k) => r.groups.find(g => g.key === 'v_' + k);
 const it = (r, k, id) => { const g = grp(r, k); return g && g.items.find(i => i.id === `${k}:${id}`); };
 function verdict(name, vals, k, expectTone, expectText, sex) {
@@ -47,7 +48,44 @@ verdict('AS moderate gradients, AVA mild column → moderate', { av_vmax: 3.2, a
 { n++; const r = run({ av_vmax: 4.6, pav_vmax: 4.6 }); if (JSON.stringify(r).includes('"as:verdict"')) { fail++; console.log('FAIL prosthetic AV measurement: native AS table still applied'); } }
 { n++; const r = run({ av_vmax: 4.6, x_pav: 0 }); if (!JSON.stringify(r).includes('"as:verdict"')) { fail++; console.log('FAIL x_pav 0: native AS table should apply'); } }
 { n++; const r = run({ mva: 0.9, ms_meangrad: 12, x_pmv: 1 }); if (JSON.stringify(r).includes('"ms:verdict"')) { fail++; console.log('FAIL stated mitral prosthesis: native MS table still applied'); } }
-verdict('AS AVA alone → not enough', { ava: 0.8 }, 'as', 'warn', 'Not enough information');
+// Atul, Dec 25, 2026: a replaced or repaired valve is not graded for now, by the native tables or by the prosthetic ones; its values are listed
+{
+  const page = (vals, sex = null) => E.compute({ sex, values: vals }, REF, INPUTS);
+  const aside = (name, vals, groups, kind) => {
+    const r = page(vals);
+    for (const k of groups) {
+      n++;
+      const v = it(r, k, 'verdict'), g = grp(r, k), graded = g ? g.items.filter(i => i.status !== 'info' && i !== v) : [];
+      if (!v || v.message !== `Not graded – ${kind} valve` || v.aside !== kind || v.status !== 'warn' || graded.length) { fail++; console.log('FAIL', name, k, '→', v && v.message, graded.map(i => i.id)); }
+    }
+    return r;
+  };
+  const has = (name, r, k, id, shown) => { n++; const x = it(r, k, id); if (!x || x.shown !== shown || x.grades.length || x.message) { fail++; console.log('FAIL', name, '→', x && x.shown, x && x.message, '| expected', shown); } };
+  const native = (name, vals, k, text) => { n++; const v = it(page(vals), k, 'verdict'); if (!v || v.aside || v.message !== text) { fail++; console.log('FAIL', name, '→', v && v.message, '| expected', text); } };
+  let r = aside('TAVR, 3.2 m/s and 24 mmHg', { av_vmax: 3.2, av_meangrad: 24, ava: 1.1, x_pav: 1 }, ['as'], 'replaced');
+  has('the velocity is still listed', r, 'as', 'av_vmax', '3.2');
+  has('the valve area is still listed', r, 'as', 'ava', '1.1');
+  n++; if (grp(r, 'as').topic !== 'prosthetic-av-stenosis') { fail++; console.log('FAIL a replaced aortic valve opens the ASE 2024 table, got', grp(r, 'as').topic); }
+  r = aside('aortic valve repair', { av_vmax: 4.5, av_meangrad: 50, ar_vcw: 0.7, x_pav: 2 }, ['as', 'ar'], 'repaired');
+  n++; if (grp(r, 'as').topic) { fail++; console.log('FAIL a repaired valve has no table to open, got', grp(r, 'as').topic); }
+  aside('mitral valve repair', { mva: 1.4, ms_meangrad: 6, mr_vcw: 0.8, mr_eroa: 0.5, x_pmv: 2 }, ['ms', 'mr'], 'repaired');
+  aside('mitral repair, replacement or TEER ticked by the reader', { mva: 1.4, ms_meangrad: 6, dd_x_mvi: 1 }, ['ms'], 'replaced or repaired');
+  aside('the text says which: it wins over the tick', { mva: 1.4, x_pmv: 2, dd_x_mvi: 1 }, ['ms'], 'repaired');
+  aside('tricuspid ring', { ts_meangrad: 6, tr_vcw: 0.8, x_ptv: 2 }, ['ts', 'tr'], 'repaired');
+  aside('pulmonary valve replacement', { pr_pht: 90, pr_rf: 45, x_ppv: 1 }, ['pr'], 'replaced');
+  r = aside('values entered as prosthetic', { pav_meangrad: 40, pav_dvi: 0.2, pav_eoai: 0.5, bmi: 25 }, ['pav', 'ppm'], 'replaced');
+  has('the prosthetic values are listed', r, 'pav', 'pav_dvi', '0.2');
+  aside('a prosthetic value sets the native values of that valve aside too', { av_vmax: 4.6, pav_vmax: 4.6 }, ['as', 'pav'], 'replaced');
+  aside('prosthetic mitral values', { pmv_vmax: 2.6, pmv_meangrad: 11, pmr_vcw: 0.8, mva: 1.2 }, ['pmv', 'pmr', 'ms'], 'replaced');
+  aside('prosthetic tricuspid values', { ptv_vmax: 1.9, ptv_meangrad: 7, tr_vcw: 0.8 }, ['ptv', 'tr'], 'replaced');
+  aside('prosthetic aortic regurgitation values', { par_vcw: 0.7, par_conv: 3 }, ['par'], 'replaced');
+  has('an answer keeps its words', page({ par_vcw: 0.7, par_conv: 3 }), 'par', 'par_conv', 'Large');
+  // only the treated valve: the others keep their grade, and "Not the case" brings the native table back
+  native('TAVR leaves the mitral valve graded', { mva: 1.4, x_pav: 1 }, 'ms', 'Consider severe mitral stenosis');
+  native('mitral repair leaves the aortic valve graded', { av_vmax: 4.6, x_pmv: 2 }, 'as', 'Severe AS');
+  native('"Not the case"', { av_vmax: 4.6, x_pav: 0 }, 'as', 'Severe AS');
+  n++; if (page({ x_pav: 1, lvidd: 5 }).groups.some(g => /^v_/.test(g.key))) { fail++; console.log('FAIL a treated valve with no value of its own shows nothing'); }
+}
 verdict('AS gradient alone mild column → no significant AS', { av_meangrad: 12 }, 'as', 'warn', 'No significant AS');
 param('AS Vmax 4.0 boundary', { av_vmax: 4.0 }, 'as', 'av_vmax', 'boundary');
 param('AS computed AVA 0.96 is severe (exact, not rounded up)', { lvot_d: 2.0, lvot_vti: 20, av_vti: 65.4 }, 'as', 'ava', 'Severe');
@@ -75,11 +113,39 @@ param('TR IVC 2.0 is a printed gap', { tr_vcw: 0.5, ivc: 2.0 }, 'tr', 'ivc', 'ga
 // ---- PR ----
 verdict('PR 3 severe criteria → not graded, 3 findings in the severe range', { pr_jet_annulus: 75, pr_pht: 90, pr_early_term: 1 }, 'pr', 'warn', 'Not graded – 3 findings in the severe range');
 verdict('PR RF moderate alone → not graded, 1 finding in the moderate range', { pr_rf: 30 }, 'pr', 'warn', 'Not graded – 1 finding in the moderate range');
-// ---- MS ----
-verdict('MS severe by area', { mva: 0.9, ms_meangrad: 12, rvsp: 55 }, 'ms', 'severe', 'Severe mitral stenosis');
-verdict('MS moderate by PHT', { mv_pht: 180, ms_meangrad: 6 }, 'ms', 'moderate', 'Moderate mitral stenosis');
+// ---- MS (Atul, Dec 25: EchoGuide's own rule. "Consider severe" from an area of 1.5 cm² or less or a half-time of 150 ms or more, one is
+// enough; "Consider mitral stenosis" from a mean gradient of 5 mmHg or more when neither is in that range; never a definite grade) ----
+verdict('MS area 0.9 with a raised gradient → consider severe', { mva: 0.9, ms_meangrad: 12, rvsp: 55 }, 'ms', 'warn', 'Consider severe mitral stenosis');
+verdict('MS half-time 180 with a raised gradient → consider severe', { mv_pht: 180, ms_meangrad: 6 }, 'ms', 'warn', 'Consider severe mitral stenosis');
+verdict('MS area 1.5 alone → consider severe (1.5 is inside)', { mva: 1.5 }, 'ms', 'warn', 'Consider severe mitral stenosis');
+verdict('MS half-time 150 alone → consider severe (150 is inside)', { mv_pht: 150 }, 'ms', 'warn', 'Consider severe mitral stenosis');
+verdict('MS area 1.51 and half-time 149, nothing else → no significant MS', { mva: 1.51, mv_pht: 149 }, 'ms', 'warn', 'No significant MS');
+verdict('MS gradient 5 alone → consider mitral stenosis (5 is inside)', { ms_meangrad: 5 }, 'ms', 'warn', 'Consider mitral stenosis');
+verdict('MS gradient 12 alone is a flag, not severe', { ms_meangrad: 12 }, 'ms', 'warn', 'Consider mitral stenosis');
+verdict('MS gradient 4.9 alone → not enough to grade', { ms_meangrad: 4.9 }, 'ms', 'warn', 'Not enough information to grade');
+verdict('MS area 2.0 with gradient 7 → consider mitral stenosis', { mva: 2.0, ms_meangrad: 7 }, 'ms', 'warn', 'Consider mitral stenosis');
+verdict('MS area 1.4 with half-time 110: one is enough', { mva: 1.4, mv_pht: 110 }, 'ms', 'warn', 'Consider severe mitral stenosis');
+verdict('MS area 2.2 with half-time 160: one is enough', { mva: 2.2, mv_pht: 160 }, 'ms', 'warn', 'Consider severe mitral stenosis');
+verdict('MS area 2.2 with half-time 160 and gradient 3: one is enough', { mva: 2.2, mv_pht: 160, ms_meangrad: 3 }, 'ms', 'warn', 'Consider severe mitral stenosis');
+{ n++; const v = it(run({ mva: 1.4, mv_pht: 110, ms_meangrad: 3 }), 'ms', 'verdict'); // the value that does not fit is named
+  if (!v.lean || !/These do not fit: pressure half-time 110 ms, mean gradient 3 mmHg\./.test(v.how) || (v.against || []).length !== 2) { fail++; console.log('FAIL MS names what does not fit', v.how, v.against); } }
+{ n++; const v = it(run({ mva: 2.0, ms_meangrad: 7 }), 'ms', 'verdict'); // a flag without a grade word; the area that is not severe is named
+  if (!v.flagged || /severe/.test(v.message) || v.flagged.why !== 'mean gradient 7 mmHg' || v.flagged.against.join() !== 'valve area 2.0 cm²') { fail++; console.log('FAIL MS flag', v.flagged); } }
+{ n++; const r = run({ mv_pht: 200, ms_meangrad: 3, rvsp: 60 }); // no area worked out from the half-time, and RVSP is not a mitral row
+  if (it(r, 'ms', 'mva') || it(r, 'ms', 'ms_pap') || r.groups.find(g => g.key === 'v_ms').items.length !== 3) { fail++; console.log('FAIL MS rows', r.groups.find(g => g.key === 'v_ms').items.map(i => i.id)); } }
 // ---- TS ----
-verdict('TS significant', { ts_meangrad: 6 }, 'ts', 'severe', 'significant TS');
+// Atul (Dec 25; EchoGuide's own rule): one finding alone reads "Consider …", and a value on the other side of its limit gives no grade
+verdict('TS one finding alone → consider', { ts_meangrad: 6 }, 'ts', 'warn', 'Consider significant tricuspid stenosis');
+verdict('TS gradient 5 is inside', { ts_meangrad: 5 }, 'ts', 'warn', 'Consider significant tricuspid stenosis');
+verdict('TS half-time 190 alone → consider', { ts_pht: 190 }, 'ts', 'warn', 'Consider significant tricuspid stenosis');
+verdict('TS area 1.0 alone → consider', { ts_area: 1 }, 'ts', 'warn', 'Consider significant tricuspid stenosis');
+verdict('TS VTI 61 alone → consider', { ts_vti: 61 }, 'ts', 'warn', 'Consider significant tricuspid stenosis');
+verdict('TS two findings, none against → significant', { ts_meangrad: 6, ts_pht: 200 }, 'ts', 'severe', 'significant TS');
+verdict('TS half-time 200 with gradient 2 → disagree', { ts_meangrad: 2, ts_pht: 200 }, 'ts', 'warn', 'Not graded – measurements disagree');
+verdict('TS two findings and one against → disagree', { ts_meangrad: 6, ts_pht: 200, ts_area: 2 }, 'ts', 'warn', 'Not graded – measurements disagree');
+verdict('TS nothing in the significant range', { ts_meangrad: 4.9, ts_vti: 60, ts_pht: 189, ts_area: 1.1 }, 'ts', 'normal', 'No specific finding');
+{ n++; const v = it(run({ ts_meangrad: 2, ts_pht: 200 }), 'ts', 'verdict');
+  if (!/^Pressure half-time 200 ms points to significant stenosis; mean gradient 2 mmHg does not\./.test(v.how)) { fail++; console.log('FAIL TS names both values', v.how); } }
 // ---- Prosthetic AV (flowchart when Vmax > 3) ----
 verdict('PAV late peak, DVI <0.25 → stenosis', { pav_vmax: 3.6, pav_at: 120, lvot_vti: 18, pav_vti: 80 }, 'pav', 'severe', 'Stenosis');
 verdict('PAV early peak, DVI ≥0.30 → normal', { pav_vmax: 3.2, pav_at: 70, pav_dvi: 0.33 }, 'pav', 'normal', 'Normal AVR');
@@ -103,7 +169,7 @@ param('PPM aortic, BMI 32 → none', { pav_eoai: 0.75, bmi: 32 }, 'ppm', 'pav_eo
 param('PPM mitral, BMI from height/weight', { pmv_eoa: 1.9, height: 170, weight: 70, bsa: 1.8 }, 'ppm', 'pmv_eoai', 'Moderate PPM');
 // PASP alone (from TR + IVC) must not open a mitral stenosis section
 n++; if (run({ trv: 3.0, ivc: 2.3, ivc_collapse: 30 }).groups.some(g => g.key === 'v_ms')) { fail++; console.log('FAIL PASP alone opened MS'); }
-verdict('MS supportive only (gradient + PASP) → favours', { ms_meangrad: 8, rvsp: 40 }, 'ms', 'warn', 'Favours moderate (not graded)');
+verdict('MS gradient with a raised RVSP → consider mitral stenosis, RVSP not counted', { ms_meangrad: 8, rvsp: 40 }, 'ms', 'warn', 'Consider mitral stenosis');
 // ---- Atul's rules (Nov 16): grade only with high confidence ----
 verdict('Q1: one criterion assessed → not graded, nothing entered falls in a range', { ar_cw: 2 }, 'ar', 'warn', 'Not graded – nothing entered falls in a range');
 verdict('Q1: 3 assessed, none met → not graded, nothing entered falls in a range', { ar_cw: 2, ar_conv: 2, ar_reversal: 2 }, 'ar', 'warn', 'Not graded – nothing entered falls in a range');
@@ -130,7 +196,18 @@ verdict('#2 three distinct intermediate criteria → not graded, nothing entered
 { n++; const v = it(run({ tr_pisa_r: 1.0 }), 'tr', 'verdict'); if (v.count !== 1) { fail++; console.log('FAIL #2 TR PISA counted once', v.how); } }
 verdict('#4 normal AV: Vmax 1.3 + MG 4 → no AS', { av_vmax: 1.3, av_meangrad: 4 }, 'as', 'normal', 'No AS');
 verdict('#4 Vmax 1.3 + MG 25: the gradient decides (Dec 13)', { av_vmax: 1.3, av_meangrad: 25 }, 'as', 'moderate', 'Moderate AS');
-verdict('#5 AVA + indexed AVA are one parameter', { ava: 0.9, avai: 0.5 }, 'as', 'warn', 'Not enough information');
+// Atul (Dec 25; EchoGuide's own rule): one severe value alone, with no velocity or gradient, reads "Consider severe AS"
+verdict('#5 AVA + indexed AVA are one parameter → consider severe', { ava: 0.9, avai: 0.5 }, 'as', 'warn', 'Consider severe AS');
+verdict('AVA 0.8 alone → consider severe', { ava: 0.8 }, 'as', 'warn', 'Consider severe AS');
+verdict('AVA 0.99 alone → consider severe', { ava: 0.99 }, 'as', 'warn', 'Consider severe AS');
+verdict('AVA 1.0 alone is moderate → not enough', { ava: 1.0 }, 'as', 'warn', 'Not enough information');
+verdict('indexed AVA 0.5 alone → consider severe', { avai: 0.5 }, 'as', 'warn', 'Consider severe AS');
+verdict('velocity ratio 0.2 alone → consider severe', { av_vr: 0.2 }, 'as', 'warn', 'Consider severe AS');
+verdict('AVA 1.8 alone → not enough', { ava: 1.8 }, 'as', 'warn', 'Not enough information');
+verdict('AVA severe, indexed AVA moderate (BSA 1.4) → they disagree', { ava: 0.9, bsa: 1.4 }, 'as', 'warn', 'Parameters disagree');
+verdict('AVA 0.8 with velocity ratio 0.2 still agrees → severe', { ava: 0.8, av_vr: 0.2 }, 'as', 'severe', 'Severe AS');
+verdict('AVA 0.8 with velocity 3.2: the low-gradient side, unchanged', { ava: 0.8, av_vmax: 3.2 }, 'as', 'warn', 'Low-gradient AS with a small valve area – not graded');
+verdict('AVA 0.8 with velocity 4.2: velocity keeps its full grade', { ava: 0.8, av_vmax: 4.2 }, 'as', 'severe', 'Severe AS');
 verdict('#5 AVA + AVAi + Vmax agree → severe', { ava: 0.9, avai: 0.5, av_vmax: 4.3 }, 'as', 'severe', 'Severe AS');
 verdict('#11 3 severe + RVol III + RF II → not graded, findings in different ranges', { ar_vcw: 0.7, ar_pht: 180, ar_reversal: 3, ar_rvol: 50, ar_rf: 38 }, 'ar', 'warn', 'Not graded – findings in different ranges');
 verdict('C: ≥4 severe + RVol III + EROA IV → not graded, findings in different ranges', { ar_vcw: 0.7, ar_pht: 180, ar_jet_lvot: 70, ar_reversal: 3, ar_cw: 3, ar_rvol: 58, ar_eroa: 0.32 }, 'ar', 'warn', 'Not graded – findings in different ranges');
@@ -149,7 +226,7 @@ verdict('#9 PMV 3 normal of 4 → majority normal', { pmv_vmax: 1.7, pmv_meangra
 verdict('#9 PMV 2 normal 2 abnormal 1 more listed → not enough', { pmv_vmax: 1.7, pmv_meangrad: 4, pmv_pht: 150, pmv_eoa: 1.5 }, 'pmv', 'warn', 'Not enough information');
 verdict('#9 PMV all 5: 2 normal, 2 possible, 1 sig → majority abnormal', { pmv_vmax: 1.7, pmv_meangrad: 4, pmv_pht: 150, pmv_eoa: 1.5, pmv_vti_ratio: 2.6 }, 'pmv', 'moderate', 'Majority abnormal');
 verdict('D: MVA alone → consider', { mva: 0.9 }, 'ms', 'warn', 'Consider severe mitral stenosis');
-verdict('D: MVA + supportive → graded', { mva: 0.9, ms_meangrad: 12 }, 'ms', 'severe', 'Severe mitral stenosis');
+verdict('D: MVA + gradient → still consider, never a definite grade', { mva: 0.9, ms_meangrad: 12 }, 'ms', 'warn', 'Consider severe mitral stenosis');
 param('F: RVol 59.5 between printed ranges → gap', { ar_rvol: 59.5 }, 'ar', 'ar_rvol', 'gap');
 verdict('F: gap value gives no grade → not graded, nothing entered falls in a range', { ar_rvol: 59.5 }, 'ar', 'warn', 'Not graded – nothing entered falls in a range');
 { n++; const v = it(run({ tr_pisa_r: 1.0, alias_v: 50, tr_jet: 3, tr_cw: 3 }), 'tr', 'verdict'); if (!/PISA/.test(v.how)) { fail++; console.log('FAIL #12 MR aliasing must not drop TR PISA', v.how); } }
@@ -179,6 +256,16 @@ n++; { const bad = []; const cases = [{ ar_flail: 1, ar_vcw: 0.2, ar_conv: 1, ar
     { mr_vcw: 0.8, mr_rvol: 20 }, { ptv_meangrad: 8 }, { mv_e: 50, mv_a: 80, e_sept: 5, e_lat: 7, trv: 2.4 }];
   for (const c of cases) for (const g of run(c, 'M').groups) for (const i of g.items) { const t = [i.message, i.how, i.warnText].join(' ').replace(/\bConsider (mild|moderate|severe)\b/g, ''); if (/\bconsider\b|TEE|CMR|exercise echo|should\b/i.test(t)) bad.push(`${g.key}: ${t.slice(0, 120)}`); }
   if (bad.length) { fail++; console.log('FAIL clinical recommendation wording:', bad); } }
+// Atul (Dec 21, 2026): an aortic velocity between two printed columns is on the boundary of both, unless the mean gradient decides
+{ const as = (V, word, between) => { n++; const v = it(run(V), 'as', 'verdict'); if (v.message !== word || JSON.stringify(v.between || null) !== JSON.stringify(between)) { fail++; console.log('FAIL AS between columns', V, v.message, v.between); } };
+  for (const x of [2.91, 2.95, 2.99]) { as({ av_vmax: x }, 'Mild to moderate AS (on the boundary)', ['mild', 'moderate']); as({ av_vmax: x, av_meangrad: 18 }, 'Mild to moderate AS (on the boundary)', ['mild', 'moderate']);
+    as({ av_vmax: x, av_meangrad: 25 }, 'Moderate AS', null); as({ av_vmax: x, av_meangrad: 41 }, 'Severe AS', null); }
+  for (const x of [2.51, 2.55, 2.59]) { as({ av_vmax: x }, 'No AS to mild AS (on the boundary)', ['normal', 'mild']); as({ av_vmax: x, av_meangrad: 12 }, 'No AS to mild AS (on the boundary)', ['normal', 'mild']);
+    as({ av_vmax: x, av_meangrad: 22 }, 'Moderate AS', null); }
+  as({ av_vmax: 2.5 }, 'No AS (aortic sclerosis column)', null); as({ av_vmax: 2.6 }, 'Mild AS', null); as({ av_vmax: 2.9 }, 'Mild AS', null); as({ av_vmax: 3 }, 'Moderate AS', null);
+  as({ av_vmax: 2.95, av_meangrad: 18, ava: 0.9, svi: 30, lvef: 60 }, 'Consider paradoxical low-flow, low-gradient severe AS', null);
+  param('AS Vmax 2.95 between mild and moderate', { av_vmax: 2.95 }, 'as', 'av_vmax', 'boundary');
+}
 // nothing valve-related → no valve groups
 n++; if (run({ lvedv: 120 }, 'M').groups.some(g => g.key.startsWith('v_'))) { fail++; console.log('FAIL valve group without valve inputs'); }
 console.log(fail ? `${fail}/${n} valve checks failed` : `all ${n} valve checks pass`);

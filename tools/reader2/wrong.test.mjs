@@ -291,7 +291,10 @@ const check = (ok, msg) => {
     console.log('FAIL ' + msg);
   }
 };
-const key = x => [x.d === 'valve' ? '' : x.d, x.valve, x.lesion, x.level, x.v, [].concat(x.n ?? []).join('-')].filter(Boolean).join(':');
+const key = x =>
+  [x.d === 'valve' ? '' : x.d, x.valve, x.lesion, x.level, x.lo ? `${x.lo}~${x.v}` : x.v, [].concat(x.n ?? []).join('-')]
+    .filter(Boolean)
+    .join(':'); // lo~v: a range for a chamber
 // what the page shows for a text: the readings, those in part, and whether a sentence is left for the user
 function page(line) {
   const o = R.read(line.replace(/^(Left ventricle|Mitral valve|Aortic valve|Previous study): /, '$1:\n')),

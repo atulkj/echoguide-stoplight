@@ -29,6 +29,7 @@ OUT = [  # tracked files that are not part of the release
     r"^src/stats\.html$",
     r"^tests/reports/", r"^tests/stoplight/(?!sample-(meas|text)\.txt$)", r"^calc/(structured|stoplight)\.test\.js$",
     r"^tools/reader-compare\.mjs$", r"^tools/make_", r"^tools/reader2/prep-",
+    r"^tools/principles/",  # the check of EchoGuide's own principles, with the questions that are still open
     r"^calc/reader4/", r"^tools/reader4/", r"^tests/reader-bench/",  # the built-in reader V4 is on the reading test page only
     r"^docs/(?!code-review-2026-12-05\.md$)",
 ]

@@ -38,7 +38,10 @@ tag = re.sub(r"[^a-z0-9]+", "-", version.lower()).strip("-")       # beta 2026-1
 # are written for each release and never carried over from the last one
 wn = open(os.path.join(pub, "whats-new.md")).read().strip().split("\n")
 if wn[0].strip() != version: sys.exit("tools/release/public/whats-new.md is for " + wn[0].strip() + ", not " + version + ": write this release's notes there first.")
-whats_new = [l[2:].strip() for l in wn[1:] if l.startswith("- ")]
+# only this version's part of the file: each earlier one is on GitHub with its own release
+end = next((i for i, l in enumerate(wn[1:], 1) if re.fullmatch(r"beta [0-9-]+[a-z]?", l.strip())), len(wn))
+whats_new = [l[2:].strip() for l in wn[1:end] if l.startswith("- ")]
+if not whats_new: sys.exit("tools/release/public/whats-new.md has no lines for " + version)
 commit = run(["git", "rev-parse", "HEAD"]).strip() + (" (uncommitted changes)" if dirty else "")
 
 # the built site here must be current: the release is made from it
@@ -52,6 +55,7 @@ OUT = [  # tracked files that are not part of the public release (same as the au
     r"^src/stats\.html$", r"^netlify/", r"^netlify\.toml$", r"^tools/stats-fn\.test\.mjs$",
     r"^tests/reports/", r"^tests/stoplight/(?!sample-(meas|text)\.txt$)", r"^calc/(structured|stoplight)\.test\.js$",
     r"^tools/reader-compare\.mjs$", r"^tools/make_", r"^tools/reader2/prep-",
+    r"^tools/principles/",  # the check of EchoGuide's own principles, with the questions that are still open
     r"^calc/reader4/", r"^tools/reader4/", r"^tests/reader-bench/",  # the built-in reader V4 is on the reading test page only
     r"^docs/(?!code-review-2026-12-05\.md$)", r"^tools/release/public/",
 ]

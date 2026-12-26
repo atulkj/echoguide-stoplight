@@ -72,7 +72,7 @@
           core: true,
           i: 'c' + k,
           why: '',
-          measured: sx.tone === 'na' ? null : { word: sx.word, detail: sx.detail || '', group: sx.group, plain: false, main: sx.main }
+          measured: sx.tone === 'na' && !sx.main ? null : { word: sx.word, detail: sx.detail || '', group: sx.group, plain: false, main: sx.main }
         });
       });
       const rank = x => {
@@ -294,7 +294,7 @@
             : on
               ? `<span class="wsarr" aria-hidden="true">→</span><button type="button" class="vbtn go${nf ? ' later' : ''}" data-approve title="Approve the text to see proposed summary statements">Approve text → Summary statements<kbd>A</kbd></button>`
               : '';
-      return `<div class="wsbar" id="slWsBar"><span class="wsstat${ok ? ' ok' : ''}">${ok ? 'Text approved' : 'Draft'}</span><span class="wsleft">${left}</span><span class="wssp"></span>${nav}${end}</div>`;
+      return `<div class="wsbar" id="slWsBar"><span class="wsstat${ok ? ' ok' : ''}">${ok ? 'Text approved' : 'Draft'}</span><span class="wsleft">${PX.unapproved() ? '<b>Approval cleared:</b> something changed after you approved. Approve again · ' : ''}${left}</span><span class="wssp"></span>${nav}${end}</div>`;
     }
 
     /* ---------- moving through the flagged items ---------- */

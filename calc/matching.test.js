@@ -14,6 +14,15 @@ t('a suggestion rests on words written in the sentence; no grade is added', () =
   const g = M.suggest('Dilated right atrial size [45m/m²].', '');
   assert.ok(g.words.length >= 2, 'the words it rests on are returned for highlighting');
 });
+t('a range keeps both of its ends (Atul, Dec 25)', () => {
+  assert.deepStrictEqual(shown('Mildly to moderately dilated left atrium on subcostal views.'), ['LA size · Mildly to moderately dilated']);
+  assert.deepStrictEqual(shown('Moderate to severe left ventricular hypertrophy.'), ['LV wall thickness · Moderate to severe hypertrophy']);
+  const text = 'The left atrium looks mildly to moderately dilated.', v = M.build(text, [{ d: 'la_size', v: 'moderate', lo: 'mild' }], text);
+  assert.deepStrictEqual(v.statements.map(x => [x.v, x.lo]), [['moderate', 'mild']]);
+  // a milder end that is not one step below the grade, or on a finding that has none, is not kept
+  for (const x of [{ d: 'la_size', v: 'severe', lo: 'mild' }, { d: 'la_size', v: 'dilated', lo: 'mild' }, { d: 'peri_eff', v: 'moderate', lo: 'mild' }])
+    assert.strictEqual(M.build(text, [x], text).statements[0].lo, undefined);
+});
 t('numbers are blanked for a second try', () => {
   assert.deepStrictEqual(shown('Moderately dilated left atrium measuring 45 mL/m2 by biplane.'), ['LA size · Moderately dilated']);
 });

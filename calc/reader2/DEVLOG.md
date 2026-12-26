@@ -340,3 +340,11 @@ V4 (`calc/reader4/`) is a copy of V2 with a much larger vocabulary and more sent
 - **V4 on the reading test page did not change with this**: 19,468 texts (made-up sentences, 3,000 of them put together from six, and the saved reports, compared by code only) give the same readings before and after.
 - **Speed.** The extra rules take time: a saved report is read in 60 ms instead of 35 (the slowest in 0.6 s instead of 0.3), and 60 pages of text in 8 s instead of 3. The page reads the text once, when Check report is pressed.
 - **Into the main Stoplight, the download**, with beta 2026-12-25a (Atul, Dec 25, 2026: "Yes, into the download").
+
+## Dec 25, 2026 (later): a range keeps both of its ends
+
+- Atul, in the grading rules review: "Moderate to severe" in the text "agrees with both of its ends". For a valve the range was already a value of its own. For a chamber, its function, a wall, the aorta and the RVSP the reader gave only
+  the worse word, so "mildly to moderately dilated" could not agree with a mild measurement. It now gives the milder end as well (`lo`), and `validate()` in `calc/reporttext.js` keeps it.
+- No word was added and no sentence is read differently: on the 20 saved reports and the scoring files (counts only) both readers give the same statements as before, a few of them now with the milder end.
+  The tests compare both ends, also for findings joined at random (`tools/reader4/mix.test.mjs`).
+- Not in the download yet: it goes with the grading rules that Atul decided on Dec 25, after he has seen every colour that changes.

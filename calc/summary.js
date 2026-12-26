@@ -6,20 +6,60 @@
   'use strict';
   const ADV = { mild: 'Mildly', moderate: 'Moderately', severe: 'Severely' };
   const RANK = { normal: 0, borderline: 0.5, abnormal: 1, mild: 1, mod_low: 2, moderate: 2, mod_high: 3, severe: 3 };
+  const CHECK = 'Not graded: check the measurement'; // as in calc/engine.js
+  // the row that names a measurement when it is outside its believable range, and what it is called there
+  const REFUSED_IN = {
+    lv_size: { lvedv_i: 'LVEDV/BSA', lvidd_i: 'LVIDd/BSA', lvidd: 'LVIDd', lvedv: 'LVEDV' },
+    lv_fn: { lvef: 'LVEF' },
+    lv_wall: { ivsd: 'septum', lvpwd: 'posterior wall', lvmass_lin_i: 'LVMI', rwt: 'RWT' },
+    lv_dd: {
+      e_sept: 'septal e′',
+      e_lat: 'lateral e′',
+      e_avg: 'average e′',
+      ee_sept: 'septal E/e′',
+      ee_lat: 'lateral E/e′',
+      ee_avg: 'average E/e′',
+      mv_ea: 'E/A',
+      lars: 'LA reservoir strain',
+      pv_sd: 'pulmonary vein S/D'
+    },
+    rv_size: { rv_3d_edv_i: 'RV 3D EDV/BSA', rv_basal_i: 'RV basal index', rv_basal: 'RV basal diameter', rv_mid: 'RV mid diameter' },
+    rv_fn: { tapse: 'TAPSE', rv_s: 'S′', rv_fac: 'FAC', rv_3d_ef: '3D RVEF', rv_fws: 'free-wall strain' },
+    la_size: { lavi: 'LAVI' },
+    ra_size: {
+      ravi_disks: 'RAVI (disks)',
+      ravi_al: 'RAVI (area-length)',
+      ra_minor: 'RA minor dimension',
+      ra_major: 'RA major dimension',
+      ra_area: 'RA area'
+    },
+    aorta: { ao_sinus: 'root', ao_asc: 'ascending aorta' },
+    flags: { rvsp: 'RVSP', trv: 'TR velocity', rap: 'RA pressure', ivc: 'IVC', pa: 'PA diameter', svi: 'stroke volume index' }
+  };
   const SIG = g => g === 'moderate' || g === 'severe' || g === 'mod_low' || g === 'mod_high';
 
   function summarize(r, values) {
-    const V = values || {};
+    const V = r.values || values || {}; // the engine's own copy, without the values it refused
     const grp = k => r.groups.find(g => g.key === k);
+    // a value outside its believable range (status 'invalid') is passed over here; setAside() below names it (Atul, Dec 25; C46)
     const item = (k, id) => {
       const g = grp(k);
-      return g ? g.items.find(i => i.id === id) : null;
+      return (g && g.items.find(i => i.id === id && i.status !== 'invalid')) || null;
     };
     const val = it => `${it.shown}${it.unit ? ' ' + it.unit : ''}`;
     const lc1 = t => (/^[A-Z][a-z]/.test(t) ? t.charAt(0).toLowerCase() + t.slice(1) : t);
     const graded = it => it && it.status === 'graded' && it.grades && it.grades.length;
     const used = new Set(); // ids shown in a row, so "other red flags" doesn't repeat them
     const rows = [];
+    // Atul (Dec 25; EchoGuide's own rule, C46): a value outside its believable range is used for nothing. The row it belongs to names it:
+    // with nothing else to go by the row reads "Not graded: check the measurement", else a note says that it is not used
+    const setAside = (key, bad) => {
+      if (!bad.length) return;
+      const x = rows.find(y => y.key === key),
+        said = bad.map(([b, name]) => `${name} ${val(b)} (believable range ${b.range})`).join(', ');
+      if (x.tone === 'na' || x.word === CHECK) Object.assign(x, { tone: 'warn', word: CHECK, detail: said, check: said });
+      else x.note = [x.note, `Not used, check the measurement: ${said}`].filter(Boolean).join('. ');
+    };
     const row = (key, label, group, o) => rows.push(Object.assign({ key, label, group }, o));
     const na = (key, label, group, need) => row(key, label, group, { tone: 'na', word: 'Not assessed', detail: need });
 
@@ -51,14 +91,9 @@
           ? bsaid(it.grades)
           : lc1(it.message || it.warnText || 'not graded').replace(/\.$/, '');
     // the first candidate that has a value; ungraded ones (needs sex, gap, boundary…) are shown as they are
-    // Atul (Dec 16): for LV size a measurement set aside as "check the measurement" (status 'invalid') is passed over when a
-    // later one is there, as the engine's chamber result does (r.chambers.lv_size)
-    const pick = (cands, skipBad) => {
-      const all = cands.map(([k, id, name]) => ({ it: item(k, id), k, name })).filter(p => p.it);
-      return (skipBad && all.find(p => p.it.status !== 'invalid')) || all[0] || null;
-    };
+    const pick = cands => cands.map(([k, id, name]) => ({ it: item(k, id), k, name })).find(p => p.it) || null;
     const sizeRow = (key, label, cands, kind, need) => {
-      const p = pick(cands, key === 'lv_size');
+      const p = pick(cands);
       if (!p) return na(key, label, cands[0][0], need);
       used.add(p.it.id);
       if (bnd(p.it))
@@ -109,9 +144,19 @@
       ['rv_size', 'rv_basal_i'],
       ['rv_size', 'rv_basal']
     ];
+    // Atul (Dec 25; EchoGuide's own rule, C48): the grades that the measurements give by themselves where they give no single grade.
+    // Echo Stoplight agrees with one of these only; the row on screen stays without a grade
+    const gradesOf = its =>
+      [...new Set(its.filter(it => graded(it) || bnd(it)).flatMap(it => it.grades))].sort((a, b) => RANK[a] - RANK[b]);
+    const CGRP = { lv_size: 'lv', rv_size: 'rv_size', ra_size: 'ra' };
     const differ = (key, c, dilated, cands, all, also) => {
       const x = rows.find(y => y.key === key);
-      if (!x || !c || !c.both || (c.contrast && c.kind === 'abn')) return;
+      if (!x || !c) return;
+      const by = c.ids.map(id => item(CGRP[key], id)).filter(Boolean);
+      // with contrast the volume is dilated or not, with no grade; a diameter measured as well has one
+      if (c.contrast && c.kind === 'abn')
+        Object.assign(x, { grades: gradesOf(by.filter(it => !it.contrast)).filter(g => g !== 'normal'), open: true });
+      if (!c.both || (c.contrast && c.kind === 'abn')) return;
       const anyB = c.ids.some(id => cands.concat(BCANDS).some(([k, i]) => i === id && bnd(item(k, id))));
       if (c.kind === 'grade' && !anyB) return;
       if (c.kind === 'ungraded' && !c.between) return;
@@ -132,10 +177,12 @@
           : c.kind === 'ungraded'
             ? { tone: 'warn', word: BWORD, between: c.between, detail: said }
             : c.kind === 'abn'
-              ? { tone: 'flag', word: `${dilated} – not graded`, detail: said }
+              ? { tone: 'flag', word: `${dilated} – not graded`, detail: said, grades: gradesOf(by) }
               : { tone: 'warn', word: 'Not graded – measurements disagree', detail: said }
       );
       delete x.src;
+      // no single grade: the short value on the Findings row names every measurement with its own grade, not only the first
+      if (c.kind !== 'grade') x.main = said.replace(/ · /g, ', ');
     };
 
     // ---- left ventricle ----
@@ -167,19 +214,12 @@
           const it = item('lv', id);
           if (!it || used.has(id)) continue;
           used.add(id);
-          // Dec 16: a value set aside says so; one below the ASE range says it is EchoGuide's convention that calls it normal
-          const said =
-            it.status === 'invalid'
-              ? lc1(it.message || 'check the measurement')
-                  .replace(/ \([^)]*\)/, '')
-                  .replace(/\.$/, '') + '; not used'
-              : it.small
-                ? SMALL
-                : gw(it, 'dilated');
-          x.detail += ` · ${n} ${val(it)} (${said})`;
+          // Dec 16: one below the ASE range says it is EchoGuide's convention that calls it normal
+          x.detail += ` · ${n} ${val(it)} (${it.small ? SMALL : gw(it, 'dilated')})`;
         }
-        if (!di && !d) x.detail += ' · LVIDd not available';
-        if (!ei) x.detail += ' · LVEDV/BSA not available';
+        const none = (...ids) => !(r.refused || []).some(y => ids.includes(y.id)); // a refused one is named in the row's note instead
+        if (!di && !d && none('lvidd', 'lvidd_i')) x.detail += ' · LVIDd not available';
+        if (!ei && none('lvedv_i')) x.detail += ' · LVEDV/BSA not available';
       }
     }
     // Atul (Dec 13; EchoGuide's own rule): LVEDV/BSA and LVIDd both graded and not the same grade → no single grade:
@@ -233,14 +273,20 @@
         if (gm === 'Concentric remodelling')
           row('lv_wall', 'LV wall thickness', 'lv', { tone: 'flag', word: 'Concentric LV remodelling', detail: walls_ + mirwt });
         else if (gm === 'Eccentric hypertrophy')
-          row('lv_wall', 'LV wall thickness', 'lv', { tone: 'flag', word: 'Eccentric LV hypertrophy', detail: walls_ + mirwt });
+          row('lv_wall', 'LV wall thickness', 'lv', {
+            tone: 'flag',
+            word: 'Eccentric LV hypertrophy',
+            detail: walls_ + mirwt,
+            grades: gradesOf([mi].filter(Boolean))
+          });
         // Atul (Nov 19): concentric LVH is graded by the LV mass index (linear method) in the chamber quantification table
         else if (gm === 'Concentric hypertrophy') {
           const mg = mi && graded(mi) ? mi.grades[0] : null;
           row('lv_wall', 'LV wall thickness', 'lv', {
             tone: mg || 'flag',
             word: mg ? `${mg[0].toUpperCase() + mg.slice(1)} concentric LV hypertrophy` : 'Concentric LV hypertrophy',
-            detail: walls_ + mirwt
+            detail: walls_ + mirwt,
+            ...(mg ? {} : { grades: gradesOf([mi].filter(Boolean)) })
           });
         }
         // Atul (Nov 19): walls in the abnormal range but normal mass index and RWT → not "increased thickness"; a statement without a grade
@@ -335,7 +381,8 @@
       // Atul (Dec 3; EchoGuide's own rule): TAPSE, S′ and FAC decide this row (one of them is enough; FAC added by Atul the same day). They agree (or only one was measured) → that grade;
       // both abnormal with different grades → "Reduced RV function – not graded"; one normal, one abnormal → "Not graded – measurements disagree".
       // A value printed in two columns (TAPSE 1.3, S′ 7.2) agrees with either of its grades; alone it is reduced, not graded.
-      // 3D RVEF and free-wall strain are listed in the small text only.
+      // 3D RVEF and free-wall strain never decide it. One that is worse than the row's grade is named in a yellow note, as is an abnormal
+      // one when nothing else was measured (Atul, Dec 25: "No, but name them when they are worse"); the others stay in the small text.
       const get = L => L.map(([id, n]) => ({ it: item('rv_function', id), n })).filter(x => x.it);
       const P = get([
           ['tapse', 'TAPSE'],
@@ -350,15 +397,44 @@
       const gs = x => ((x.it.status === 'graded' || x.it.status === 'boundary') && x.it.grades && x.it.grades.length ? x.it.grades : null);
       const said = x => `${x.n} ${val(x.it)}${gs(x) ? ` (${gs(x).join(' or ')})` : ''}`;
       const list = xs => xs.map(said).join(', ');
-      const also = O.length ? ` · Also measured, not used for this row: ${list(O)}` : '';
       const G = P.filter(gs),
+        rk = x => gs(x).map(g => RANK[g]),
+        top = Math.max(0, ...G.flatMap(rk)),
+        worse = O.filter(x => gs(x) && Math.min(...rk(x)) > top),
+        rest = O.filter(x => !worse.includes(x)),
+        also = rest.length ? ` · Also measured, not used for this row: ${list(rest)}` : '',
+        note = worse.length
+          ? {
+              worse: worse.map(said),
+              note: G.length
+                ? `Worse: ${list(worse)}. Named, but not used for this grade (EchoGuide’s own rule)`
+                : `Abnormal: ${list(worse)}. It does not grade RV function by itself (EchoGuide’s own rule)`
+            }
+          : {},
         // Dec 16 (Atul: "RV s′ should be in findings with TAPSE"): the measurements that decide the row, as printed, for the
         // Findings row's short value (it showed only the first one); display only, nothing graded here
-        main = P.map(x => `${x.n} ${val(x.it)}`).join(', '),
-        R = (tone, word, detail) => row('rv_fn', 'RV systolic function', 'rv_function', { tone, word, detail: detail + also, main });
+        // (with each one's grade where they give no single grade: Atul, Dec 25, "naming the abnormal value")
+        main = one =>
+          (one ? P.map(x => `${x.n} ${val(x.it)}`).join(', ') : list(P)) +
+          (worse.length ? `; ${G.length ? 'worse' : 'abnormal'}: ${list(worse)}` : ''),
+        R = (tone, word, detail) =>
+          row('rv_fn', 'RV systolic function', 'rv_function', {
+            tone,
+            word,
+            detail: detail + also,
+            main: main(!/not graded|disagree/.test(word)),
+            ...(tone === 'flag' ? { grades: gradesOf(G.map(x => x.it)) } : {}),
+            ...note
+          });
       const OWN = ' (EchoGuide’s own rule)';
       if (!P.length)
-        row('rv_fn', 'RV systolic function', 'rv_function', { tone: 'na', word: 'Not assessed', detail: 'Needs TAPSE, S′ or FAC' + also });
+        row('rv_fn', 'RV systolic function', 'rv_function', {
+          tone: 'na',
+          word: 'Not assessed',
+          detail: 'Needs TAPSE, S′ or FAC' + also,
+          ...(worse.length ? { main: `Abnormal: ${list(worse)}` } : {}),
+          ...note
+        });
       else if (!G.length) R('warn', 'Not graded', list(P));
       else {
         const common = G.map(gs).reduce((a, b) => a.filter(g => b.includes(g)));
@@ -400,39 +476,72 @@
         : 'Needs RA volume with height and weight, or an RA dimension'
     );
 
-    // Atul (Dec 13): the RA volume index decides RA size (ASE 2015 prefers RA volume); a dimension or area decides only when no
-    // volume was measured. The other RA measurements are shown beside it with their own grades, and decide nothing.
+    // Atul (Dec 25; EchoGuide's own rule): every RA measurement counts and they must all give the same grade, as for the LV and the RV
+    // (r.chambers). This replaces the volume index deciding alone (Dec 13). More than one: each is listed with its own grade.
     {
-      const x = rows.find(y => y.key === 'ra_size');
-      if (x && x.tone !== 'na')
-        for (const [id, n] of [
-          ['ravi_disks', 'RAVI (disks)'],
-          ['ravi_al', 'RAVI (area-length)'],
-          ['ra_minor', 'RA minor dimension'],
-          ['ra_major', 'RA major dimension'],
-          ['ra_area', 'RA area']
-        ]) {
-          const it = item('ra', id);
-          if (!it || used.has(id)) continue;
-          used.add(id);
-          x.detail += ` · ${n} ${val(it)} (${graded(it) ? word(it, 'enlarged').toLowerCase() : 'not graded'})`;
-        }
+      const all = [
+        ['ravi_disks', 'RAVI (disks)'],
+        ['ravi_al', 'RAVI (area-length)'],
+        ['ra_minor', 'RA minor dimension'],
+        ['ra_major', 'RA major dimension'],
+        ['ra_area', 'RA area']
+      ]
+        .map(([id, n]) => ({ it: item('ra', id), n }))
+        .filter(x => x.it);
+      all.forEach(x => used.add(x.it.id));
+      const said = all.map(({ it, n }) => `${n} ${val(it)} (${graded(it) || bnd(it) ? gw(it, 'enlarged') : 'not graded'})`).join(' · ');
+      if (all.length > 1) rows.find(y => y.key === 'ra_size').detail = said;
+      differ('ra_size', CH.ra_size, 'Enlarged RA', [], said);
     }
 
     // ---- valves: moderate or more ----
     {
-      const vg = r.groups.filter(g => /^v_/.test(g.key));
+      // Atul (Dec 25): a replaced or repaired valve is not graded for now (calc/valves.js): the row names it, once per valve
+      const verdictOf = g => g.items.find(i => i.id.endsWith(':verdict')),
+        all = r.groups.filter(g => /^v_/.test(g.key)),
+        vg = all.filter(g => !(verdictOf(g) || {}).aside),
+        treated = all.filter(g => !vg.includes(g)),
+        NAMES = {
+          as: 'aortic',
+          ar: 'aortic',
+          pav: 'aortic',
+          par: 'aortic',
+          ms: 'mitral',
+          mr: 'mitral',
+          pmv: 'mitral',
+          pmr: 'mitral',
+          ts: 'tricuspid',
+          tr: 'tricuspid',
+          ptv: 'tricuspid',
+          pr: 'pulmonic'
+        };
+      const asideTxt = [
+        ...new Set(
+          treated.map(g => {
+            const id = g.key.slice(2),
+              name = NAMES[id] || (g.items.some(i => /:pmv_/.test(i.id)) ? 'mitral' : 'aortic'); // patient–prosthesis mismatch
+            used.add(verdictOf(g).id);
+            return `${verdictOf(g).aside} ${name} valve`;
+          })
+        )
+      ].join(', ');
       const sig = [],
         review = [],
         lower = [],
         open = [],
         REGURG = ['ar', 'mr', 'tr', 'pr', 'par', 'pmr'],
         descd = [],
-        quiet = [];
+        basis = [],
+        quiet = [],
+        checks = []; // only values outside their believable range (Atul, Dec 25; C46)
       // Dec 2 (calculator review): "None moderate or more" is said only when every valve entered was actually graded below
       // moderate. A valve the calculator could not grade (one parameter only, flowchart incomplete, values between printed
       // ranges) is listed as not graded, with any of its parameters that sit in a moderate or severe column; before this,
       // an AV peak velocity of 4.5 m/s on its own read "None moderate or more".
+      const values = g =>
+        g.items
+          .filter(i => i.showVal && graded(i))
+          .map(i => `${/^AVA/.test(i.label) ? i.label : lc1(i.label)} ${val(i)}: ${i.message.toLowerCase()}`);
       const params = g =>
         g.items.filter(i => i.showVal && graded(i) && SIG(i.grades[0])).map(i => `${lc1(i.label)} ${val(i)}: ${i.message.toLowerCase()}`);
       for (const g of vg) {
@@ -450,6 +559,10 @@
         }
         used.add(v.id);
         const msg = v.message || v.warnText || v.shown || '';
+        if (v.check) {
+          checks.push(g);
+          continue;
+        }
         // Atul (Dec 13): regurgitation is described, never graded: "2 findings in the severe range", no overall grade
         if (v.described) {
           const what = msg.replace(/^Not graded – /, '');
@@ -457,31 +570,58 @@
           else quiet.push(`${g.title}: ${what}`);
           continue;
         }
+        // Atul (Dec 21): an aortic velocity between two printed columns, "Mild to moderate AS (on the boundary)": listed when one
+        // of the two grades is moderate or more, with no single grade
+        if (v.between) {
+          if (SIG(v.between[1])) descd.push({ g, txt: msg });
+          else lower.push(g);
+          continue;
+        }
+        // Atul (Dec 25): "Consider mitral stenosis" is a flag from the mean gradient, without a grade
+        if (v.flagged) {
+          descd.push({ g, txt: `${msg} (${v.flagged.why}; not graded)` });
+          continue;
+        }
+        // … and the value behind "Consider severe …" is named, with those that don't fit it
+        if (v.basis)
+          basis.push(
+            `${g.title}: ${v.basis}${v.against ? `; ${v.against.join(', ')} ${v.against.length > 1 ? 'do' : 'does'} not fit` : ''}`
+          );
         if (graded(v) && SIG(v.grades[0])) sig.push({ g, v, t: v.grades[0], txt: msg });
         else if (
-          (v.lean && /^(Consider|Favours) (moderate|severe)/i.test(msg)) ||
+          (v.lean && /^Consider (moderate|severe|significant)/i.test(msg)) ||
           (v.lean && /^Consider (classical|paradoxical) low-flow, low-gradient severe AS/.test(msg))
         )
-          sig.push({ g, v, t: /severe/i.test(msg) ? 'severe' : 'moderate', txt: msg });
-        else if (/disagree|discordant|no majority|clinical judgement/i.test(msg + ' ' + (v.how || ''))) review.push({ g, txt: msg });
+          sig.push({ g, v, t: /severe|significant/i.test(msg) ? 'severe' : 'moderate', txt: msg });
+        else if (/disagree|no majority|clinical judgement/i.test(msg + ' ' + (v.how || '')))
+          review.push({ g, txt: msg, p: v.named || values(g) });
         else if (graded(v) || v.lean)
-          lower.push(g); // graded below moderate, "No significant …", "Consider mild …", "Favours mild"
+          lower.push(g); // graded below moderate, "No significant …"
         else open.push({ g, p: params(g) }); // not enough information, flowchart incomplete or not covered
       }
       const short = g => g.title,
         openTxt = x => short(x.g) + (x.p.length ? ` (${x.p.join('; ')})` : '');
       const detail = [
-        review.length ? `Not graded (findings disagree): ${review.map(x => short(x.g)).join(', ')}` : '',
+        ...basis,
+        review.length ? `Not graded (findings disagree): ${review.map(openTxt).join(', ')}` : '',
         open.length ? `Not graded (not enough information): ${open.map(openTxt).join(', ')}` : '',
+        checks.length ? `Not graded (check the measurement): ${checks.map(short).join(', ')}` : '',
         lower.length ? `Less than moderate: ${lower.map(short).join(', ')}` : '',
-        quiet.length ? `Regurgitation is not graded: ${quiet.join(', ')}` : ''
+        quiet.length ? `Regurgitation is not graded: ${quiet.join(', ')}` : '',
+        asideTxt ? `Not graded: ${asideTxt}` : ''
       ]
         .filter(Boolean)
         .join(' · ');
-      if (!vg.length) na('valves', 'Valve disease (moderate or more)', null, 'No valve measurements entered');
-      else if (sig.length || descd.length || review.length || open.length) {
+      if (!all.length) na('valves', 'Valve disease (moderate or more)', null, 'No valve measurements entered');
+      else if (!vg.length)
+        row('valves', 'Valve disease (moderate or more)', treated[0].key, {
+          tone: 'warn',
+          word: `Not graded: ${asideTxt}`,
+          detail: 'A replaced or repaired valve is not graded for now (EchoGuide’s own rule)'
+        });
+      else if (sig.length || descd.length || review.length || open.length || checks.length) {
         const worst = sig.length ? sig.sort((a, b) => RANK[b.t] - RANK[a.t])[0].t : descd.length ? 'flag' : 'warn';
-        row('valves', 'Valve disease (moderate or more)', (sig[0] || descd[0] || review[0] || open[0]).g.key, {
+        row('valves', 'Valve disease (moderate or more)', (sig[0] || descd[0] || review[0] || open[0] || { g: checks[0] }).g.key, {
           tone: worst,
           word:
             sig.length || descd.length
@@ -491,7 +631,9 @@
                   .join(' · ')
               : review.length
                 ? 'Not graded: findings disagree'
-                : 'Not graded: not enough information',
+                : open.length
+                  ? 'Not graded: not enough information'
+                  : CHECK,
           detail
         });
       } else if (vg.every(g => REGURG.includes(g.key.slice(2)))) {
@@ -499,7 +641,7 @@
         row('valves', 'Valve disease (moderate or more)', vg[0].key, {
           tone: 'warn',
           word: 'Regurgitation is not graded',
-          detail: quiet.join(' · ')
+          detail: quiet.concat(asideTxt ? `Not graded: ${asideTxt}` : []).join(' · ')
         });
       } else {
         // Atul (Dec 3): the green row names the lesions actually assessed ("No moderate or more aortic stenosis"), because only
@@ -557,9 +699,15 @@
                   .join(', ')}`) +
             (quiet.length
               ? ` · Regurgitation is not graded: ${quiet.join(', ')}`
-              : ' · Regurgitation not assessed (no regurgitation measurements entered)')
+              : ' · Regurgitation not assessed (no regurgitation measurements entered)') +
+            (asideTxt ? ` · Not graded: ${asideTxt}` : '')
         });
       }
+      const bad = vg.flatMap(g => g.items.filter(i => i.status === 'invalid'));
+      setAside(
+        'valves',
+        bad.map(i => [i, i.label])
+      );
     }
 
     // ---- aorta (Atul, Nov 19): root and proximal ascending aorta, each graded by the engine against the Table 14 ULN; the worse one leads ----
@@ -681,6 +829,12 @@
           detail: flags.map(x => x.s).join(' · ')
         });
     }
+    // ---- values outside their believable range (the valves name their own above) ----
+    for (const [key, names] of Object.entries(REFUSED_IN))
+      setAside(
+        key,
+        (r.refused || []).filter(x => names[x.id]).map(x => [x, names[x.id]])
+      );
     return rows;
   }
 

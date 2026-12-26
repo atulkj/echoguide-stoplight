@@ -26,7 +26,8 @@
     ST = window.EchoStructured,
     PH = window.EchoReader2,
     CO = window.EchoCorrections,
-    MT = window.EchoMatch;
+    MT = window.EchoMatch,
+    TV = window.EchoTreated; // valves that the text says were replaced or repaired (calc/treated-valves.js)
   const $ = s => document.querySelector(s);
   /* Atul (Nov 30): Stoplight shows lengths in millimetres, like Cerebrum (values stay in cm inside the calculator).
      A real space separates number and unit, so double-clicking the number copies only the number. */
@@ -47,8 +48,9 @@
     String(str == null ? '' : str).replace(
       /(\d+(?:\.\d+)?)(\s*[–-]\s*)?(\d+(?:\.\d+)?)?\s?cm(\/m[²2])?(?![\w/²])/g,
       (all, a, dash, b, per, off, whole) => {
-        const before = whole.slice(Math.max(0, off - 24), off);
-        if (/vti|height|velocity time/i.test(before) || Number(a) >= 20 || (b && Number(b) >= 20)) return all;
+        const before = whole.slice(Math.max(0, off - 24), off),
+          refused = whole.startsWith(' (believable range', off + all.length); // a refused length can be any size
+        if (/vti|height|velocity time/i.test(before) || (!refused && (Number(a) >= 20 || (b && Number(b) >= 20)))) return all;
         return `${x10(a)}${b ? dash + x10(b) : ''} mm${per ? '/m²' : ''}`;
       }
     );
@@ -149,6 +151,7 @@
         let after = v.slice(h.end);
         if (/(^|\n)$/.test(before)) after = after.replace(/^[ \t]+/, '');
         h.box.value = (before + after).replace(/[ \t]{2,}/g, ' ');
+        followed('page', h.box);
         changed(h.box === text);
       }
     }
@@ -198,10 +201,32 @@
     cb.textContent = S.contrast ? 'Contrast ✓' : 'Contrast';
     if (WS && WS.inputs) WS.inputs(mb); // the reading page's Bring in report step: the boxes' counts and the measurements list
   }
+  // Dec 25, 2026 (Atul's yes to "Before and after", card 12): one patient's edits never pass to the next report. Each box is followed from
+  // one check to the next, so that a report typed or pasted over the last one is known as another one, whatever its words
+  // (follow() in calc/reporttext.js).
+  let held = [],
+    sel = null; // what is selected in a box that is about to change: dictation software can put a whole report over it in one go
+  const hold = () => (held = [meas, text].filter(b => b.value.trim()).map(b => ({ b, f: RT.follow(b.value) })));
+  const followed = (how, box) => held.forEach(h => (!box || h.b === box ? h.f.change(h.b.value, how) : 0));
+  const selected = box => {
+    sel = { box, from: box.selectionStart, to: box.selectionEnd };
+    setTimeout(() => (sel = null)); // the change itself comes at once, or not at all
+  };
+  for (const box of [meas, text]) {
+    box.addEventListener('beforeinput', () => selected(box));
+    box.addEventListener('input', e => {
+      const back = /^history/.test(e.inputType || ''),
+        seen = !!sel && sel.box === box;
+      if (seen && !back) held.forEach(h => (h.b === box ? h.f.replace(sel.from, sel.to) : 0));
+      followed(back ? 'back' : seen ? '' : 'unseen', box);
+      sel = null;
+    });
+  }
   // Pre-submission review C1 (Atul, Dec 13, 2026: "c1 c2 i agree"): typing in the Measurements box after a check marks the
   // results out of date too, like the report text (S.staleMeas; cleared by the next Check report, a new report and Reset).
   // Edits made in Detailed analysis recalculate at once and never touch the box, so they are not out of date.
   function changed(textChanged) {
+    followed('unseen');
     renderPhi();
     if (!meas.value.trim() && !text.value.trim()) unpasted();
     const tCh = textChanged && S.res && text.value !== S.textRead,
@@ -251,7 +276,8 @@
         // Pre-submission review C2 (Atul, Dec 13): after a check, an ordinary paste that fills an empty box or replaces everything
         // in it is a new report: Male/Female, Contrast, the de-identified tick and the last results are cleared (the boxes are
         // left as they are). A paste into part of a box is an edit and marks the results out of date.
-        if (S.res && box.selectionEnd - box.selectionStart >= box.value.length) {
+        selected(box);
+        if (S.res && !(box.value.slice(0, box.selectionStart) + box.value.slice(box.selectionEnd)).trim()) {
           newReport();
           msg('New report pasted: the last results were cleared. Choose Male or Female and confirm de-identified data again.');
         }
@@ -330,6 +356,7 @@
   // a new report (Paste from bookmark, a bookmark/IntelliSpace paste): Male/Female, Contrast and the
   // de-identified tick are chosen again (Nov 26), and the previous analysis on the right is cleared (Atul, Nov 27)
   function newReport() {
+    held = [];
     S.sex = null;
     S.contrast = false;
     $('#slDeid').checked = false;
@@ -364,7 +391,9 @@
       edits: {},
       changed: null,
       orig: null,
-      asideEdit: [],
+      asideEdit: {},
+      kept: 0,
+      lost: null,
       measUnknown: [],
       measIgnored: [],
       grpOpen: {}
@@ -513,6 +542,8 @@
     S.contrast = false;
     S.resolved.clear();
     S.graded.clear();
+    held = [];
+    S.measRead = null; // the sample always starts from its own measurements
     changed(true);
     // Atul, Dec 1: one click loads and checks the sample (a made-up resting study; the built-in reader reads all of it)
     return go().then(() => {
@@ -524,6 +555,7 @@
   $('#slReset').addEventListener('click', () => {
     meas.value = '';
     text.value = '';
+    held = [];
     unpasted();
     S.sex = null;
     S.contrast = false;
@@ -578,7 +610,9 @@
     S.edits = {};
     S.changed = null;
     S.orig = null;
-    S.asideEdit = [];
+    S.asideEdit = {};
+    S.kept = 0;
+    S.lost = null;
     S.efCat = null; // the LVEF step's answer belongs to one report
     S.efBad = false;
     measRead();
@@ -679,18 +713,21 @@
     ['dd_x_cp', 'Pericardial constriction'],
     ['dd_x_lvad', 'LV assist device']
   ];
-  // Atul (Dec 13): a prosthetic aortic or mitral valve stated in the text: the native-valve stenosis table is not applied (calc/valves.js)
-  const PROSX = [
-    ['x_pav', 'Prosthetic aortic valve', 'aortic stenosis'],
-    ['x_pmv', 'Prosthetic mitral valve', 'mitral stenosis']
+  // Atul (Dec 25): a valve that the text says was replaced (1) or repaired (2) is not graded for now (calc/valves.js)
+  const TREATED = [
+    ['x_pav', 'aortic'],
+    ['x_pmv', 'mitral'],
+    ['x_ptv', 'tricuspid'],
+    ['x_ppv', 'pulmonic']
   ];
-  const DDX_IDS = DDX.map(x => x[0]).concat(PROSX.map(x => x[0]));
+  const DDX_IDS = DDX.map(x => x[0]).concat(TREATED.map(x => x[0]));
   const DDX_NEG =
     /\b(no|not|without|absent|negative|excluded?|exclude|rule[sd]? out|cannot|can't|possible|possibly|probable|probably|likely|suspected|suspicious|questionable|may|might|consider|versus|vs)\b/i;
-  function ddExclText(sts) {
-    const got = {};
+  // { id: { v: the value the calculator takes, q: the words } }
+  function ddExclText(sts, text) {
+    const got = TV.marks(text, sts, RT); // replaced and repaired valves, with the diastolic exclusion for a mitral one
     const set = (id, x) => {
-      if (!got[id]) got[id] = x.q || '';
+      if (!got[id]) got[id] = { v: 1, q: x.q || '' };
     };
     for (const x of sts) {
       if (x.stress) continue;
@@ -698,25 +735,15 @@
       if (x.d === 'rhythm' && x.v === 'af') set('rhythm_af', x);
       else if (x.d === 'valve' && x.valve === 'mitral') {
         if (x.lesion === 'stenosis' && x.v && !/^(none|trace|normal|unknown)$/.test(x.v)) set('dd_x_ms', x);
-        else if (x.lesion === 'prosthesis' && x.v !== 'none') {
-          set('dd_x_mvi', x);
-          set('x_pmv', x);
-        } else if (
+        else if (
           x.lesion === 'regurgitation' &&
           x.v === 'severe' &&
           /\b(primary|degenerative)\b/i.test(q) &&
           !/\b(secondary|functional)\b/i.test(q)
         )
           set('dd_x_mr', x);
-      } else if (x.d === 'valve' && x.valve === 'aortic' && x.lesion === 'prosthesis' && x.v !== 'none') set('x_pav', x);
-      else if (x.d === 'other' && !DDX_NEG.test(q)) {
+      } else if (x.d === 'other' && !DDX_NEG.test(q)) {
         if (/\b(moderate|severe)\b/i.test(q) && /mitral annular calcification|\bMAC\b/i.test(q)) set('dd_x_mac', x);
-        else if (
-          (/\bmitral\b/i.test(q) && /annuloplasty|\brepair\b|\breplacement\b|\bTEER\b|edge-to-edge/i.test(q)) ||
-          /mitraclip/i.test(q) ||
-          (/\bTEER\b/i.test(q) && !/tricuspid/i.test(q))
-        )
-          set('dd_x_mvi', x);
         else if (/left ventricular assist device|\bLVAD\b/i.test(q)) set('dd_x_lvad', x);
         else if (/heart transplant|cardiac transplant|orthotopic heart/i.test(q)) set('dd_x_htx', x);
         else if (/constrict/i.test(q)) set('dd_x_cp', x);
@@ -740,11 +767,11 @@
     // (the diastolic grading chart is not applied) and the page says so; a value from the measurements, an edit or the reader's own
     // choice is left alone. Dec 10 (Atul): the same for the other ASE 2025 Figure 3 exclusions the built-in reader reads plainly.
     {
-      const got = ddExclText(allSt());
-      S.ddxQ = got;
+      const got = ddExclText(allSt(), S.textRead || '');
+      S.ddxQ = Object.fromEntries(Object.entries(got).map(([id, x]) => [id, x.q]));
       for (const id of DDX_IDS) {
-        if (got[id] && !(id in S.values)) {
-          S.values[id] = 1;
+        if (got[id] && (!(id in S.values) || S.src[id] === 'report text')) {
+          S.values[id] = got[id].v;
           S.src[id] = 'report text';
         } else if (!got[id] && S.src[id] === 'report text') {
           delete S.values[id];
@@ -764,8 +791,8 @@
       REF,
       INPUTS
     );
-    const rows = EchoSummary.summarize(r, S.values);
-    const ck = SL.check(allSt(), r, rows, S.values);
+    const rows = EchoSummary.summarize(r, r.values);
+    const ck = SL.check(allSt(), r, rows, r.values);
     S.res = {
       r,
       rows,
@@ -773,7 +800,7 @@
       unread: S.textRead ? RT.unread(S.textRead, allSt().concat(S.noneSpans || [], S.doneSpans || [], S.U.none)) : []
     };
     S.res.ch = S.base != null && S.textRead ? CO.changes(S.base, S.textRead) : { sections: [], marks: [], removed: [], n: 0 };
-    if (PX) PX.recomputed(ck);
+    if (PX) PX.recomputed();
     render();
   }
   // the built-in reader (calc/reader2/) reads the report text in the browser; sentences it can't read are listed as not read
@@ -831,14 +858,30 @@
       return;
     }
     if (fits(meas.value) == null || fits(text.value) == null) return;
+    followed('unseen');
     if (tidy(meas.value) !== meas.value) meas.value = tidy(meas.value);
     if (tidy(text.value) !== text.value) text.value = tidy(text.value);
+    followed('page');
     const t = text.value;
     unpasted(); // the check is running: the Paste button goes back to how it was (Atul, Dec 16)
     $('#slGo').disabled = true;
     $('#slMsg').innerHTML = '<div class="wait">Reading the report…</div>';
     try {
-      await readMeas(meas.value);
+      // Atul (Dec 24): the measurements box is as it was at the last check: what the reader did to the measurements (edits,
+      // matches) stays, and a line says so. Any change in the box reads it again and starts clean. So does another report put over
+      // the last one, also with the same measurements in the box (Dec 25). Known gap, open for Atul: what the reader accepted, graded,
+      // matched or picked in the last report is still carried over then.
+      const over = box => held.some(h => h.b === box && !h.f.same()),
+        same = S.measRead != null && S.measRead === meas.value && !!S.res,
+        n = S.measRead != null ? Object.keys(S.edits || {}).length : 0;
+      if (same && !over(text) && !over(meas)) {
+        S.edit = false;
+        S.pending = {};
+        S.kept = n;
+      } else {
+        await readMeas(meas.value);
+        if (n) S.lost = { n, why: same ? 'most of the report was replaced' : 'the measurements box has changed' };
+      }
       S.measRead = meas.value;
       S.staleMeas = false;
       if (t.trim() && t !== S.textRead) {
@@ -858,6 +901,7 @@
       }
       if (S.base == null && t.trim()) S.base = t;
       S.stale = false;
+      hold();
       if (PX) PX.reset();
       S.spop = null;
       S.sedit = false;
@@ -885,6 +929,7 @@
     if (S.spop) S.spop = spMove(S.spop, old, nt);
     text.value = nt;
     S.textRead = nt;
+    hold();
     S.noneSpans = L.noneSpans;
     S.doneSpans = L.doneSpans;
     S.statements = L.lv.statements.slice().sort((a, b) => a.start - b.start);
@@ -1766,31 +1811,44 @@
     return (
       (S.staleMeas ? staleBox() : '') +
       `<div class="vrow">${cell('Heart rate', hr, 'bpm')}${cell('Blood pressure', bp, 'mmHg')}${bsaCell}</div>` +
+      refusedLine(r) +
       (S.src.rhythm_af === 'report text'
         ? '<div class="vaf"><b>Rhythm: atrial fibrillation</b> (from the report text). The calculator was set to atrial fibrillation: the diastolic grading chart is not applied.</div>'
         : '') +
-      DDX.filter(([id]) => id !== 'rhythm_af' && S.src[id] === 'report text')
+      // a treated mitral valve has one line below, for its grading and the diastolic chart together
+      DDX.filter(([id]) => id !== 'rhythm_af' && S.src[id] === 'report text' && !(id === 'dd_x_mvi' && S.src.x_pmv === 'report text'))
         .map(
           ([id, name]) =>
             `<div class="vaf"><b>${esc(name)}</b> (from the report text${S.ddxQ && S.ddxQ[id] ? `: \u201c${esc(S.ddxQ[id])}\u201d` : ''}). The ASE 2025 diastolic algorithm is not applied. <button type="button" class="linkbtn" data-ddx="${id}">Not the case</button></div>`
         )
         .join('') +
-      PROSX.filter(([id]) => S.src[id] === 'report text')
+      TREATED.filter(([id]) => S.src[id] === 'report text')
         .map(
-          ([id, name, les]) =>
-            `<div class="vaf"><b>${esc(name)}</b> (from the report text${S.ddxQ && S.ddxQ[id] ? `: \u201c${esc(S.ddxQ[id])}\u201d` : ''}). The native-valve ${les} table is not applied (EchoGuide\u2019s own rule). <button type="button" class="linkbtn" data-ddx="${id}">Not the case</button></div>`
+          ([id, valve]) =>
+            `<div class="vaf"><b>${S.values[id] === 2 ? 'Repaired' : 'Replaced'} ${valve} valve</b> (from the report text${S.ddxQ && S.ddxQ[id] ? `: \u201c${esc(S.ddxQ[id])}\u201d` : ''}). This valve is not graded for now (EchoGuide\u2019s own rule)${id === 'x_pmv' && S.values.dd_x_mvi === 1 ? ', and the ASE 2025 diastolic algorithm is not applied' : ''}. <button type="button" class="linkbtn" data-ddx="${id}">Not the case</button></div>`
         )
         .join('')
     );
   }
+  // Atul (Dec 25; EchoGuide's own rule, C46): every value outside its believable range is named once, above the results
+  function refusedLine(r) {
+    const n = r.refused.length;
+    return n
+      ? `<div class="vaf vchk" role="status"><b>Check ${n === 1 ? 'this measurement' : 'these measurements'}:</b> ${r.refused
+          .map(x => esc(mmText(`${x.name}${x.calc ? ', calculated' : ''} (believable range ${x.range})`)))
+          .join('; ')}. EchoGuide does not use ${n === 1 ? 'it' : 'them'} (its own rule).</div>`
+      : '';
+  }
+  // an entered value that was refused: its own row can be edited, a row calculated in its place can't
+  const wasRefused = (r, id) => r.refused.some(x => x.id === id && !x.calc);
   function simple() {
     const { r, rows } = S.res;
-    if (!Object.keys(S.values).length) return '<div class="unreadbox">No measurements were read.</div>';
-    return `<div class="cres">${vitals(r)}${flags()}<div class="csimple">${rows
+    if (!Object.keys(S.values).length) return `${keptNote()}<div class="unreadbox">No measurements were read.</div>`;
+    return `<div class="cres">${vitals(r)}${keptNote()}${flags()}<div class="csimple">${rows
       .map(x => {
         const t = TW[x.tone] || 'warn',
           g = r.groups.find(gg => gg.key === x.group);
-        return `<div class="srow s-${t}"><div class="sl">${esc(x.label)}</div><div class="sv"><span class="badge2 b-${t}">${esc(x.word)}</span>${x.detail ? `<span class="sd">${esc(mmText(x.detail))}</span>` : ''}</div>${g ? `<button type="button" class="sgo" data-goto="${x.group}">Details</button>` : '<span></span>'}</div>`;
+        return `<div class="srow s-${t}"><div class="sl">${esc(x.label)}</div><div class="sv"><span class="badge2 b-${t}">${esc(x.word)}</span>${x.detail ? `<span class="sd">${esc(mmText(x.detail))}</span>` : ''}${x.note ? `<span class="sd syn">${esc(mmText(x.note))}</span>` : ''}</div>${g ? `<button type="button" class="sgo" data-goto="${x.group}">Details</button>` : '<span></span>'}</div>`;
       })
       .join('')}</div>
       <p class="snote">Each line comes from the graded results in the detailed analysis. Sizes use volume/BSA where available, otherwise a linear dimension.</p></div>`;
@@ -1819,11 +1877,11 @@
               : '';
       return `<label class="ddxc${on ? ' on' : ''}"><input type="checkbox" data-ddx="${id}"${on ? ' checked' : ''}${meas ? ' disabled' : ''}> ${esc(name)}${from ? ` <small>(${from})</small>` : ''}</label>`;
     };
-    return `<div class="ddx"><div class="ddxh">The ASE 2025 diastolic algorithm (Figure 3) is not applied in:</div><div class="ddxl">${DDX.map(chip).join('')}</div><div class="ddxn">Tick a condition only when the report or the patient\u2019s history states it. EchoGuide doesn\u2019t infer one from a single number, except a mitral valve area in the moderate or severe column and prosthetic mitral valve measurements.</div></div>`;
+    return `<div class="ddx"><div class="ddxh">The ASE 2025 diastolic algorithm (Figure 3) is not applied in:</div><div class="ddxl">${DDX.map(chip).join('')}</div><div class="ddxn">Tick a condition only when the report or the patient\u2019s history states it. EchoGuide doesn\u2019t infer one from a single number, except a mitral valve area of 1.5 cm² or less, a mitral pressure half-time of 150 ms or more, and prosthetic mitral valve measurements.</div></div>`;
   }
   function detailed() {
     const { r } = S.res;
-    if (!Object.keys(S.values).length) return '<div class="unreadbox">No measurements were read.</div>';
+    if (!Object.keys(S.values).length) return `${keptNote()}<div class="unreadbox">No measurements were read.</div>`;
     const info = S.measInfo
       ? `${S.measInfo.read ? `${S.measInfo.read} values read from the report export` : ''}${S.measInfo.typed ? `${S.measInfo.read ? ', ' : ''}${S.measInfo.typed} from typed lines` : ''}${S.measInfo.aside ? `, ${S.measInfo.aside} not used (duplicates, stress data or another method of the same measurement)` : ''}${S.measInfo.unknown ? `, ${S.measInfo.unknown} export codes not known yet` : ''}.`
       : '';
@@ -1839,15 +1897,17 @@
         if (DS && DS.replaces(it.id)) continue;
         const warnMsg = WARN[it.status] ? it.message : '';
         const meta = [it.normal, warnMsg, it.status === 'info' && it.message ? it.message : ''].filter(Boolean);
+        const eid = it.input || it.id,
+          own = !(it.derived && wasRefused(r, eid)); // false: calculated in place of a refused value, whose own row is below
         const ck = g.key + ':' + it.id,
           chg = S.changed && S.changed[ck],
-          ed = S.edits[it.id];
-        const editable = S.edit && byId[it.id] && it.id in S.values && !it.word;
+          ed = own && S.edits[eid];
+        const editable = own && S.edit && byId[eid] && eid in S.values && !it.word;
         const dv = dispVal(it),
           mmb = toMM(it),
-          boxV = it.id in S.pending ? S.pending[it.id] : mmb ? x10(String(S.values[it.id])) : S.values[it.id];
+          boxV = eid in S.pending ? S.pending[eid] : mmb ? x10(String(S.values[eid])) : S.values[eid];
         const val = editable
-          ? `<span class="val"><input class="ein" data-eid="${it.id}" data-mm="${mmb ? 1 : ''}" inputmode="decimal" aria-label="${esc(it.label)}" value="${esc(String(boxV))}"> ${dv.unit ? `<small>${esc(dv.unit)}</small>` : ''}</span>`
+          ? `<span class="val"><input class="ein" data-eid="${eid}" data-mm="${mmb ? 1 : ''}" inputmode="decimal" aria-label="${esc(it.label)}" value="${esc(String(boxV))}"> ${dv.unit ? `<small>${esc(dv.unit)}</small>` : ''}</span>`
           : `<span class="val">${it.word && !it.showVal ? '' : esc(dv.shown)}${dv.unit && (!it.word || it.showVal) ? ` <small>${esc(dv.unit)}</small>` : ''}</span>`;
         const marks =
           (ed
@@ -1879,7 +1939,7 @@
     }
     const jump = `<nav class="djump" aria-label="Jump to a section">${secs.map(([id, name]) => `<button type="button" data-djump="${id}">${esc(name)}</button>`).join('')}</nav>`;
     raviShown = 0;
-    return `<div class="cres dres">${vitals(r)}${flags()}${notes}${matchBox()}${editBar(info)}${jump}<div class="dcols">${secs.map(([id, name, gs]) => `<section class="dsec" id="ds-${id}"><h3 class="dsh">${esc(name)}</h3>${gs.map(one).join('')}</section>`).join('')}</div></div>`;
+    return `<div class="cres dres">${vitals(r)}${keptNote()}${flags()}${notes}${matchBox()}${editBar(info)}${jump}<div class="dcols">${secs.map(([id, name, gs]) => `<section class="dsec" id="ds-${id}"><h3 class="dsh">${esc(name)}</h3>${gs.map(one).join('')}</section>`).join('')}</div></div>`;
   }
   /* ---------- calculated values that don't match their measurements (Atul, Dec 7, 2026; both pages) ----------
      After a report is brought in, calc/recalc-check.js recalculates each printed calculated value from the report's own
@@ -1902,7 +1962,7 @@
     }
     // only values as the report gave them (an edited value or one recalculated after an edit isn't checked again)
     const V = {};
-    for (const [id, v] of Object.entries(S.values)) if (S.src[id] !== 'edited') V[id] = v;
+    for (const [id, v] of Object.entries(S.values)) if (S.src[id] !== 'edited' && !(S.res && wasRefused(S.res.r, id))) V[id] = v;
     return RC.check(V, S.rcHalf || {}, {
       methods,
       mvaByPht: S.src.mva === 'export 958',
@@ -2001,6 +2061,15 @@
     svi: ['sv', 'lvot_d', 'lvot_vti', 'bsa', 'height', 'weight'],
     rv_basal_i: ['rv_basal', 'bsa', 'height', 'weight']
   };
+  // Atul (Dec 24): after Check again with the same measurements box; and (Dec 25) when edits were not kept, and why
+  function keptNote() {
+    const n = S.kept;
+    if (S.lost)
+      return `<div class="enote" role="status">Your ${S.lost.n === 1 ? 'edited measurement was' : `${S.lost.n} edited measurements were`} not kept, because ${S.lost.why}.</div>`;
+    return n && Object.keys(S.edits).length
+      ? `<div class="enote" role="status">Your ${n === 1 ? 'edited measurement was' : `${n} edited measurements were`} kept, because the measurements box has not changed. <button type="button" class="linkbtn" data-ereset>Reset to the report</button></div>`
+      : '';
+  }
   function editBar(info) {
     // one line with the 'values read' note (Atul, Nov 26)
     const n = Object.keys(S.edits).length,
@@ -2041,40 +2110,62 @@
     // changes: { id: number }; drop: printed ids the new value replaces
     if (!S.orig) S.orig = { values: Object.assign({}, S.values), src: Object.assign({}, S.src), snap: snap(S.res.r) };
     const before = S.orig.snap; // changes are always shown against the report
-    const edited = new Set();
+    // Atul (Dec 24): the printed values set aside for the earlier edits come back first, and are then set aside again for the edits
+    // that remain. So taking an edit back also brings back every printed value it had replaced.
+    for (const [id, a] of Object.entries(S.asideEdit || {}))
+      if (!(id in S.values)) {
+        S.values[id] = a.value;
+        S.src[id] = a.src;
+      }
+    S.asideEdit = {};
+    S.kept = 0;
+    S.lost = null;
+    const aside = id => {
+      S.asideEdit[id] = { value: S.values[id], src: S.src[id] };
+      delete S.values[id];
+    };
+    for (const id of drop || [])
+      if (S.edits[id] && !(id in changes)) {
+        // an earlier edit of a value that this one replaces
+        if (id in S.orig.values) {
+          S.values[id] = S.orig.values[id];
+          S.src[id] = S.orig.src[id];
+        } else delete S.values[id];
+        delete S.edits[id];
+      }
     for (const [id, v] of Object.entries(changes)) {
-      const from = id in S.values ? S.values[id] : '–';
-      if (from === v) continue;
+      const old = S.edits[id],
+        from = old ? old.from : id in S.values ? S.values[id] : '–';
+      if (!old && from === v) continue;
       S.values[id] = v;
       S.src[id] = 'edited';
-      edited.add(id);
-      if (S.orig.values[id] === v) {
+      S.edits[id] = { from, to: v, how: (how && how[id]) || (old || {}).how || '', drop: drop || (old || {}).drop || [] };
+    }
+    // a value put back to the report's own is no longer an edit, unless it is kept against another edit it is calculated from
+    for (const [id, e] of Object.entries(S.edits)) {
+      if (S.orig.values[id] !== e.to) continue;
+      if ((DEPS[id] || []).some(d => d in S.edits && S.orig.values[d] !== S.edits[d].to)) e.how = 'kept as in the report';
+      else {
         S.src[id] = S.orig.src[id];
         delete S.edits[id];
-        continue;
       }
-      S.edits[id] = {
-        from: (S.edits[id] || {}).from !== undefined ? S.edits[id].from : from,
-        to: v,
-        how: (how && how[id]) || (S.edits[id] || {}).how || ''
-      };
     }
-    for (const id of drop || [])
-      if (id in S.values && !(id in changes)) {
-        delete S.values[id];
-        edited.add(id);
-        S.asideEdit = (S.asideEdit || []).concat(id);
-      }
+    const edited = new Set(Object.keys(S.edits));
+    for (const e of Object.values(S.edits))
+      for (const id of e.drop)
+        if (id in S.values && !(id in S.edits)) {
+          aside(id);
+          edited.add(id);
+        }
     // set aside printed values calculated from an edited measurement, repeatedly (BSA → indexed values)
     let more = true;
     while (more) {
       more = false;
       for (const [id, deps] of Object.entries(DEPS))
         if (id in S.values && S.src[id] !== 'edited' && deps.some(d => edited.has(d))) {
-          delete S.values[id];
+          aside(id);
           edited.add(id);
           more = true;
-          S.asideEdit = (S.asideEdit || []).concat(id);
         }
     }
     S.edit = false;
@@ -2093,13 +2184,17 @@
         t = el.value.trim();
       if (t === '') return;
       const v = Number(t.replace(',', '.')) / (el.dataset.mm ? 10 : 1),
-        pl = (byId[id] || {}).plaus;
-      if (!isFinite(v) || (pl && (v < pl[0] || v > pl[1]))) {
-        bad.push(`${(byId[id] || {}).label || id} (${t})`);
+        inp = byId[id] || {},
+        pl = inp.plaus;
+      if (v === S.values[id]) return; // not changed: the report's own value stays, also one that was refused
+      // the believable range where there is one (Atul, Dec 25), else the reader's usual range
+      const lim = !!EchoEngine.LIMITS[id];
+      if (!isFinite(v) || (lim ? EchoEngine.outside(id, v) : pl && (v < pl[0] || v > pl[1]))) {
+        bad.push(`${inp.label || id} (${t}${lim ? `; believable range ${mmText(EchoEngine.believable(id, inp.unit))}` : ''})`);
         el.classList.add('ebad');
         return;
       }
-      if (v !== S.values[id]) ch[id] = v;
+      ch[id] = v;
     });
     if (bad.length) {
       msg('Check these values: ' + esc(bad.join(', ')) + '.', true);
@@ -2226,7 +2321,7 @@
       if (S.values.e_avg) return S.values.e_avg;
       return S.values.e_sept && S.values.e_lat ? Math.round(((S.values.e_sept + S.values.e_lat) / 2) * 100) / 100 : null;
     }
-    return from in S.values ? S.values[from] : null;
+    return from in S.values && !(S.res && wasRefused(S.res.r, from)) ? S.values[from] : null;
   }
   const ocSrc = from =>
     from === 'bsa'
@@ -2283,6 +2378,8 @@
     S.src = S.orig.src;
     S.orig = null;
     S.edits = {};
+    S.asideEdit = {};
+    S.kept = 0;
     S.changed = null;
     S.edit = false;
     S.pending = {};
@@ -2590,9 +2687,23 @@
     const gt = e.target.closest('[data-goto]');
     const ddx = e.target.closest('[data-ddx]');
     if (ddx) {
-      const id = ddx.dataset.ddx;
-      S.values[id] = S.values[id] === 1 ? 0 : 1;
+      const id = ddx.dataset.ddx,
+        on = S.values[id] > 0 ? 0 : 1;
+      S.values[id] = on;
       S.src[id] = 'you chose';
+      // "mitral repair, replacement or TEER" and a treated mitral valve are one fact: both go, and the text's words count again when ticked
+      if (id === 'x_pmv') {
+        S.values.dd_x_mvi = on;
+        S.src.dd_x_mvi = 'you chose';
+      } else if (id === 'dd_x_mvi') {
+        if (on) {
+          delete S.values.x_pmv;
+          delete S.src.x_pmv;
+        } else {
+          S.values.x_pmv = 0;
+          S.src.x_pmv = 'you chose';
+        }
+      }
       recompute();
       return;
     }

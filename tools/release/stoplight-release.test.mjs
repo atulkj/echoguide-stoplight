@@ -69,6 +69,51 @@ await page.click('#slAse .rc table');
 ok(await page.isVisible('#slAse .rc'), 'a click inside the card leaves it open');
 await page.keyboard.press('Escape');
 ok(!(await page.isVisible('#slAse')), 'Esc closes the card');
+// what the reader did to one report never passes to the next (Dec 25, 2026): an edited measurement stays after Check report is
+// pressed again, and is gone when another report was typed over the last one, with the measurements box as it was
+const lvef = () =>
+  page.evaluate(() => (/LV systolic function[^]{0,60}?(\d+(?:\.\d+)?) ?%/.exec(document.querySelector('#slRes').innerText) || [])[1]);
+const again = async () => {
+  await page
+    .getByRole('button', { name: /Bring in report/ })
+    .first()
+    .click();
+  await page.click('#slGo');
+  await page.waitForSelector('.wsseg');
+};
+const edit21 = async () => {
+  await page.click('.wsseg >> text=Detailed');
+  await page.click('[data-eon]');
+  await page.fill('.ein[data-eid="lvef"]', '21');
+  await page.click('[data-erecalc]');
+};
+const was = await page.click('.wsseg >> text=Simplified').then(lvef);
+await edit21();
+await again();
+ok(was && was !== '21' && (await lvef()) === '21', 'an edited measurement stays when the same report is checked again');
+ok(/edited measurement was kept/.test(await page.textContent('#slRes')), 'and the page says so');
+await page
+  .getByRole('button', { name: /Bring in report/ })
+  .first()
+  .click();
+await page.click('#slText');
+await page.keyboard.press('Control+A');
+await page.keyboard.type('Normal left ventricular size.');
+await again();
+ok((await lvef()) === was, 'an edited measurement does not pass to a report typed over the last one');
+ok(/edited measurement was not kept/.test(await page.textContent('#slRes')), 'and the page says so');
+// dictation software can put the next report over the selected one in one go, and two normal reports read much alike
+await edit21();
+const edited = await page.click('.wsseg >> text=Simplified').then(lvef);
+await page
+  .getByRole('button', { name: /Bring in report/ })
+  .first()
+  .click();
+await page.click('#slText');
+await page.keyboard.press('Control+A');
+await page.keyboard.insertText('Normal left atrial size.');
+await again();
+ok(edited === '21' && (await lvef()) === was, 'nor to one put over it in one go, with much the same words');
 // every figure Stoplight can open has a card
 const cards = await page.evaluate(() => {
   const L = window.EchoLocal.cards;

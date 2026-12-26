@@ -51,4 +51,16 @@ r = read("Rhythm: atrial fibrillation. E 90, e' septal 7"); ok(r.v.rhythm_af ===
 for (const t of ['No atrial fibrillation. EF 55', 'History of AF. EF 55', 'Sinus rhythm. LAVI 30', 'paroxysmal atrial fibrillation, EF 55']) { r = read(t); ok(!('rhythm_af' in r.v), 'AF not set: ' + t); }
 // ChatGPT review (Dec 9): a second, different value of the same measurement is listed, not dropped
 r = read('LVEF 60%\nLVEF 25%\nLVEF 60%'); ok(r.v.lvef === 60 && r.unknown.length === 1 && r.unknown[0].n === 25 && /second value; 60 is used/.test(r.unknown[0].label), 'second LVEF listed ' + JSON.stringify(r));
+// a word beside the name that changes the meaning (Atul, Dec 24): the line is listed to match, never read as the name inside it
+for (const t of ['RV EDV 3D 140', 'LVEDV 2ch 159', 'Aortic valve area index 0.5', 'LVOT peak gradient 4', 'LVOT TVI 20', 'Stress LVEF 70', 'Prior LVEF 40%', 'LVEF was 40% previously',
+  'LVEF 70% at peak stress', 'RV ejection fraction 45', 'LA ejection fraction 50', 'E wave deceleration time 200', 'TR max gradient 30', 'AR PISA radius 0.6', 'LA volume A4C 60', 'E/A with Valsalva 0.8',
+  'Prosthetic AV mean gradient 20', 'Interatrial septum 12', 'Aortic root z-score 2.1', 'RAP estimated from IVC 8', 'SV by LVOT VTI 60', 'LV diastolic volume indexed 60']) {
+  r = read(t); ok(!r.values.length && r.unknown.length === 1, 'listed, not guessed: ' + t + ' ' + JSON.stringify(r));
+}
+r = read('Prior LVEF 40%\nLVEF 60%'); ok(r.v.lvef === 60 && r.unknown.length === 1 && r.unknown[0].label === 'Prior LVEF' && !r.unknown[0].dup, 'a prior LVEF never replaces the current one ' + JSON.stringify(r));
+// the same words as part of the name, or beside a name they do not change
+for (const [t, id, x] of [['AVA index 0.5', 'avai', 0.5], ['LV mass index 95', 'lvmass_lin_i', 95], ['LAVI indexed to BSA 30', 'lavi', 30], ['Stroke volume index (LVOT) 35', 'svi', 35], ['LVEDV biplane 159', 'lvedv', 159],
+  ['LVEF 4ch 55', 'lvef', 55], ['Resting LVEF 60%', 'lvef', 60], ['LA volume (area-length) 60', 'lav', 60], ['Aortic root (sinuses of Valsalva) 38 mm', 'ao_sinus', 3.8], ['AV area by VTI 0.9 cm2', 'ava', 0.9],
+  ['MVA (PHT) 1.5', 'mva', 1.5], ['RV basal diameter A4C 40 mm', 'rv_basal', 4], ['RA volume 4ch 40', 'rav', 40], ['TAPSE (RV) 20 mm', 'tapse', 2], ['MR PISA radius 0.8', 'pisa_r', 0.8],
+  ['IVC 1.8 cm, collapse with a RAP of 8 mmHg', 'rap', 8]]) { r = read(t); ok(r.v[id] === x, 'still read: ' + t + ' ' + JSON.stringify(r)); }
 console.log(bad ? `${bad} of ${n} free-text checks FAILED` : `all ${n} free-text checks pass`); if (bad) process.exit(1);

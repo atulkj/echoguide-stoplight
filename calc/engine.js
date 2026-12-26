@@ -35,6 +35,126 @@
     return s.includes('.') ? s.split('.')[1].length : 0;
   };
 
+  /* The lowest and highest believable value of each measurement that can decide a result (Atul, Dec 25, 2026: "Yes, use these limits";
+     EchoGuide's own rule, C46: no ASE document prints any). They lie far outside what is seen in patients, so that only a typing mistake
+     or a wrong unit is refused. In the code's units (lengths in cm). A lowest value of 0 means "above 0"; only an RA pressure can be 0.
+     A value outside is not used for anything: it is listed as "Not graded: check the measurement", and the next measurement decides. */
+  const LIMITS = {
+    lvef: [1, 100],
+    lvidd: [2, 12],
+    lvidd_i: [1, 8],
+    lvedv: [10, 1000],
+    lvedv_i: [5, 500],
+    ivsd: [0.3, 7],
+    lvpwd: [0.3, 7],
+    lvmass_lin_i: [0, 700],
+    rwt: [0, 5],
+    lavi: [5, 500],
+    ravi_disks: [0, 500],
+    ravi_al: [0, 500],
+    ra_area: [0, 150],
+    ra_minor: [1, 15],
+    ra_major: [1, 15],
+    rv_3d_edv_i: [0, 500],
+    rv_basal: [1, 12],
+    rv_basal_i: [0.5, 8],
+    rv_mid: [1, 12],
+    pa: [1, 12],
+    tapse: [0.3, 7],
+    rv_s: [1, 40],
+    rv_fac: [1, 100],
+    rv_3d_ef: [1, 100],
+    rv_fws: [1, 100],
+    trv: [0, 8],
+    rvsp: [0, 200],
+    rap: [0, 50],
+    ivc: [0.3, 7],
+    ao_sinus: [1, 15],
+    ao_asc: [1, 15],
+    svi: [0, 200],
+    e_sept: [1, 40],
+    e_lat: [1, 40],
+    e_avg: [1, 40],
+    ee_sept: [0, 100],
+    ee_lat: [0, 100],
+    ee_avg: [0, 100],
+    mv_ea: [0, 20],
+    lars: [1, 100],
+    pv_sd: [0, 20],
+    av_vmax: [0, 8],
+    av_meangrad: [0, 200],
+    ava: [0, 15],
+    avai: [0, 10],
+    av_vr: [0, 3],
+    mva: [0, 15],
+    ms_meangrad: [0, 60],
+    mv_pht: [10, 1000],
+    ts_area: [0, 15],
+    ts_meangrad: [0, 60],
+    ts_pht: [10, 1000],
+    ts_vti: [0, 300],
+    ar_eroa: [0, 5],
+    ar_rvol: [0, 500],
+    ar_rf: [1, 100],
+    mr_eroa: [0, 5],
+    mr_rvol: [0, 500],
+    mr_rf: [1, 100],
+    tr_eroa: [0, 5],
+    tr_rvol: [0, 500],
+    pr_rf: [1, 100]
+  };
+  const CHECK = 'Not graded: check the measurement';
+  // a strain is printed with or without its minus sign; on a velocity the sign only says which way the blood or the wall moves
+  const STRAIN = ['rv_fws', 'lars'];
+  const VELOCITY = [
+    'av_vmax',
+    'trv',
+    'lvot_vmax',
+    'mr_vmax',
+    'mv_e',
+    'mv_a',
+    'e_sept',
+    'e_lat',
+    'e_avg',
+    'rv_s',
+    'tv_e',
+    'alias_v',
+    'tr_alias_v',
+    'pmr_alias_v',
+    'pav_vmax',
+    'pmv_vmax',
+    'ptv_vmax'
+  ];
+  const aboveZero = id => LIMITS[id][0] === 0 && id !== 'rap';
+  function outside(id, v) {
+    if (!LIMITS[id] || typeof v !== 'number') return false;
+    const [lo, hi] = LIMITS[id],
+      x = STRAIN.includes(id) || VELOCITY.includes(id) ? Math.abs(v) : v;
+    return (aboveZero(id) ? !(x > 0) : x < lo - 1e-9) || x > hi + 1e-9;
+  }
+  const believable = (id, unit) => {
+    const [lo, hi] = LIMITS[id],
+      u = !unit ? '' : unit === '%' ? '%' : ' ' + unit;
+    return aboveZero(id) ? `above 0, up to ${hi}${u}` : `${lo}–${hi}${u}`;
+  };
+  // where a measurement without a typed table row is listed (a valve's own measurements: with that valve, calc/valves.js)
+  const LISTED_IN = {
+    ivc: 'ivc',
+    svi: 'flow',
+    rwt: 'lvgeo',
+    ao_sinus: 'aorta',
+    ao_asc: 'aorta',
+    e_sept: 'dia',
+    e_lat: 'dia',
+    e_avg: 'dia',
+    ee_sept: 'dia',
+    ee_lat: 'dia',
+    ee_avg: 'dia',
+    mv_ea: 'dia',
+    lars: 'dia',
+    pv_sd: 'dia'
+  };
+
   // ASE 2025 diastolic recommendations, Figure 3 legend: conditions where the sinus-rhythm algorithm is not applied (Atul, Dec 10)
   const DD_EXCL = [
     ['rhythm_af', 'atrial fibrillation'],
@@ -63,11 +183,18 @@
     const eS = has('e_sept') ? V.e_sept : null,
       eL = has('e_lat') ? V.e_lat : null;
     const eA = has('e_avg') ? V.e_avg : eS !== null && eL !== null ? (eS + eL) / 2 : null;
-    const eeS = has('ee_sept') ? V.ee_sept : E !== null && eS ? E / eS : null;
-    const eeL = has('ee_lat') ? V.ee_lat : E !== null && eL ? E / eL : null;
-    const eeA = has('ee_avg') ? V.ee_avg : E !== null && eA ? E / eA : null;
-    // E/A only from a positive A velocity (or a positive printed E/A): an A of 0 made E/A infinite, read as "E/A ≥2" (ChatGPT review, Dec 9)
-    const EA = has('mv_ea') ? (V.mv_ea > 0 ? V.mv_ea : null) : E !== null && has('mv_a') && V.mv_a > 0 ? E / V.mv_a : null;
+    // a calculated ratio outside its believable range is set aside like an entered one (C46)
+    const ratio = (id, a, b, how) => {
+      if (a === null || !b) return null;
+      if (!outside(id, a / b)) return a / b;
+      ctx.refuse(id, a / b, how);
+      return null;
+    };
+    const eeS = has('ee_sept') ? V.ee_sept : ratio('ee_sept', E, eS, `${E} ÷ ${eS}`);
+    const eeL = has('ee_lat') ? V.ee_lat : ratio('ee_lat', E, eL, `${E} ÷ ${eL}`);
+    const eeA = has('ee_avg') ? V.ee_avg : ratio('ee_avg', E, eA, `${E} ÷ ${f(eA, 2)}`);
+    // E/A only from a positive A velocity: an A of 0 made E/A infinite, read as "E/A ≥2" (ChatGPT review, Dec 9)
+    const EA = has('mv_ea') ? V.mv_ea : ratio('mv_ea', E, has('mv_a') ? V.mv_a : null, `${V.mv_e} ÷ ${V.mv_a}`);
     // Atul (Dec 13; EchoGuide's own convention): the chart compares PASP as a whole number, the way the RV table grades RVSP
     // (34.6 mmHg is 35 in both places), like LAVI (Dec 3). Before, the table read "mildly abnormal" and the chart "not increased".
     const trv = has('trv') ? V.trv : null,
@@ -83,14 +210,8 @@
 
     // ratios shown as plain values
     if (EA !== null) add('ea', 'Mitral E/A', r1(EA), '', has('mv_ea') ? 'As entered' : `${V.mv_e} ÷ ${V.mv_a}`);
-    else if ((has('mv_ea') && V.mv_ea <= 0) || (E !== null && has('mv_a') && V.mv_a <= 0))
-      add(
-        'ea',
-        'Mitral E/A',
-        'Not used',
-        '',
-        `${has('mv_ea') ? `E/A ${V.mv_ea}` : `A velocity ${V.mv_a} cm/s`}: E/A can\u2019t be calculated, so it isn\u2019t used. Check the measurement.`
-      );
+    else if (E !== null && has('mv_a') && V.mv_a === 0)
+      add('ea', 'Mitral E/A', 'Not used', '', 'A velocity 0 cm/s: E/A can\u2019t be calculated, so it isn\u2019t used. Check the measurement.');
     if (eA !== null && !has('e_avg')) add('e_avg', 'Average e′', r1(eA), 'cm/s', `(${eS} + ${eL}) ÷ 2`);
     for (const [id, lab, val, src] of [
       ['ee_s', 'E/e′ septal', eeS, 'ee_sept'],
@@ -458,8 +579,9 @@
           `Not available: ${missing.join(', ')}. Only the measurements entered are used; one that isn't entered is left out: it is not counted as abnormal, and not as normal.`
         );
     }
-    if (ctx.laviBad)
-      note.push('LAVI is below 10 mL/m², probably a measurement error, so it is not used in this chart: check the measurement.');
+    // measurements of other groups that feed the chart (the chart's own are listed below it)
+    for (const x of ctx.refused.filter(x => ['lavi', 'trv', 'rvsp'].includes(x.id)))
+      note.push(`${x.name} is outside the believable range (${x.range}), so it is not used in this chart: check the measurement.`);
     if (ctx.sex && ctx.massLinI !== null && ctx.massLinI !== undefined && Math.round(ctx.massLinI) > (ctx.sex === 'F' ? 95 : 115))
       note.push('LV mass index is increased, another finding consistent with diastolic dysfunction (after excluding athletes).');
     note.push(
@@ -494,7 +616,7 @@
     // RV function: it agrees with either, and alone it is dilated without a grade, or not graded when one of the two is normal
     const bnd = it => !!(it && it.status === 'boundary' && it.grades && it.grades.length === 2);
     const ok = it => !!(it && it.status === 'graded' && it.grades && it.grades.length) || bnd(it);
-    const first = ids => ids.map(id => G[id]).find(Boolean);
+    const use = it => (it && it.status !== 'invalid' ? it : null);
     const one = it =>
       !it
         ? { kind: 'na', ids: [] }
@@ -519,6 +641,12 @@
       const all = [vol, lin].concat(rest || []).filter(Boolean);
       return one(lead === 'graded' ? all.find(ok) || all[0] : all[0]);
     };
+    // Atul (Dec 25; EchoGuide's own rule, C36): every RA measurement counts, and they must all give the same grade
+    const every = ids => {
+      const all = ids.map(id => G[id]).filter(Boolean),
+        M = all.filter(ok);
+      return M.length > 1 ? Object.assign(decide(M.map(it => it.grades)), { ids: M.map(it => it.id), both: true }) : one(M[0] || all[0]);
+    };
     const fnSet = it => ((it.status === 'graded' || it.status === 'boundary') && it.grades && it.grades.length ? it.grades : null);
     const P = ['tapse', 'rv_s', 'rv_fac'].map(id => G[id]).filter(Boolean),
       GS = P.filter(fnSet);
@@ -530,18 +658,16 @@
     return {
       // Atul (Dec 13): LVIDd is taken as its BSA index when there is one, like the RV basal diameter ("let's be consistent and use
       // RV index and LV index"); an absolute LVEDV decides only when there is no volume index and no LVIDd
-      // Atul (Dec 16): a measurement set aside as "check the measurement" (LVIDd/BSA below 1.5 cm/m², LVEDV/BSA below 20 mL/m²…)
-      // is not used, so the next one decides ("if we still have LVIDd then we should still grade"); only when every LV size
-      // measurement is set aside does the row show the first of them, not graded
+      // Atul (Dec 16, and Dec 25 for every measurement): one set aside as "check the measurement" is not used, so the next one decides
+      // ("if we still have LVIDd then we should still grade"); only when every one is set aside is the first of them shown, not graded
       lv_size: (() => {
-        const use = it => (it && it.status !== 'invalid' ? it : null);
         const lin = use(G.lvidd_i) || use(G.lvidd);
         const set = [G.lvedv_i, G.lvidd_i, G.lvidd, G.lvedv].filter(it => it && !use(it));
         return pair(use(G.lvedv_i), lin, [lin === G.lvidd_i ? use(G.lvidd) : null, use(G.lvedv)].filter(Boolean).concat(set));
       })(),
-      rv_size: pair(G.rv_3d_edv_i, G.rv_basal_i || G.rv_basal, [G.rv_basal_i && G.rv_basal, G.rv_mid], 'graded'),
+      rv_size: pair(use(G.rv_3d_edv_i), use(G.rv_basal_i) || use(G.rv_basal), [G.rv_basal_i, G.rv_basal, G.rv_mid, G.rv_3d_edv_i], 'graded'),
       rv_fn: rvFn,
-      ra_size: one(first(['ravi_disks', 'ravi_al', 'ra_minor', 'ra_major', 'ra_area'])),
+      ra_size: every(['ravi_disks', 'ravi_al', 'ra_minor', 'ra_major', 'ra_area']),
       la_size: one(G.lavi)
     };
   }
@@ -550,11 +676,37 @@
     const sex = state.sex === 'M' || state.sex === 'F' ? state.sex : null;
     const V = Object.assign({}, state.values || {});
     const has = id => typeof V[id] === 'number' && isFinite(V[id]);
+    for (const id of VELOCITY) if (has(id) && V[id] < 0) V[id] = -V[id]; // −4.2 m/s is 4.2 m/s (Atul, Dec 25)
+    const rows = {};
+    for (const t of REF.tables) for (const r of t.rows) if (r.id) rows[r.id] = Object.assign({ table: t.id }, r);
+    // values outside their believable range (LIMITS): taken out of V, so that nothing below can use them, and listed at the end
+    const refused = [];
+    const refuse = (id, value, how) => {
+      const about = rows[id] || (Array.isArray(INPUTS) ? INPUTS : (INPUTS || {}).inputs || []).find(i => i.id === id) || {},
+        unit = about.unit || '',
+        x = STRAIN.includes(id) ? Math.abs(value) : value,
+        shown = f(x, !how ? dec(x) : Math.abs(x) < 100 ? 2 : 0),
+        label = about.label || id;
+      refused.push({
+        id,
+        value,
+        label,
+        shown,
+        unit,
+        name: `${label} ${shown}${unit ? ' ' + unit : ''}`,
+        range: believable(id, unit),
+        how: how || '',
+        calc: !!how // calculated by EchoGuide, not entered
+      });
+    };
+    for (const id of Object.keys(LIMITS))
+      if (has(id) && outside(id, V[id])) {
+        refuse(id, V[id]);
+        delete V[id];
+      }
     // how a printed value was obtained, e.g. { ava: 'As in the report: continuity equation (VTI)' }; an AVA with none is labelled too
     const methods = Object.assign({}, state.methods || {});
     if (has('ava') && !methods.ava) methods.ava = 'As entered (calculation method not given)';
-    const rows = {};
-    for (const t of REF.tables) for (const r of t.rows) if (r.id) rows[r.id] = Object.assign({ table: t.id }, r);
     const rules = {};
     for (const x of REF.rules) rules[x.id] = x;
     const out = {};
@@ -565,6 +717,7 @@
     // grade a value against a typed reference row
     const PLACED = { graded: 1, boundary: 1, pattern: 1 };
     function graded(id, value, opts = {}) {
+      if (opts.how && outside(id, value)) return refuse(id, value, opts.how); // a calculated value outside its believable range
       const row = rows[id];
       const res = RC.classify(row, sex, value);
       const bands = row.sex ? (sex ? row.bands[sex] : null) : row.bands['*'];
@@ -653,18 +806,7 @@
             'Above the table’s normal range, which the table doesn’t grade. “Hyperdynamic” is EchoGuide’s own word, not an ASE grade; it counts as normal systolic function'
         });
     };
-    // an LVEF above 100% or at 0 or below can't be measured: "check the measurement", not graded (ChatGPT review, Dec 9)
-    const badEf = it =>
-      Object.assign(it, {
-        status: 'invalid',
-        grades: [],
-        message: `Not possible (${it.value > 100 ? 'above 100%' : '0% or below'}): check the measurement.`
-      });
-    if (has('lvef')) {
-      const it = graded('lvef', V.lvef);
-      if (V.lvef > 100 || V.lvef <= 0) badEf(it);
-      else hyper(it);
-    }
+    if (has('lvef')) hyper(graded('lvef', V.lvef));
     if (has('lvedv') && has('lvesv') && V.lvedv > V.lvesv) {
       const ef = ((V.lvedv - V.lvesv) / V.lvedv) * 100;
       if (!has('lvef'))
@@ -700,13 +842,15 @@
           label: 'LV mass/BSA (linear, calculated)',
           how: `${f(massLin, 1)} ÷ ${f(bsa, 2)} = ${f(massLinI, 1)}`
         });
+        if (outside('lvmass_lin_i', massLinI)) massLinI = null;
       } else needBsa('LV mass');
     }
     if (has('lvmass_2d')) graded('lvmass_2d', V.lvmass_2d);
     if (has('lvmass_2d_i')) graded('lvmass_2d_i', V.lvmass_2d_i);
     else idx('lvmass_2d', 'LV mass (2D)', 'lvmass_2d_i', 'LV mass/BSA (2D)');
-    if (has('rwt') || (has('lvpwd') && has('lvidd'))) {
-      const rwt = has('rwt') ? V.rwt : (2 * V.lvpwd) / V.lvidd;
+    const rwt = has('rwt') ? V.rwt : has('lvpwd') && has('lvidd') ? (2 * V.lvpwd) / V.lvidd : null;
+    if (rwt !== null && outside('rwt', rwt)) refuse('rwt', rwt, `2 × ${V.lvpwd} ÷ ${V.lvidd} = ${f(rwt, 3)}`);
+    else if (rwt !== null) {
       const inc = r2(rwt, 2) > 0.42;
       out.lvgeo.push({
         id: 'rwt',
@@ -746,27 +890,17 @@
     // ---------- LA / RA ----------
     if (has('lavi')) graded('lavi', V.lavi);
     else idx('lav', 'LA volume', 'lavi', 'Maximum LA volume/BSA');
-    // Atul (Nov 26): a small LA isn't a finding, so the table's lower limit (16) isn't applied: below it is normal, and below
-    // 10 mL/m² is flagged as a probable measurement error instead of graded
-    {
-      const la = out.la.find(i => i.id === 'lavi');
-      if (la && la.status === 'below') {
-        if (la.value < 10)
-          Object.assign(la, { status: 'invalid', grades: [], message: 'Unusually low (below 10 mL/m²): check the measurement.' });
-        else
-          Object.assign(la, {
-            status: 'graded',
-            grades: ['normal'],
-            message: 'Normal',
-            how: (la.how ? la.how + '. ' : '') + 'Below the table’s normal range (16–34); EchoGuide treats a small LA as normal'
-          });
-      }
-    }
+    // Atul (Nov 26): a small LA isn't a finding, so the table's lower limit (16) isn't applied: below it is normal
+    const la = out.la.find(i => i.id === 'lavi');
+    if (la && la.status === 'below')
+      Object.assign(la, {
+        status: 'graded',
+        grades: ['normal'],
+        message: 'Normal',
+        how: (la.how ? la.how + '. ' : '') + 'Below the table’s normal range (16–34); EchoGuide treats a small LA as normal'
+      });
     // Atul (Dec 3): the diastolic chart rounds LAVI to a whole number, as the LA table does (34.4 → 34, not >34; 34.5 → 35)
-    const laviRaw = has('lavi') ? V.lavi : has('lav') && bsa ? V.lav / bsa : null;
-    // Atul (Dec 13): a LAVI flagged as a probable measurement error (below 10 mL/m²) is left out of the diastolic chart, like an A velocity of 0
-    const laviBad = out.la.some(i => i.id === 'lavi' && i.status === 'invalid');
-    const laviVal = laviRaw === null || laviBad ? null : Math.round(laviRaw + 1e-9);
+    const laviVal = la ? Math.round(la.value + 1e-9) : null;
     for (const id of ['ra_major', 'ra_minor', 'ra_area', 'ravi_al', 'ra_3d_esvi', 'ra_3d_edvi']) if (has(id)) graded(id, V[id]);
     if (has('ravi_disks')) graded('ravi_disks', V.ravi_disks);
     else if (has('rav')) {
@@ -847,7 +981,8 @@
         rap = est;
         rapHow = `RAP ${est} estimated from the IVC`;
       }
-    } else if (has('ivc') || has('ivc_collapse')) notes.push('Add both IVC diameter and collapse with sniff to estimate RA pressure.');
+    } else if ((has('ivc') || has('ivc_collapse')) && !refused.some(x => x.id === 'ivc'))
+      notes.push('Add both IVC diameter and collapse with sniff to estimate RA pressure.');
     // Atul (Dec 3): only an RA pressure of 15 mmHg or more is abnormal; 5 or less is normal and anything between is
     // "Intermediate" with no abnormal colour (EchoGuide's own wording; the typed table is unchanged)
     if (has('rap')) {
@@ -878,7 +1013,7 @@
         has('tr_pg') ? 'As in the report' : `4 × ${V.trv}² = ${f(g, 1)} mmHg`
       );
       if (!has('rvsp')) {
-        if (rap !== null) paspVal = g + rap;
+        if (rap !== null && !outside('rvsp', g + rap)) paspVal = g + rap;
         if (rap !== null)
           graded('rvsp', g + rap, {
             label: 'RVSP (calculated)',
@@ -1035,9 +1170,13 @@
     // Stroke volume (Atul, Nov 24): EchoGuide doesn't calculate stroke volume (nor cardiac output, cardiac index or Qp/Qs, which
     // depend on it). The report's SV and SVi are shown as printed (SVi = SV ÷ BSA when only SV is printed). An SVi (or, without BSA,
     // an SV) below the WASE Doppler lower limit of normal for the sex and age group is flagged (rule wase_sv_lln; no upper limit).
+    let svi = has('svi') ? V.svi : has('sv') && bsa ? V.sv / bsa : null;
+    if (svi !== null && outside('svi', svi)) {
+      refuse('svi', svi, `SV ${V.sv} (as in the report) ÷ BSA ${f(bsa, 2)}`);
+      svi = null;
+    }
     if (has('sv') || has('svi')) {
-      const W = rules.wase_sv_lln,
-        svi = has('svi') ? V.svi : bsa ? V.sv / bsa : null;
+      const W = rules.wase_sv_lln;
       const band = has('age') ? (V.age < 18 ? -1 : V.age <= W.age_bands[0] ? 0 : V.age <= W.age_bands[1] ? 1 : 2) : null;
       const lim = tbl =>
         band === -1
@@ -1089,6 +1228,17 @@
 
     // ---------- Aortic valve ----------
     const calc = {}; // calculated values the valve tables can grade: id -> { v, how, item }
+    // one outside its believable range is set aside, and nothing is calculated from it (item: its own line, listed with the valve instead)
+    const hidden = new Set();
+    const setCalc = (id, o) => {
+      if (!outside(id, o.v)) {
+        calc[id] = o;
+        return true;
+      }
+      refuse(id, o.v, o.how);
+      hidden.add(o.item);
+      return false;
+    };
     if (has('av_pg')) plain('av', 'av_pg', 'AV peak gradient', V.av_pg, 'mmHg', 0, 'As in the report');
     else if (has('av_vmax'))
       plain('av', 'av_pg', 'AV peak gradient', 4 * V.av_vmax * V.av_vmax, 'mmHg', 0, `4 × ${V.av_vmax}² (simplified Bernoulli)`);
@@ -1100,36 +1250,36 @@
     if (!printedAva && lvotA && has('lvot_vti') && has('av_vti')) {
       const ava = (lvotA * V.lvot_vti) / V.av_vti;
       plain('av', 'ava_vti', 'AVA (continuity, VTI)', ava, 'cm²', 2, `${f(lvotA, 2)} cm² × ${V.lvot_vti} ÷ ${V.av_vti}`);
-      calc.ava = {
+      const ok = setCalc('ava', {
         v: ava,
         how: `Calculated by EchoGuide, continuity equation (VTI): LVOT area ${f(lvotA, 2)} cm² × LVOT VTI ${V.lvot_vti} ÷ AV VTI ${V.av_vti} = ${f(ava, 3)} cm²`,
         item: 'ava_vti'
-      };
-      if (bsa) {
+      });
+      if (ok && bsa) {
         plain('av', 'avai', 'AVA index', ava / bsa, 'cm²/m²', 2, `${f(ava, 2)} ÷ ${f(bsa, 2)}`);
-        calc.avai = { v: ava / bsa, how: `${f(ava, 3)} ÷ BSA ${f(bsa, 2)} = ${f(ava / bsa, 3)}`, item: 'avai' };
+        setCalc('avai', { v: ava / bsa, how: `${f(ava, 3)} ÷ BSA ${f(bsa, 2)} = ${f(ava / bsa, 3)}`, item: 'avai' });
       }
     }
     if (!printedAva && lvotA && has('lvot_vmax') && has('av_vmax')) {
       const avaV = (lvotA * V.lvot_vmax) / V.av_vmax;
       plain('av', 'ava_vmax', 'AVA (continuity, Vmax)', avaV, 'cm²', 2, `${f(lvotA, 2)} cm² × ${V.lvot_vmax} ÷ ${V.av_vmax}`);
       if (!calc.ava) {
-        calc.ava = {
+        const ok = setCalc('ava', {
           v: avaV,
           how: `Calculated by EchoGuide, continuity equation (peak velocity, as both VTIs weren't given): LVOT area ${f(lvotA, 2)} cm² × LVOT Vmax ${V.lvot_vmax} ÷ AV Vmax ${V.av_vmax} = ${f(avaV, 3)} cm²`,
           item: 'ava_vmax'
-        };
-        if (bsa) calc.avai = { v: avaV / bsa, how: `${f(avaV, 3)} ÷ BSA ${f(bsa, 2)} = ${f(avaV / bsa, 3)}`, item: 'none' };
+        });
+        if (ok && bsa) setCalc('avai', { v: avaV / bsa, how: `${f(avaV, 3)} ÷ BSA ${f(bsa, 2)} = ${f(avaV / bsa, 3)}`, item: 'none' });
       }
     }
     if (printedAva && bsa && !has('avai'))
-      calc.avai = { v: V.ava / bsa, how: `AVA ${V.ava} ÷ BSA ${f(bsa, 2)} = ${f(V.ava / bsa, 3)}`, item: 'none' };
+      setCalc('avai', { v: V.ava / bsa, how: `AVA ${V.ava} ÷ BSA ${f(bsa, 2)} = ${f(V.ava / bsa, 3)}`, item: 'none' });
     if (has('lvot_vti') && has('av_vti')) {
       plain('av', 'dvi', 'Dimensionless index (VTI)', V.lvot_vti / V.av_vti, '', 2, `${V.lvot_vti} ÷ ${V.av_vti}`);
-      calc.av_vr = { v: V.lvot_vti / V.av_vti, how: `DVI (VTI): ${V.lvot_vti} ÷ ${V.av_vti}`, item: 'dvi' };
+      setCalc('av_vr', { v: V.lvot_vti / V.av_vti, how: `DVI (VTI): ${V.lvot_vti} ÷ ${V.av_vti}`, item: 'dvi' });
     } else if (has('lvot_vmax') && has('av_vmax')) {
       plain('av', 'dvi_v', 'Velocity ratio', V.lvot_vmax / V.av_vmax, '', 2, `${V.lvot_vmax} ÷ ${V.av_vmax}`);
-      calc.av_vr = { v: V.lvot_vmax / V.av_vmax, how: `LVOT/AV peak velocity: ${V.lvot_vmax} ÷ ${V.av_vmax}`, item: 'dvi_v' };
+      setCalc('av_vr', { v: V.lvot_vmax / V.av_vmax, how: `LVOT/AV peak velocity: ${V.lvot_vmax} ÷ ${V.av_vmax}`, item: 'dvi_v' });
     }
     // prosthetic valves
     if (has('lvot_vti') && has('pav_vti'))
@@ -1145,49 +1295,40 @@
     if (has('pmv_eoa') && bsa) calc.pmv_eoai = { v: V.pmv_eoa / bsa, how: `EOA ${V.pmv_eoa} ÷ BSA ${f(bsa, 2)}`, item: 'none' };
 
     // ---------- Mitral ----------
-    if (has('mv_pht')) {
-      plain('ms', 'mva_pht', 'MVA (pressure half-time)', 220 / V.mv_pht, 'cm²', 2, `220 ÷ ${V.mv_pht} ms`);
-      calc.mva = { v: 220 / V.mv_pht, how: `By pressure half-time: 220 ÷ ${V.mv_pht} ms`, item: 'mva_pht' };
-    }
+    // Atul (Dec 25): the pressure half-time counts by itself (calc/valvedata.py, ms); no valve area is worked out from it (220 ÷ half-time)
     if (has('pisa_r') && has('alias_v') && has('mr_vmax')) {
       const eroa = (2 * Math.PI * V.pisa_r * V.pisa_r * V.alias_v) / (V.mr_vmax * 100);
       plain('mr', 'eroa', 'EROA (PISA)', eroa, 'cm²', 2, `2π × ${V.pisa_r}² × ${V.alias_v} cm/s ÷ ${f(V.mr_vmax * 100, 0)} cm/s`);
-      calc.mr_eroa = { v: eroa, how: `PISA: 2π × ${V.pisa_r}² × ${V.alias_v} ÷ ${f(V.mr_vmax * 100, 0)} = ${f(eroa, 3)}`, item: 'eroa' };
-      if (has('mr_vti')) {
+      const ok = setCalc('mr_eroa', {
+        v: eroa,
+        how: `PISA: 2π × ${V.pisa_r}² × ${V.alias_v} ÷ ${f(V.mr_vmax * 100, 0)} = ${f(eroa, 3)}`,
+        item: 'eroa'
+      });
+      if (ok && has('mr_vti')) {
         plain('mr', 'rvol', 'Regurgitant volume', eroa * V.mr_vti, 'mL', 0, `${f(eroa, 3)} cm² × ${V.mr_vti} cm`);
-        calc.mr_rvol = { v: eroa * V.mr_vti, how: `EROA ${f(eroa, 3)} × MR VTI ${V.mr_vti}`, item: 'rvol' };
+        setCalc('mr_rvol', { v: eroa * V.mr_vti, how: `EROA ${f(eroa, 3)} × MR VTI ${V.mr_vti}`, item: 'rvol' });
       }
     } else if (has('pisa_r') || has('alias_v')) notes.push('PISA needs the radius, aliasing velocity and MR peak velocity.');
     // Dec 15, 2026: the report prints the EROA (Cerebrum code 1035) and the MR VTI but no regurgitant volume:
     // RVol = EROA × MR VTI (ASE 2017 native valve regurgitation, PISA method), calculated by EchoGuide and labelled so.
     if (has('mr_eroa') && has('mr_vti') && !has('mr_rvol') && !calc.mr_rvol) {
       plain('mr', 'rvol', 'Regurgitant volume', V.mr_eroa * V.mr_vti, 'mL', 0, `EROA ${V.mr_eroa} cm² × MR VTI ${V.mr_vti} cm`);
-      calc.mr_rvol = {
+      setCalc('mr_rvol', {
         v: V.mr_eroa * V.mr_vti,
         how: `Calculated by EchoGuide: EROA ${V.mr_eroa} cm² (as in the report) × MR VTI ${V.mr_vti} cm`,
         item: 'rvol'
-      };
+      });
     }
 
     // ---------- Diastolic function (ASE 2025 algorithm, typed in refdata.py) ----------
-    const diaNotes = diastolic(V, has, out, rules.diastology_2025, { laviVal, laviBad, paspVal, sex, massLinI }) || [];
+    const diaNotes = diastolic(V, has, out, rules.diastology_2025, { laviVal, paspVal, sex, massLinI, refuse, refused }) || [];
 
     // anything still ungraded that has a typed row
     for (const id of Object.keys(V)) if (rows[id] && !done.has(id) && has(id)) graded(id, V[id]);
 
-    // Atul (Nov 27): a small LV isn't a finding: below the table's normal range is graded normal, unless the value is so low it
-    // is probably a measurement error (then "check the measurement", not graded), as for a small LA
-    for (const [id, lo, u] of [
-      ['lvidd', 3.0, 'cm'],
-      ['lvidd_i', 1.5, 'cm/m²'],
-      ['lvedv', 30, 'mL'],
-      ['lvedv_i', 20, 'mL/m²']
-    ]) {
-      const it = out.lv.find(x => x.id === id);
-      if (!it || it.status !== 'below') continue;
-      if (it.value < lo)
-        Object.assign(it, { status: 'invalid', grades: [], message: `Unusually low (below ${lo} ${u}): check the measurement.` });
-      else
+    // Atul (Nov 27): a small LV isn't a finding: below the table's normal range is graded normal, as for a small LA
+    for (const it of out.lv)
+      if (['lvidd', 'lvidd_i', 'lvedv', 'lvedv_i'].includes(it.id) && it.status === 'below')
         Object.assign(it, {
           status: 'graded',
           grades: ['normal'],
@@ -1195,7 +1336,6 @@
           small: true, // Dec 16: the Simplified row says so beside the value
           how: (it.how ? it.how + '. ' : '') + 'Below the table’s normal range; EchoGuide treats a small LV as normal'
         });
-    }
 
     // Atul (Nov 19): with contrast, LVEDV/BSA uses the contrast cut-offs printed on the LV table (98 men, 83 women): dilated or not, no grade
     if (state.contrast) {
@@ -1224,6 +1364,29 @@
       }
     }
 
+    // the values outside their believable range, each in the group it belongs to; a valve's own are listed by calc/valves.js. When a
+    // calculated value took the place of an entered one, the calculated one keeps the id
+    const refusedItem = (x, id, label) => ({
+      id,
+      label: label || x.label,
+      value: x.value,
+      shown: x.shown,
+      unit: x.unit,
+      status: 'invalid',
+      grades: [],
+      cell: [],
+      message: CHECK,
+      normal: '',
+      how: `${x.how ? x.how + '. ' : ''}The believable range is ${x.range} (EchoGuide’s own rule), so this value is not used.`,
+      derived: x.calc,
+      input: x.id,
+      range: x.range
+    });
+    for (const x of refused) {
+      const list = out[LISTED_IN[x.id] || (rows[x.id] && TABLE_GROUP[rows[x.id].table])];
+      if (list) list.push(refusedItem(x, list.some(i => i.id === x.id) ? x.id + '_out' : x.id));
+    }
+
     // sex-specific rows without sex
     if (!sex && Object.values(out).some(list => list.some(i => i.status === 'needs-sex')))
       notes.unshift('Add sex: these reference ranges differ for men and women.');
@@ -1234,9 +1397,10 @@
     const chambers = chamberResults(G);
     // Atul (Dec 13): when the two size measurements don't give the same grade, Detailed analysis says why (the Simplified row
     // only shows the two values); the rule is EchoGuide's own
-    for (const [k, grp, name, label] of [
-      ['lv_size', 'lv', 'LV', 'LV size (LVEDV/BSA and LVIDd/BSA together)'],
-      ['rv_size', 'rv_size', 'RV', 'RV size (3D EDV/BSA and basal diameter together)']
+    for (const [k, grp, name, label, big] of [
+      ['lv_size', 'lv', 'LV', 'LV size (LVEDV/BSA and LVIDd/BSA together)', 'dilated'],
+      ['rv_size', 'rv_size', 'RV', 'RV size (3D EDV/BSA and basal diameter together)', 'dilated'],
+      ['ra_size', 'ra', 'RA', 'RA size (all RA measurements together)', 'enlarged']
     ]) {
       const c = chambers[k];
       if (!c.both || c.kind === 'grade' || (c.contrast && c.kind === 'abn')) continue;
@@ -1254,30 +1418,48 @@
         message: '',
         normal: '',
         derived: true,
-        warnText: c.kind === 'abn' ? `Dilated ${name} – not graded` : 'Not graded – measurements disagree',
-        how: `${said}: ${c.kind === 'abn' ? 'both dilated, different grades' : 'one normal, one dilated'}. EchoGuide’s own rule (the ASE documents print none): when both are measured they must give the same grade for one ${name} size grade.`
+        warnText: c.kind === 'abn' ? `${big[0].toUpperCase() + big.slice(1)} ${name} – not graded` : 'Not graded – measurements disagree',
+        how: `${said}: ${
+          c.kind === 'abn' ? `${c.ids.length > 2 ? 'all' : 'both'} ${big}, different grades` : c.ids.length > 2 ? `some normal, some ${big}` : `one normal, one ${big}`
+        }. EchoGuide’s own rule (the ASE documents print none): when ${name === 'RA' ? 'more than one is' : 'both are'} measured they must ${name === 'RA' ? 'all ' : ''}give the same grade for one ${name} size grade.`
       });
     }
     const bmi = has('bmi') ? V.bmi : has('height') && has('weight') ? V.weight / Math.pow(V.height / 100, 2) : null;
-    const paspHow = has('rvsp')
-      ? 'PASP/RVSP as entered'
-      : paspVal !== null
-        ? 'PASP = RVSP calculated from TR velocity and RA pressure'
-        : '';
     const eoai = has('pav_eoai') ? V.pav_eoai : calc.pav_eoai ? calc.pav_eoai.v : null;
     const vres = VALVES
-      ? VALVES.evaluate(REF, { V, has, G, chambers, calc, methods, efCat: state.efCat || null, pasp: paspVal, paspHow, bmi, bsa, eoai, sex, inputs: INPUTS || [] })
+      ? VALVES.evaluate(REF, {
+          V,
+          has,
+          G,
+          chambers,
+          calc,
+          methods,
+          efCat: state.efCat || null,
+          bmi,
+          bsa,
+          eoai,
+          svi,
+          sex,
+          prosthetic: !!state.prosthetic,
+          refused,
+          refusedItem,
+          CHECK,
+          inputs: INPUTS || []
+        })
       : { groups: [], used: new Set() };
     for (const k of ['av', 'ms', 'mr'])
       out[k] = out[k].filter(
-        it => !vres.used.has(it.id) && !(vres.groups.some(g => g.key === 'v_as') && ['av_vmax', 'av_mg'].includes(it.id))
+        it =>
+          !vres.used.has(it.id) &&
+          !hidden.has(it.id) &&
+          !(vres.groups.some(g => g.key === 'v_as') && ['av_vmax', 'av_mg'].includes(it.id))
       );
     /* ASE 2025 diastolic recommendations (Nagueh et al., JASE 2025;38:537–569), Figure 3 legend: the sinus-rhythm algorithm is not
        applied in atrial fibrillation, severe primary MR, mitral stenosis of any degree, moderate or severe mitral annular calcification,
        mitral valve repair or replacement or mitral TEER, heart transplant, noncardiac pulmonary hypertension, pericardial constriction
        or an LV assist device (Atul, Dec 10, replacing the Nov 17 MR/MS note and the Nov 29 AF-only rule). An exclusion counts only when
-       it is entered (yes/no inputs, or set from the report text by Stoplight) or the measurements leave no doubt: a mitral valve area in
-       the moderate or severe column (EchoGuide's own reading: the mild column >1.5 cm² includes normal valves), or prosthetic mitral
+       it is entered (yes/no inputs, or set from the report text by Stoplight) or the measurements leave no doubt: a mitral valve area of
+       1.5 cm² or less or a pressure half-time of 150 ms or more (EchoGuide's own reading; Atul, Dec 25), or prosthetic mitral
        valve measurements. Severe MR by measurements doesn't say primary or secondary, so it only adds a note. */
     const ddg = out.dia.find(it => it.id === 'dd_grade');
     if (ddg) {
@@ -1290,17 +1472,17 @@
         const g = grp(k);
         return g ? g.items.filter(i => ids.includes(i.id.split(':')[1]) && i.status === 'graded' && i.grades.length) : [];
       };
-      const sev = g => ['moderate', 'severe'].includes(g);
-      const mvaMS = vals('v_ms', ['mva']).find(i => sev(i.grades[0]));
-      const mgMS = vals('v_ms', ['ms_meangrad']).find(i => sev(i.grades[0]));
+      // Atul (Dec 25): a valve area or half-time in the severe range (calc/valvedata.py, ms)
+      const msSev = vals('v_ms', ['mva', 'mv_pht']).filter(i => i.grades[0] === 'severe');
+      const mgMS = vals('v_ms', ['ms_meangrad'])[0];
       const pmv = ['pmv_vmax', 'pmv_meangrad', 'pmv_vti', 'pmv_vti_ratio', 'pmv_eoa', 'pmv_eoai', 'pmv_pht'].filter(has);
       const ex = [];
       for (const [id, name] of DD_EXCL) if (has(id) && V[id] === 1) ex.push({ id, name, src: 'entered' });
-      if (mvaMS && !ex.some(x => x.id === 'dd_x_ms'))
+      if (msSev.length && !ex.some(x => x.id === 'dd_x_ms'))
         ex.push({
           id: 'dd_x_ms',
           name: 'mitral stenosis',
-          src: `mitral valve area ${mvaMS.shown} cm² (${mvaMS.grades[0]} column of the ASE mitral stenosis table)`
+          src: msSev.map(i => (i.id === 'ms:mva' ? `mitral valve area ${i.shown} cm² (1.5 cm² or less)` : `mitral pressure half-time ${i.shown} ms (150 ms or more)`)).join(', ')
         });
       if (pmv.length && !ex.some(x => x.id === 'dd_x_mvi'))
         ex.push({ id: 'dd_x_mvi', name: 'mitral valve replacement', src: 'prosthetic mitral valve measurements entered' });
@@ -1337,7 +1519,7 @@
           mrSev &&
             `Mitral regurgitation findings entered are in the severe range: the ASE 2025 algorithm isn’t applied in severe primary MR, and the measurements don’t say whether it is primary or secondary.`,
           mgMS &&
-            `The mitral mean gradient (${mgMS.shown} mmHg) is in the ${mgMS.grades[0]} stenosis column but no valve area was entered: the ASE 2025 algorithm isn’t applied in mitral stenosis of any degree.`
+            `The mitral mean gradient (${mgMS.shown} mmHg) is 5 mmHg or more, and no valve area or pressure half-time is in the severe range: the ASE 2025 algorithm isn’t applied in mitral stenosis of any degree.`
         ]
           .filter(Boolean)
           .join(' ');
@@ -1371,10 +1553,11 @@
     );
     const at = base.findIndex(g => ['av', 'ms', 'mr', 'dia'].includes(g.key));
     const groups = at < 0 ? base.concat(vres.groups) : [...base.slice(0, at), ...vres.groups, ...base.slice(at)];
-    return { groups, notes: [...new Set(notes)], bsa, chambers };
+    // values: what the grading used (without the refused values), for everything that reads a measurement beside these results
+    return { groups, notes: [...new Set(notes)], bsa, chambers, values: V, refused };
   }
 
-  const api = { compute, GROUPS, decide, chamberResults };
+  const api = { compute, GROUPS, decide, chamberResults, LIMITS, outside, believable, CHECK };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.EchoEngine = api;
 })(typeof window !== 'undefined' ? window : this);

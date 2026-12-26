@@ -191,10 +191,17 @@
       try {
         const k = ctx(),
           res = root.EchoEngine.compute(
-            { sex: k.sex === 'M' || k.sex === 'F' ? k.sex : undefined, values: { [x.feed]: x.value }, contrast: !!k.contrast },
+            {
+              sex: k.sex === 'M' || k.sex === 'F' ? k.sex : undefined,
+              values: { [x.feed]: x.value },
+              contrast: !!k.contrast,
+              prosthetic: true // Atul (Dec 25): one prosthetic value alone is still looked up in its ASE 2024 table here
+            },
             o.REF,
             o.INPUTS
           );
+        const no = res.refused.find(y => y.id === x.feed);
+        if (no) return { no };
         for (const g of res.groups)
           for (const it of g.items || [])
             if ((it.id === x.feed || it.id.endsWith(':' + x.feed)) && it.status === 'graded' && it.grades && it.grades.length)
@@ -209,11 +216,14 @@
       const tbl = {};
       const rows = r.out
         .map(x => {
-          const q = one(x);
+          const q0 = one(x),
+            q = q0 && !q0.no ? q0 : null;
           if (q && q.g.topic && !tbl[q.g.topic]) tbl[q.g.topic] = q.g.img || q.it.img || 0;
           const gb = q
             ? `<span class="badge2 b-${q.it.grades[0]}" title="This value alone, on the ASE table">${esc(q.it.message || o.LABEL[q.it.grades[0]] || q.it.grades[0])}</span>`
-            : '';
+            : q0
+              ? `<span class="badge2 b-warn" title="${esc(fmt(`Believable range ${q0.no.range} (EchoGuide’s own rule)`))}">Not graded: check the measurements</span>`
+              : '';
           const nm = q && q.it.normal ? `<div class="ochow">${esc(fmt(q.it.normal))}</div>` : '';
           return `<div class="ocr"><div><b>${esc(x.label)}</b> <span class="ocnum">${esc(LEN_OUT[x.unit] ? x10(String(x.value)) : String(x.value))}${x.unit ? ` <small>${esc(LEN_OUT[x.unit] || x.unit)}</small>` : ''}</span>${gb}${o.use && x.feed && o.byId[x.feed] ? '<span class="ocg">graded in the analysis</span>' : ''}</div>${nm}<div class="ochow">${esc(x.how)}</div></div>`;
         })

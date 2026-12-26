@@ -13,12 +13,24 @@
     const SS = window.EchoSummaryStatements,
       res = $('#slRes');
     const TOUCH = !!(window.matchMedia && matchMedia('(pointer:coarse)').matches);
-    Object.assign(S, { approved: false, impression: null, impText: null, impList: null, picking: false, picks: [], confirm: false });
+    Object.assign(S, {
+      approved: false,
+      impression: null,
+      impText: null,
+      impList: null,
+      picking: false,
+      picks: [],
+      confirm: false,
+      apFor: null,
+      unapp: false
+    });
     document.body.dataset.role = 'physician';
 
     function summary() {
       if (S.approved && S.impression && S.picking) return pickView();
       if (S.approved && S.impression) return impressionBox() + changesBox();
+      if (S.unapp && !S.stale)
+        return '<div class="unreadbox"><b>Something changed after you approved the text</b> (a measurement, Male or Female, Contrast, or how a sentence is read), so the approval was cleared. Approve the text again on <button type="button" class="linkbtn" data-tab="stoplight">Findings</button> to rebuild the summary statements.</div>';
       return `<div class="unreadbox">${S.stale ? '<b>The report text has changed.</b> Press Check report again, then approve the text on the Stoplight to rebuild the summary statements.' : 'Approve the text as final on the <button type="button" class="linkbtn" data-tab="stoplight">Stoplight</button> to see the proposed summary statements.'}</div>`;
     }
     function impressionBox() {
@@ -267,9 +279,13 @@
       window.scrollTo(0, y);
       if ($('#slPickT')) $('#slPickT').scrollTop = ps;
     }
+    // what the statements are built from: the approval holds only for these (Atul, Dec 23, 2026: "Clear the approval")
+    const basis = () => JSON.stringify([S.sex, !!S.contrast, S.values, allSt().map(x => [x.d, x.v, x.start, x.q, x.by])]);
     function approve() {
       hit('approve');
       S.approved = true;
+      S.apFor = basis();
+      S.unapp = false;
       S.confirm = false;
       S.impression = SS.impression(allSt(), S.res.ck, S.values, pickedTexts());
       impBuild();
@@ -350,7 +366,16 @@
     /* ---------- hooks used by src/stoplight.js ---------- */
     // a new report, a new check or a text edit drops the approval (all = a new report or Reset: the added findings go too)
     function reset(all) {
-      Object.assign(S, { approved: false, impression: null, impText: null, impList: null, picking: false, confirm: false });
+      Object.assign(S, {
+        approved: false,
+        impression: null,
+        impText: null,
+        impList: null,
+        picking: false,
+        confirm: false,
+        apFor: null,
+        unapp: false
+      });
       if (all) S.picks = [];
     }
     const tab = (b, num) =>
@@ -386,13 +411,19 @@
         ie.setSelectionRange(ie.value.length, ie.value.length);
       }
     }
-    function recomputed(ck) {
-      if (S.approved) S.impression = SS.impression(allSt(), ck, S.values, pickedTexts());
+    // Atul (Dec 23, 2026): a changed measurement, sex or contrast (or a newly matched sentence) clears the approval, as a text edit
+    // does, so no statement keeps an old number. The findings the reader added stay picked. Before, the list kept the old numbers.
+    function recomputed() {
+      if (!S.approved || S.apFor === basis()) return;
+      reset();
+      S.unapp = true;
     }
     // the guided tour: approve (not counted as an Approve) or un-approve the sample for the step it shows
     function guide(approved, picking) {
       if (approved && !S.approved) {
         S.approved = true;
+        S.apFor = basis();
+        S.unapp = false;
         S.confirm = false;
         S.impression = SS.impression(allSt(), S.res.ck, S.values, pickedTexts());
         impBuild();
@@ -508,6 +539,7 @@
     return {
       reset,
       approved: () => !!S.approved,
+      unapproved: () => !!S.unapp && !S.stale,
       tab,
       acts,
       confirmBox,

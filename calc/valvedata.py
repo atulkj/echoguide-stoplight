@@ -4,7 +4,9 @@ Each lesion: per-parameter rows (graded one by one), plus how they are combined:
   method "most"    : "meets most specific criteria", else VC / quantitative (TR, PR flowcharts)
   method "favour"  : no flowchart; summarise which grade the parameters favour
   method "pav"     : prosthetic aortic jet-contour + DVI flowchart (velocity > 3 m/s)
-  method "findings": list of findings; any/how many present (TS, prosthetic TV, prosthetic MR Table 12)
+  method "ms"      : EchoGuide's own limits for mitral stenosis; "Consider …" only, never a definite grade
+  method "findings": list of findings; any/how many present (TS, prosthetic TV, prosthetic MR Table 12); with "lean_one" one finding
+                     alone only reads "Consider …" and findings that disagree get no grade (TS)
 Criteria: {"t": printed text, "id": input, "op": "<"|"<="|">"|">="|"==", "v": value} or {"t", "derived": name} or {"t", "any": [...]}.
 """
 
@@ -123,22 +125,36 @@ VALVES = [
       notes=["Flowchart footnote: clinical experience in quantitation of PR is sparse."],
       issue="“Meets most specific criteria” = more than half: 3 of the 4 mild, or 3 of the 5 severe (Atul, Nov 16)."),
 
- dict(id="ms", title="Mitral stenosis", topic="mitral-stenosis", img=0, guideline=STEN, src_title="Mitral stenosis severity (specific and supportive findings)",
-      method="favour", labels={"mild": "Mild", "moderate": "Moderate", "severe": "Severe"}, tone={"mild": "mild", "moderate": "moderate", "severe": "severe"},
+ dict(id="ms", title="Mitral stenosis", topic="mitral-stenosis", img=0,
+      guideline="Severe limits: ACC/AHA 2020 · Valvular Heart Disease and ASE 2023 · Rheumatic Heart Disease; the gradient limit is EchoGuide’s own",
+      src_title="The limits EchoGuide uses (its own rule), not the columns of the 2009 figure",
+      # Atul, Dec 25, 2026: "i think we should only report consider severe MS if Mitral valve area ≤1.5 cm2 or Diastolic pressure
+      # half-time ≥150 ms is present (newest guidelines). And then if MG is 5 or more we flag consider mitral stenosis (assuming the
+      # other measurements are not in severe range)". No definite grade, no PA pressure, no valve area worked out from the half-time.
+      method="ms", labels={"severe": "Severe", "flag": "Flagged"}, tone={"severe": "severe", "flag": "flag"},
       rows=[
-   r("mva", "Valve area", "cm²", [("mild", ">1.5"), ("moderate", "1.0–1.5"), ("severe", "<1.0")], specific=True),
-   r("ms_meangrad", "Mean gradient", "mmHg", [("mild", "<5"), ("moderate", "5–10"), ("severe", ">10")]),
-   r("ms_pap", "Pulmonary artery pressure", "mmHg", [("mild", "<30"), ("moderate", "30–50"), ("severe", ">50")], source="pasp", context=True),
+   r("mva", "Valve area", "cm²", [("severe", "≤1.5")], only="severe"),
+   r("mv_pht", "Pressure half-time", "ms", [("severe", "≥150")], only="severe"),
+   r("ms_meangrad", "Mean gradient", "mmHg", [("flag", "≥5")], only="flag"),
       ],
-      notes=["Valve area is the specific finding; mean gradient and PA pressure are supportive. The mean gradient footnote: at heart rates between 60 and 80 bpm in sinus rhythm."],
-      issue="Valve area uses MVA entered directly, otherwise MVA by pressure half-time. Pulmonary artery pressure uses the PASP/RVSP entered or calculated."),
+      # the published figure as printed: shown on the reference card, never used to grade
+      figure={"title": "The figure: 2009 EAE/ASE table, not used by EchoGuide", "cols": ["Mild", "Moderate", "Severe"],
+              "rows": [["Valve area", "cm²", ">1.5", "1.0–1.5", "<1.0"], ["Mean gradient", "mmHg", "<5", "5–10", ">10"],
+                       ["Pulmonary artery pressure", "mmHg", "<30", "30–50", ">50"]],
+              "note": "Footnote of the figure: at heart rates between 60 and 80 bpm in sinus rhythm."},
+      notes=["EchoGuide’s own rule: mitral stenosis gets no definite grade. A valve area of 1.5 cm² or less, or a pressure half-time of 150 ms or more, is enough for “Consider severe”. Otherwise a mean gradient of 5 mmHg or more gives “Consider mitral stenosis”.",
+             "1.5 cm² and 150 ms are the limits for severe in ACC/AHA 2020 and ASE 2023. The figure is the 2009 table, whose columns differ.",
+             "The mean gradient is meant for heart rates between 60 and 80 bpm in sinus rhythm; EchoGuide doesn’t check this."],
+      issue="EchoGuide’s own rule (Atul, Dec 25, 2026), in place of the 2009 columns shown in the figure: one severe value is enough, the pulmonary artery pressure doesn’t count, and no valve area is calculated from the pressure half-time."),
 
  dict(id="ts", title="Tricuspid stenosis", topic="tricuspid-stenosis", img=0, guideline=STEN, src_title="Findings of haemodynamically significant tricuspid stenosis",
       method="findings", verdict_yes="Consistent with haemodynamically significant TS", verdict_no="No specific finding of significant TS",
+      # Atul, Dec 25, 2026 (EchoGuide's own rule): one finding alone, and findings that disagree get no grade
+      lean_one="Consider significant tricuspid stenosis",
       findings=[c("Mean pressure gradient ≥5 mmHg", "ts_meangrad", ">=", 5), c("Inflow time–velocity integral >60 cm", "ts_vti", ">", 60),
                 c("T½ ≥190 ms", "ts_pht", ">=", 190), c("Valve area by continuity equation ≤1 cm²", "ts_area", "<=", 1)],
       supportive=[c("Enlarged right atrium ≥moderate", derived="ra_moderate_plus"), c("Dilated inferior vena cava", derived="ivc_dilated")],
-      notes=[], issue="The image has no title. Any one specific finding is reported as consistent with significant TS. “Dilated IVC” is taken as >2.1 cm, as in the IVC/RA pressure table."),
+      notes=[], issue="The image has no title. One specific finding alone reads “Consider significant tricuspid stenosis”, two or more with none against it are consistent with significant TS, and a value on the other side of its limit gives no grade (EchoGuide’s own rule; Atul, Dec 25, 2026). “Dilated IVC” is taken as >2.1 cm, as in the IVC/RA pressure table."),
 
  dict(id="pav", title="Prosthetic aortic valve", topic="prosthetic-av-stenosis", img=0, img_table=1, guideline=ASE24_PROS,
       src_title="Table 5 · Doppler parameters of prosthetic aortic valves, and the jet velocity >3 m/s flowchart",

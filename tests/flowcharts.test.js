@@ -4,7 +4,7 @@
 //     - The test recounts the specific criteria itself from the typed criteria and checks the calculator's counts.
 //     - Same counts + same quantitative grade must always give the same verdict (no hidden dependence).
 //  B. Diastolic 2025 chart and prosthetic AV flowchart: every combination of the decision inputs.
-//  C. Aortic stenosis (a table, not a flowchart): every combination is recounted from Atul's rule, typed here on its own.
+//  C, D, E. Aortic, mitral and tricuspid stenosis (tables, not flowcharts): every combination is recounted from Atul's rule, typed here on its own.
 //  Every verdict of B is compared with tests/golden/flowcharts.json, a snapshot that Atul signs off
 //  from tests/golden/flowcharts-review.xlsx. Run with --update to rewrite the snapshot after a reviewed change.
 const fs = require('fs'), path = require('path');
@@ -52,7 +52,7 @@ for (const v of REF.valves.filter(x => x.method === 'zoghbi' || x.method === 'mo
     for (const qx of qvals) {
       const V = { ...extra, ...vals }; if (qx !== null) V[q.id] = qx;
       const has = id => typeof V[id] === 'number';
-      const res = VALVES.evaluate(REF, { V, has, G: {}, calc: {}, pasp: null, inputs: INPUTS });
+      const res = VALVES.evaluate(REF, { V, has, G: {}, calc: {}, pasp: null, inputs: INPUTS, prosthetic: true });
       const out = verdictOf(res.groups, v.id); if (!out) continue;
       n++;
       // independent recount (derived criteria are absent here: no chamber data)
@@ -149,7 +149,7 @@ for (const v of REF.valves.filter(x => x.method === 'zoghbi' || x.method === 'mo
     for (const [dl, dv] of Object.entries({ 'DVI 0.36': { pav_dvi: 0.36 }, 'DVI 0.32': { pav_dvi: 0.32 }, 'DVI 0.27': { pav_dvi: 0.27 }, 'DVI 0.22': { pav_dvi: 0.22 }, 'DVI not given': {} }))
       for (const [ml, mv] of Object.entries({ 'MG 15': { pav_meangrad: 15 }, 'MG 25': { pav_meangrad: 25 }, 'MG 38': { pav_meangrad: 38 }, 'MG not given': {} })) {
         const V = { pav_vmax: vmax, ...cv, ...dv, ...mv };
-        const res = VALVES.evaluate(REF, { V, has: id => typeof V[id] === 'number', G: {}, calc: {}, pasp: null, inputs: INPUTS });
+        const res = VALVES.evaluate(REF, { V, has: id => typeof V[id] === 'number', G: {}, calc: {}, pasp: null, inputs: INPUTS, prosthetic: true });
         const out = verdictOf(res.groups, 'pav'); if (!out) continue;
         n++;
         table[`prosthetic AV|Vmax ${vmax}|contour ${ct}|${dl}|${ml}`] = { verdict: out.verdict, tone: out.tone, path: out.path, example: V };
@@ -188,7 +188,8 @@ for (const v of REF.valves.filter(x => x.method === 'zoghbi' || x.method === 'mo
         return [others.some(c => c !== 'mild') ? 'Parameters disagree' : 'No significant AS (mild column, which includes normal valves)', 'warn'];
       return [NAME[lead], TONE[lead]];
     }
-    if ((area.length ? 1 : 0) + ratio.length < 2) return ['Not enough information to grade', 'warn'];
+    if ((area.length ? 1 : 0) + ratio.length < 2) // Dec 25: one severe value alone (AVA and indexed AVA are one) is enough for "Consider"
+      return [others.every(c => c === 'severe') ? 'Consider severe AS' : others.includes('severe') ? 'Parameters disagree' : 'Not enough information to grade', 'warn'];
     if (new Set(others).size > 1) return ['Parameters disagree', 'warn'];
     return others[0] === 'mild' ? ['No significant AS (mild column, which includes normal valves)', 'warn'] : [NAME[others[0]], TONE[others[0]]];
   };
@@ -209,6 +210,48 @@ for (const v of REF.valves.filter(x => x.method === 'zoghbi' || x.method === 'mo
   };
   walk(0, {});
   console.log(`  Aortic stenosis: ${n} combinations → ${kinds.size} kinds of result, each recounted independently`);
+}
+
+/* ---------- D. native mitral stenosis (Atul, Dec 25, 2026) ---------- */
+// "we should only report consider severe MS if Mitral valve area ≤1.5 cm2 or Diastolic pressure half-time ≥150 ms is present … And then
+// if MG is 5 or more we flag consider mitral stenosis (assuming the other measurements are not in severe range)" (limits C45)
+{
+  const expected = V => {
+    if (V.mva <= 1.5 || V.mv_pht >= 150) return 'Consider severe mitral stenosis';
+    if (V.ms_meangrad >= 5) return 'Consider mitral stenosis';
+    return 'mva' in V || 'mv_pht' in V ? 'No significant MS (mild column, which includes normal valves)' : 'Not enough information to grade';
+  };
+  const GRID = { mva: [null, 0.4, 0.99, 1.0, 1.5, 1.51, 2.5, 4.2], mv_pht: [null, 60, 149, 149.9, 150, 220, 400], ms_meangrad: [null, 1, 4.9, 5, 10, 10.1, 25] };
+  const kinds = new Set();
+  let n = 0;
+  for (const a of GRID.mva) for (const p of GRID.mv_pht) for (const g of GRID.ms_meangrad) for (const rvsp of [null, 25, 60]) {
+    const V = Object.fromEntries(Object.entries({ mva: a, mv_pht: p, ms_meangrad: g, rvsp }).filter(([, x]) => x !== null));
+    const out = verdictOf(E.compute({ sex: 'M', values: V }, REF, INPUTS).groups, 'ms');
+    if (a === null && p === null && g === null) { if (out) report('mitral stenosis', `${JSON.stringify(V)}: a result with no mitral value`); continue; }
+    n++; kinds.add(out && out.verdict);
+    if (!out || out.verdict !== expected(V) || out.tone !== 'warn') report('mitral stenosis', `${JSON.stringify(V)}: calculator "${out && out.verdict}" (${out && out.tone}), recount "${expected(V)}"`);
+  }
+  console.log(`  Mitral stenosis: ${n} combinations → ${kinds.size} kinds of result, each recounted independently (never a definite grade)`);
+}
+
+/* ---------- E. native tricuspid stenosis (Atul, Dec 25, 2026) ---------- */
+// the four printed findings, typed again; one alone: "Consider", none against and two or more: significant, on both sides: no grade
+{
+  const FOUND = { ts_meangrad: x => x >= 5, ts_vti: x => x > 60, ts_pht: x => x >= 190, ts_area: x => x <= 1 };
+  const GRID = { ts_meangrad: [null, 2, 4.9, 5, 8], ts_vti: [null, 50, 60, 60.1, 80], ts_pht: [null, 100, 189, 190, 250], ts_area: [null, 0.7, 1, 1.01, 2] };
+  const kinds = new Set();
+  let n = 0;
+  for (const a of GRID.ts_meangrad) for (const b of GRID.ts_vti) for (const c of GRID.ts_pht) for (const d of GRID.ts_area) {
+    const V = Object.fromEntries(Object.entries({ ts_meangrad: a, ts_vti: b, ts_pht: c, ts_area: d }).filter(([, x]) => x !== null)), ids = Object.keys(V);
+    if (!ids.length) continue;
+    const yes = ids.filter(id => FOUND[id](V[id])).length;
+    const want = !yes ? ['No specific finding of significant TS', 'normal'] : yes < ids.length ? ['Not graded – measurements disagree', 'warn']
+      : yes === 1 ? ['Consider significant tricuspid stenosis', 'warn'] : ['Consistent with haemodynamically significant TS', 'severe'];
+    const out = verdictOf(E.compute({ sex: 'M', values: V }, REF, INPUTS).groups, 'ts');
+    n++; kinds.add(out && out.verdict);
+    if (!out || out.verdict !== want[0] || out.tone !== want[1]) report('tricuspid stenosis', `${JSON.stringify(V)}: calculator "${out && out.verdict}" (${out && out.tone}), recount "${want.join('" (')})`);
+  }
+  console.log(`  Tricuspid stenosis: ${n} combinations → ${kinds.size} kinds of result, each recounted independently`);
 }
 
 /* ---------- golden snapshot ---------- */

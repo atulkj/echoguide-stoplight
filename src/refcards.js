@@ -104,8 +104,12 @@
     return h;
   }
 
+  // a figure that EchoGuide doesn't grade by (mitral stenosis): its table as printed, then EchoGuide's own limits below it
+  const figureTable = F =>
+    `<p class="rc-note"><b>${esc(F.title)}</b></p><table class="rc-t rc-fig"><thead><tr><th scope="col">Parameter</th><th scope="col">Unit</th>${F.cols.map(c => `<th scope="col">${esc(c)}</th>`).join('')}</tr></thead><tbody>${F.rows.map(([p, u, ...cells]) => `<tr><th class="rc-f" scope="row">${esc(p)}</th><td class="rc-u">${esc(u)}</td>${cells.map(c => `<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table>${F.note ? `<p class="rc-note">${esc(F.note)}</p>` : ''}<p class="rc-note"><b>What EchoGuide uses: its own rule</b></p>`;
+
   // valve tables: one column per grade the rows use, in the order of the lesion's grades
-  const ORDER = ['sclerosis', 'normal', 'mild', 'mod_low', 'moderate', 'mod_high', 'possible', 'severe', 'significant'];
+  const ORDER = ['sclerosis', 'normal', 'flag', 'mild', 'mod_low', 'moderate', 'mod_high', 'possible', 'severe', 'significant'];
   function valveTable(v) {
     const rows = v.rows.filter(r => r.bands);
     if (!rows.length) return '';
@@ -176,21 +180,26 @@
               .map(([g, q]) => `${q} = ${String((v.labels && v.labels[g]) || g).toLowerCase()}`)
               .join(', ')})`
           : ''
-      }${v.grade3_upgrade ? `; ${esc(v.grade3_upgrade)} with a Grade III result make it severe` : ''}. EchoGuide’s own rule: it does not grade regurgitation. It reports how many findings fall in each range.</p>`;
+      }${v.grade3_upgrade ? `; ${esc(v.grade3_upgrade)} with a Grade III result make it severe` : ''}.${PROSTH.test(v.id) ? '' : ' EchoGuide’s own rule: it does not grade regurgitation. It reports how many findings fall in each range.'}</p>`;
       if (v.table12) h += list('Findings that suggest significant prosthetic MR (mechanical valve with a normal PHT)', v.table12);
     } else if (v.method === 'findings') {
       h += `<div class="rc-cols">${list('Findings', v.findings)}${list('Supportive findings', v.supportive)}</div>`;
     } else if (v.method === 'pav' && v.algo) {
       const A = v.algo;
-      h += `<p class="rc-note">For a prosthetic aortic valve with a peak jet velocity above 3 m/s, as EchoGuide applies the flowchart:</p>
+      h += `<p class="rc-note">The flowchart for a prosthetic aortic valve with a peak jet velocity above 3 m/s:</p>
 <table class="rc-t"><thead><tr><th scope="col">Jet contour</th><th scope="col">DVI</th><th scope="col">Result</th></tr></thead><tbody>
 <tr><td>Early peaking (acceleration time &lt;${A.early.at} ms, AT/ET &lt;${A.early.at_et})</td><td>≥${A.dvi_normal.toFixed(2)}</td><td>Normal</td></tr>
 <tr><td>Early or late peaking</td><td>${(A.dvi_normal - 0.01).toFixed(2)}–${A.dvi_low.toFixed(2)}</td><td>Possible stenosis</td></tr>
 <tr><td>Late peaking (acceleration time &gt;${A.early.at} ms, AT/ET &gt;${A.early.at_et})</td><td>&lt;${A.dvi_low.toFixed(2)}</td><td>Stenosis</td></tr>
-<tr><td colspan="2">Any other combination</td><td>Not graded by EchoGuide</td></tr></tbody></table>`;
+<tr><td colspan="2">Any other combination</td><td>Not drawn in the flowchart</td></tr></tbody></table>`;
     }
     return h;
   }
+
+  // the tables for prosthetic valves (pav, par, pmv, pmr, ptv, ppm): the ranges are shown, but nothing is graded by them (Atul, Dec 25)
+  const PROSTH = /^p[amt][vr]$|^ppm$/;
+  const ASIDE =
+    '<p class="rc-note"><b>EchoGuide’s own rule: a replaced or repaired valve is not graded for now.</b> The ranges are the guideline’s.</p>';
 
   const notes = n => (n && n.length ? `<ul class="rc-notes">${n.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : '');
 
@@ -350,11 +359,11 @@
         const flow = v.img === i,
           table = v.img_table === i || (v.img_table == null && flow);
         if (!flow && !table) return;
-        let h = '';
+        let h = PROSTH.test(v.id) ? ASIDE : '';
         if (flow) h += valveCriteria(v);
-        if (table) h += valveTable(v);
+        if (table) h += (v.figure ? figureTable(v.figure) : '') + valveTable(v);
         const part = flow && !table ? ': criteria of the flowchart' : table && !flow ? ': grading table' : '';
-        if (h) out.push({ title: v.title + part, html: h + result(ST && ST.items[v.id + ':verdict']) + notes(v.notes) });
+        out.push({ title: v.title + part, html: h + result(ST && ST.items[v.id + ':verdict']) + notes(v.notes) });
       });
     return out;
   }

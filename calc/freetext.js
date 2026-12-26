@@ -436,15 +436,74 @@
     cc: 'ml'
   };
 
+  /* Atul (Dec 24): words beside the name that change what the number is. "Prior LVEF 40%", "Stress LVEF 70", "Aortic valve area index",
+     "RV EDV 3D" and "LVOT peak gradient" each hold a known name (LVEF, AVA, EDV, LVOT) but are not that measurement. Such a line is
+     not guessed: it goes to the "Match to…" list. A word that is part of the name itself ("LV mass index") never counts here.
+     Each entry: the words, and the inputs they may stand beside. */
+  const ONLY = (words, ok) => ({ w: new Set(words.split(' ')), ok });
+  const never = () => false;
+  const byUnit = (re, also) => (id, unit) => re.test(unit) || (also || []).includes(id);
+  const TURNS = [
+    // another study, another state, or not a measured size
+    ONLY('prior previous previously earlier former formerly last old', never),
+    ONLY('stress exercise exertion dobutamine recovery target goal predicted score percentile', never),
+    ONLY('valsalva', id => id === 'ao_sinus'),
+    ONLY('index indexed indx idx bsa', (id, u) => /\/m²$/.test(u) || id === 'bsa'),
+    // one view alone: a single-plane LV or LA volume is never used (limits C5)
+    ONLY('2ch 3ch 4ch a2c a3c a4c 2c 4c sp2 sp4 ap2 ap4 single', id => !/^(lvedv|lvesv|lav)/.test(id)),
+    // another chamber or valve
+    ONLY('rv right rvot', id => /^(rv|tapse|tr|rap$|ra_|rav|ivc|pa$|pr_)/.test(id)),
+    ONLY('lv left', id => !/^(rv|ra|tapse|tr|ts_|pr_)/.test(id)),
+    ONLY('la', id => /^(la|pv_sd|mv_|e_|ee_)/.test(id)),
+    ONLY('ra', id => /^(ra|rvsp|ivc|tr)/.test(id)),
+    ONLY('atrial interatrial', id => /^(la|ra)/.test(id)),
+    ONLY('av aortic ao ar ai', id => !/^(mr|ms|mv|tr|ts|pr_|pisa|alias)/.test(id)),
+    ONLY('mv mitral mr', id => !/^(av|ar_|ao_|tr|ts|pr_|lvot)/.test(id)),
+    ONLY('tv tricuspid tr', id => !/^(av|ar_|ao_|mr|ms|mv|pisa|alias|lv)/.test(id)),
+    ONLY('pv pulmonic pulmonary pr', id => !/^(av|ar_|ao_|mr|ms|mv|pisa|alias|lv)/.test(id)),
+    ONLY('lvot', id => !/^(rv|av_v|av_m|av_p|ao_|pr_|tr|mr|ms|mv)/.test(id)),
+    ONLY('descending arch annulus annular stj sinotubular', id => !/^(ao_|lvot)/.test(id)),
+    ONLY('prosthetic prosthesis bioprosthetic bioprosthesis mechanical tavr tavi', id => !/^(av|ms_|mv|mr|ar_|tr|ts_)/.test(id)),
+    // another kind of number
+    ONLY('gradient gradients pg mg', byUnit(/^mmHg$/)),
+    ONLY('velocity vel vmax', byUnit(/^c?m\/s$/, ['ava', 'avai', 'av_vr'])),
+    ONLY('vti tvi integral', id => /_vti$|^(ava|avai|av_vr|sv|svi)$/.test(id)),
+    ONLY('area', byUnit(/^cm²/)),
+    ONLY('volume vol', byUnit(/^mL/)),
+    ONLY('mass', id => /mass/.test(id)),
+    ONLY('diameter dimension', byUnit(/^cm/)),
+    ONLY('ratio', byUnit(/^$/)),
+    ONLY('time duration deceleration decel acceleration', byUnit(/^ms$/)),
+    ONLY('collapse collapses collapsing collapsibility', id => id !== 'ivc')
+  ];
+  // the rest of the label, beside the name found in it: true when it holds one of those words, or the name of another measurement
+  function turned(f, unitOf) {
+    if (!f || !f.rest.length) return false;
+    const w = f.rest
+      .join(' ')
+      .replace(/area[- ]length/g, ' ') // "LA volume (area-length)": a method
+      .split(/[^a-z0-9']+/)
+      .filter(Boolean);
+    if (w.some(x => TURNS.some(t => t.w.has(x) && !t.ok(f.id, unitOf(f.id))))) return true;
+    return f.rest.some(x => {
+      const n = x.replace(/^[(\-.,]+|[)\-.,]+$/g, '');
+      return (n.length > 2 || n === 'sv') && T[n] && T[n] !== f.id && !/^(lvot|bsa)$/.test(n); // those two have their own rule above
+    });
+  }
+  // "LVEF 40% previously", "LVEF 70% at peak stress": the same words written straight after the last number of the line
+  const AFTER =
+    /^\s*[(,]?\s*(?:(?:previously|prior|before|earlier)|(?:on|in|at|from|with|after|during)\s+(?:the\s+)?(?:last|prior|previous|peak|stress|exercise|dobutamine)(?:\s+(?:stress|exercise|study|echo|exam|test|dose))?)\s*\)?\s*\.?\s*$/i;
+
   // find the longest table name inside a label (whole words), preferring the one nearest the number
-  function match(label) {
+  const match = label => (find(label) || { id: null }).id;
+  function find(label) {
     const l0 = norm(label)
       .replace(/[:=]+$/, '')
       .trim();
-    if (T[l0]) return T[l0];
+    if (T[l0]) return { id: T[l0], rest: [] };
     const l = l0.replace(FILL, '').trim();
     if (!l) return null;
-    if (T[l]) return T[l];
+    if (T[l]) return { id: T[l], rest: [] };
     const w = l.split(' ');
     let best = null;
     for (let i = 0; i < w.length; i++)
@@ -452,13 +511,14 @@
         const p = w.slice(i, j).join(' ');
         if (!T[p] || p.length < 2 || (p.length < 3 && j - i === 1 && w.length > 1)) continue; // short names only as the whole label
         const score = p.length * 100 + j; // longer first, then nearer the end (the number)
-        if (!best || score > best.score) best = { id: T[p], score };
+        if (!best || score > best.score) best = { id: T[p], score, rest: w.slice(0, i).concat(w.slice(j)) };
       }
-    return best ? best.id : null;
+    return best;
   }
 
   function read(text, INPUTS) {
     const ids = new Set((INPUTS || []).map(i => i.id));
+    const unitOf = id => ((INPUTS || []).find(i => i.id === id) || {}).unit || '';
     const values = [],
       unknown = [],
       seen = new Set();
@@ -533,11 +593,20 @@
           .slice(-60);
         if (/\b\d{1,2}[-\/]\w{2,9}[-\/]\d{2,4}\b/.test(h.raw)) return;
         let unit = UFIX[h.unit] || h.unit;
-        let id = UNIT_ID[unit] || match(label);
+        let f = UNIT_ID[unit] ? null : find(label);
+        // the name is there, but a word beside it changes the meaning (Atul, Dec 24): listed to match, never guessed
+        const late = !!f && k === hits.length - 1 && AFTER.test(after);
+        let turn = turned(f, unitOf) || late;
+        if (late) label += ` (${after.replace(/[(),.]/g, ' ').trim()})`; // so the list shows why
+        let id = UNIT_ID[unit] || (f && !turn ? f.id : null);
         if (!id && !/[a-z]/i.test(label))
           id =
             unit === 'cm' && h.n >= 100 && h.n <= 230 ? 'height' : /^(kg|lb|lbs)$/.test(unit) && h.n >= 20 && h.n <= 400 ? 'weight' : null;
-        if (!id && ctx) id = match(ctx + ' ' + label);
+        if (!id && !turn && ctx) {
+          f = find(ctx + ' ' + label);
+          turn = turned(f, unitOf);
+          id = f && !turn ? f.id : null;
+        }
         // "e' septal 9 lateral 12", "E/e' septal 14, lateral 9": a bare septal/medial/lateral borrows the e' or E/e' named just before
         const side = /^(?:and\s+)?(septal|medial|sept?|med|lateral|lat)$/i.exec(norm(label));
         if (!id && side && ectx) id = (ectx === 'ee' ? 'ee_' : 'e_') + (/^l/i.test(side[1]) ? 'lat' : 'sept');

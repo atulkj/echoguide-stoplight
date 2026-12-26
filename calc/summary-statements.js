@@ -69,6 +69,7 @@
   function impression(allSt, ck, V, extra) {
     const statements = allSt.filter(s => !s.stress); // the summary statements describe the resting study (Atul, Nov 26)
     const M = ck ? ck.M : null;
+    if (M && M.V) V = M.V; // the values the grading used: one outside its believable range is never quoted
     const pick = k => {
       let l = statements.filter(s => key(s) === k);
       const w = l.filter(s => s.v !== 'number');
@@ -85,7 +86,10 @@
       );
       return s ? s + '.' : '';
     };
-    const sevAdv = { mild: 'mildly', moderate: 'moderately', severe: 'severely' };
+    // the grade the text gives, as an adverb. A range stays a range ("mildly to moderately dilated"; Atul, Dec 25): the author's own words
+    const sevAdv = { mild: 'mildly', moderate: 'moderately', severe: 'severely' },
+      adv = st => (st.lo ? sevAdv[st.lo] + ' to ' : '') + sevAdv[st.v],
+      reduced = st => `${adv(st)} reduced systolic function`;
     const lines = [],
       crit = [],
       used = [],
@@ -118,7 +122,7 @@
             ? 'small left ventricular cavity'
             : st.v === 'dilated'
               ? 'dilated left ventricle'
-              : `${sevAdv[st.v]} dilated left ventricle`;
+              : `${adv(st)} dilated left ventricle`;
     const fnP = st =>
       !st
         ? ''
@@ -127,9 +131,9 @@
             hyperdynamic: 'hyperdynamic systolic function',
             low_normal: 'low normal systolic function',
             reduced: 'reduced systolic function',
-            mild: 'mildly reduced systolic function',
-            moderate: 'moderately reduced systolic function',
-            severe: 'severely reduced systolic function'
+            mild: reduced(st),
+            moderate: reduced(st),
+            severe: reduced(st)
           }[st.v];
     let ef = '';
     const lfs = lf && (lf.n ? lf : statements.filter(s => s.d === 'lv_fn' && s.n).pop()); // the conclusion may repeat the finding without its number
@@ -199,16 +203,17 @@
         geo = M.lv_wall.cat === 'lvh' ? 'concentric' : M.lv_wall.cat === 'eccentric' ? 'eccentric' : '';
         if (geo) src.push('hypertrophy geometry from the measurements');
       }
-      const g = geo ? geo + ' ' : '';
+      const g = (geo ? geo + ' ' : '') + 'left ventricular hypertrophy',
+        from = lw.lo ? lw.lo.slice(4) + ' to ' : '';
       lvLine.push(
         sent(
           {
             normal: 'normal wall thickness',
             remodelling: 'concentric left ventricular remodeling',
-            lvh: `${g}left ventricular hypertrophy`,
-            lvh_mild: `mild ${g}left ventricular hypertrophy`,
-            lvh_moderate: `moderate ${g}left ventricular hypertrophy`,
-            lvh_severe: `severe ${g}left ventricular hypertrophy`,
+            lvh: g,
+            lvh_mild: `mild ${g}`,
+            lvh_moderate: `${from}moderate ${g}`,
+            lvh_severe: `${from}severe ${g}`,
             eccentric_lvh: 'eccentric left ventricular hypertrophy',
             septal: 'septal hypertrophy'
           }[lw.v]
@@ -244,16 +249,16 @@
             ? 'small right ventricle'
             : rs.v === 'dilated'
               ? 'dilated right ventricle'
-              : `${sevAdv[rs.v]} dilated right ventricle`;
+              : `${adv(rs)} dilated right ventricle`;
       const rfP = !rf
         ? ''
         : {
             normal: 'normal systolic function',
             hyperdynamic: 'hyperdynamic systolic function',
             reduced: 'reduced systolic function',
-            mild: 'mildly reduced systolic function',
-            moderate: 'moderately reduced systolic function',
-            severe: 'severely reduced systolic function'
+            mild: reduced(rf),
+            moderate: reduced(rf),
+            severe: reduced(rf)
           }[rf.v];
       lines.push(
         sent(
@@ -280,7 +285,7 @@
       .map(([k, side]) => {
         const st = pick(k);
         take(st);
-        return st && st.v !== 'normal' ? { w: st.v === 'dilated' ? 'dilated' : sevAdv[st.v] + ' dilated', side } : null;
+        return st && st.v !== 'normal' ? { w: st.v === 'dilated' ? 'dilated' : adv(st) + ' dilated', side } : null;
       })
       .filter(Boolean);
     if (at.length) others.push(at.length === 2 ? 'atria' : `${at[0].side} atrium`);
@@ -303,6 +308,7 @@
       (byValve[st.valve] = byValve[st.valve] || []).push(st);
     }
     const vlines = [];
+    let critValve = false; // a critical stenosis is on its own line at the top
     for (const [vk, list] of Object.entries(byValve)) {
       const get = l => list.find(x => x.lesion === l);
       const ste = get('stenosis'),
@@ -340,6 +346,7 @@
         }
         if (o >= 2 && /\bcritical\b/i.test(st.q)) {
           crit.push('Critical finding: ' + sent(w));
+          critValve = true;
           continue;
         } // labelled critical only when the text says so
         parts.push(w);
@@ -436,7 +443,8 @@
     // Atul (Nov 26): after a reported valve problem, "no other valve disease" is assumed and not written. When no valve has
     // a lesion to report (only structure such as a bicuspid valve or a normally functioning prosthesis), the
     // statement of absence comes first (ASE 2025 / CJC Open 2026: presence or absence of significant valve disease).
-    if (anyValveInfo && !vlines.length) lines.push('No significant valve disease detected.'); // Atul (Nov 27): not with any valve line (a bicuspid valve is valve disease)
+    // Nor beside a critical stenosis, which has its own line at the top (Atul, Dec 23, 2026).
+    if (anyValveInfo && !vlines.length && !critValve) lines.push('No significant valve disease detected.'); // Atul (Nov 27): not with any valve line (a bicuspid valve is valve disease)
     vlines.forEach(x => lines.push(sent(x.line)));
 
     // aorta (Atul, Nov 26): all levels on one line, with the diameter; the calculator's grade when the text says only "dilated" and agrees
@@ -452,7 +460,7 @@
         d = M.aorta[lv].value;
         src.push(`${name} diameter from the measurements`);
       }
-      let grade = st.v === 'borderline' ? 'borderline dilated' : st.v === 'dilated' ? 'dilated' : sevAdv[st.v] + ' dilated';
+      let grade = st.v === 'borderline' ? 'borderline dilated' : st.v === 'dilated' ? 'dilated' : adv(st) + ' dilated';
       if (st.v === 'dilated' && green && ORD_ADV[M.aorta[lv].ord]) {
         grade = ORD_ADV[M.aorta[lv].ord] + ' dilated';
         src.push(`${name} grade from the measurements`);
@@ -477,7 +485,7 @@
         n = String(Math.round(M.rvsp.value));
         src.push('RVSP from the measurements');
       }
-      let g = rp.v === 'elevated' || rp.v === 'number' ? 'elevated' : sevAdv[rp.v] + ' elevated';
+      let g = rp.v === 'elevated' || rp.v === 'number' ? 'elevated' : adv(rp) + ' elevated';
       if ((rp.v === 'elevated' || rp.v === 'number') && green && ORD_ADV[M.rvsp.ord]) {
         g = ORD_ADV[M.rvsp.ord] + ' elevated';
         src.push('RVSP grade from the measurements');

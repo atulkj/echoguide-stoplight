@@ -200,11 +200,14 @@
       for (const [head, list] of groups)
         for (const o of list)
           if (same(o.st, st)) {
+            // a range for a chamber, its function, a wall, the aorta or the RVSP: "Mildly to moderately dilated"
+            const lo = st.lo && list.find(x => same(x.st, Object.assign({}, st, { v: st.lo }))),
+              l = lo ? `${lo.l.split(' ')[0]} to ${o.l.charAt(0).toLowerCase() + o.l.slice(1)}` : o.l;
             const n =
               st.n && st.n.length
                 ? ` · ${st.n.join('–')}${st.d === 'aorta' ? ' mm' : st.d === 'lv_fn' ? '%' : st.d === 'rvsp' || st.d === 'rap' ? ' mmHg' : ''}`
                 : '';
-            return `${name} · ${head && head !== 'Structure' && head !== 'Sclerosis' ? head + ': ' : ''}${o.l}${n}`;
+            return `${name} · ${head && head !== 'Structure' && head !== 'Sclerosis' ? head + ': ' : ''}${l}${n}`;
           }
     if (st.d === 'lv_fn' && st.v === 'number') return `LVEF · ${(st.n || []).join('–')}%${st.gt ? ' (greater than)' : ''}`;
     if (st.d === 'rvsp' && st.v === 'number') return `RVSP · ${(st.n || []).join('–')} mmHg`;

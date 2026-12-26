@@ -53,6 +53,12 @@ for (const v of ref.valves) {
     for (const [k, bs] of Object.entries(r.bands))
       bs.forEach(b => ok(table.includes(esc(b.printed)), `${v.id}/${r.id}/${k}: “${b.printed}”`));
   }
+  // a figure that EchoGuide shows but doesn't grade by: every printed cell, before EchoGuide's own limits
+  if (v.figure) {
+    const own = table.indexOf('What EchoGuide uses: its own rule');
+    ok(table.includes(esc(v.figure.title)) && /not used by EchoGuide/.test(v.figure.title), `${v.id}: the figure is labelled as not used`);
+    v.figure.rows.flat().forEach(c => ok(own > 0 && table.slice(0, own).includes(esc(c)), `${v.id}/figure: “${c}”`));
+  }
   for (const list of ['mild', 'severe', 'findings', 'supportive', 'table12'])
     (v[list] || []).forEach(c => ok(flow.includes(esc(c.t)), `${v.id}/${list}: “${c.t}”`));
 }

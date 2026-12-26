@@ -167,6 +167,48 @@ for (const row of ck.rows.filter(x => /^(rvsp|global|valves_all|peri_eff)/.test(
     ok(nt.startsWith(tt.slice(0, r.edits[0].start)), `Add statement → ${g.label}: the rest of the text is unchanged`);
   }
 }
+// 7) abnormal without a single grade (Atul, Dec 25; C48): only the grades that a measurement gives, and the word without a grade, are marked
+for (const [name, key, V7, want] of [
+  ['LV 80 mL/m² (mild) and 35 mm/m² (moderate)', 'lv_size', { lvedv_i: 80, lvidd_i: 3.5 }, 'mild,moderate,dilated'],
+  ['TAPSE 12 mm (moderate) and S′ 4 cm/s (severe)', 'rv_fn', { tapse: 1.2, rv_s: 4 }, 'moderate,severe,reduced'],
+  ['eccentric, mass index 120 g/m² (mild)', 'lv_wall', { lvmass_lin_i: 120, rwt: 0.3, ivsd: 1.0 }, 'lvh_mild,lvh,eccentric_lvh']
+]) {
+  const c = run(V7, '[OTHER]\nNo pericardial effusion.'),
+    row = c.rows.find(x => x.key === key && x.missing),
+    go = row && GC.options(row, c.M),
+    marks = go ? go.list.filter(g => g.match).map(g => g.v) : [];
+  ok(marks.join() === want, `${name}: marked ${marks.join(', ')}`);
+}
+// 8) a range in the text ("mildly to moderately dilated"; Atul, Dec 25; C49) is none of the grades of a chamber's list, so none is marked as in
+//    the text now, and it is kept as written when another finding in its sentence is regraded
+{
+  const tt = '[ATRIA]\nThe left atrium is mildly to moderately dilated.',
+    c = run({ lavi: 38 }, tt),
+    row = c.rows.find(x => x.key === 'la_size'),
+    go = GC.options(row, c.M);
+  ok(row.c === 'green' && go && !go.list.some(g => g.v === go.cur), `range: no grade is marked as in the text now (${go && go.cur})`);
+  ok(
+    go.list
+      .filter(g => g.match)
+      .map(g => g.v)
+      .join() === 'mild,dilated',
+    'range: only the measured grade matches the measurements'
+  );
+  const r = GC.regrade(row, tt, 'moderate');
+  ok(r && r.sentences[0] === 'Moderately dilated left atrium.', 'range → moderate: ' + (r && r.sentences[0]));
+  const t2 = '[RIGHT VENTRICLE]\nMildly to moderately dilated right ventricle with mildly reduced systolic function.',
+    c2 = run({ rv_basal: 4.3, tapse: 1.2 }, t2),
+    r2 = GC.regrade(
+      c2.rows.find(x => x.key === 'rv_fn'),
+      t2,
+      'moderate'
+    );
+  ok(
+    r2 &&
+      r2.sentences.join(' ') === 'Mildly to moderately dilated right ventricle. Moderately reduced right ventricular systolic function.',
+    'the range beside a regraded finding stays: ' + (r2 && r2.sentences.join(' '))
+  );
+}
 
 console.log(fail ? `${fail} of ${n} grade-choice checks FAILED` : `all ${n} grade-choice checks passed`);
 process.exit(fail ? 1 : 0);

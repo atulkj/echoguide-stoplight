@@ -5788,154 +5788,132 @@
    "title": "Mitral stenosis",
    "topic": "mitral-stenosis",
    "img": 0,
-   "guideline": "Stenosis tables on EchoGuide (link: ASE 2017 · Valvular Regurgitation)",
-   "src_title": "Mitral stenosis severity (specific and supportive findings)",
-   "method": "favour",
+   "guideline": "Severe limits: ACC/AHA 2020 · Valvular Heart Disease and ASE 2023 · Rheumatic Heart Disease; the gradient limit is EchoGuide’s own",
+   "src_title": "The limits EchoGuide uses (its own rule), not the columns of the 2009 figure",
+   "method": "ms",
    "labels": {
-    "mild": "Mild",
-    "moderate": "Moderate",
-    "severe": "Severe"
+    "severe": "Severe",
+    "flag": "Flagged"
    },
    "tone": {
-    "mild": "mild",
-    "moderate": "moderate",
-    "severe": "severe"
+    "severe": "severe",
+    "flag": "flag"
+   },
+   "figure": {
+    "title": "The figure: 2009 EAE/ASE table, not used by EchoGuide",
+    "cols": [
+     "Mild",
+     "Moderate",
+     "Severe"
+    ],
+    "rows": [
+     [
+      "Valve area",
+      "cm²",
+      ">1.5",
+      "1.0–1.5",
+      "<1.0"
+     ],
+     [
+      "Mean gradient",
+      "mmHg",
+      "<5",
+      "5–10",
+      ">10"
+     ],
+     [
+      "Pulmonary artery pressure",
+      "mmHg",
+      "<30",
+      "30–50",
+      ">50"
+     ]
+    ],
+    "note": "Footnote of the figure: at heart rates between 60 and 80 bpm in sinus rhythm."
    },
    "notes": [
-    "Valve area is the specific finding; mean gradient and PA pressure are supportive. The mean gradient footnote: at heart rates between 60 and 80 bpm in sinus rhythm."
+    "EchoGuide’s own rule: mitral stenosis gets no definite grade. A valve area of 1.5 cm² or less, or a pressure half-time of 150 ms or more, is enough for “Consider severe”. Otherwise a mean gradient of 5 mmHg or more gives “Consider mitral stenosis”.",
+    "1.5 cm² and 150 ms are the limits for severe in ACC/AHA 2020 and ASE 2023. The figure is the 2009 table, whose columns differ.",
+    "The mean gradient is meant for heart rates between 60 and 80 bpm in sinus rhythm; EchoGuide doesn’t check this."
    ],
-   "issue": "Valve area uses MVA entered directly, otherwise MVA by pressure half-time. Pulmonary artery pressure uses the PASP/RVSP entered or calculated.",
+   "issue": "EchoGuide’s own rule (Atul, Dec 25, 2026), in place of the 2009 columns shown in the figure: one severe value is enough, the pulmonary artery pressure doesn’t count, and no valve area is calculated from the pressure half-time.",
    "rows": [
     {
      "id": "mva",
      "label": "Valve area",
      "unit": "cm²",
-     "specific": true,
+     "only": "severe",
      "sex": false,
      "bands": {
       "*": [
        {
-        "lo": 1.5,
-        "loInc": false,
-        "grade": "mild",
-        "printed": ">1.5"
-       },
-       {
-        "lo": 1.0,
-        "loInc": true,
         "hi": 1.5,
         "hiInc": true,
-        "round": 1,
-        "grade": "moderate",
-        "printed": "1.0–1.5"
-       },
-       {
-        "hi": 1.0,
-        "hiInc": false,
         "grade": "severe",
-        "printed": "<1.0"
+        "printed": "≤1.5"
        }
       ]
      },
      "printed": {
       "*": [
-       ">1.5",
-       "1.0–1.5",
-       "<1.0"
+       "≤1.5"
       ]
      },
      "labels": {
-      "mild": "Mild",
-      "moderate": "Moderate",
-      "severe": "Severe"
+      "severe": "Severe",
+      "flag": "Flagged"
+     }
+    },
+    {
+     "id": "mv_pht",
+     "label": "Pressure half-time",
+     "unit": "ms",
+     "only": "severe",
+     "sex": false,
+     "bands": {
+      "*": [
+       {
+        "lo": 150.0,
+        "loInc": true,
+        "grade": "severe",
+        "printed": "≥150"
+       }
+      ]
+     },
+     "printed": {
+      "*": [
+       "≥150"
+      ]
+     },
+     "labels": {
+      "severe": "Severe",
+      "flag": "Flagged"
      }
     },
     {
      "id": "ms_meangrad",
      "label": "Mean gradient",
      "unit": "mmHg",
+     "only": "flag",
      "sex": false,
      "bands": {
       "*": [
-       {
-        "hi": 5.0,
-        "hiInc": false,
-        "grade": "mild",
-        "printed": "<5"
-       },
        {
         "lo": 5.0,
         "loInc": true,
-        "hi": 10.0,
-        "hiInc": true,
-        "round": 0,
-        "grade": "moderate",
-        "printed": "5–10"
-       },
-       {
-        "lo": 10.0,
-        "loInc": false,
-        "grade": "severe",
-        "printed": ">10"
+        "grade": "flag",
+        "printed": "≥5"
        }
       ]
      },
      "printed": {
       "*": [
-       "<5",
-       "5–10",
-       ">10"
+       "≥5"
       ]
      },
      "labels": {
-      "mild": "Mild",
-      "moderate": "Moderate",
-      "severe": "Severe"
-     }
-    },
-    {
-     "id": "ms_pap",
-     "label": "Pulmonary artery pressure",
-     "unit": "mmHg",
-     "source": "pasp",
-     "context": true,
-     "sex": false,
-     "bands": {
-      "*": [
-       {
-        "hi": 30.0,
-        "hiInc": false,
-        "grade": "mild",
-        "printed": "<30"
-       },
-       {
-        "lo": 30.0,
-        "loInc": true,
-        "hi": 50.0,
-        "hiInc": true,
-        "round": 0,
-        "grade": "moderate",
-        "printed": "30–50"
-       },
-       {
-        "lo": 50.0,
-        "loInc": false,
-        "grade": "severe",
-        "printed": ">50"
-       }
-      ]
-     },
-     "printed": {
-      "*": [
-       "<30",
-       "30–50",
-       ">50"
-      ]
-     },
-     "labels": {
-      "mild": "Mild",
-      "moderate": "Moderate",
-      "severe": "Severe"
+      "severe": "Severe",
+      "flag": "Flagged"
      }
     }
    ]
@@ -5950,6 +5928,7 @@
    "method": "findings",
    "verdict_yes": "Consistent with haemodynamically significant TS",
    "verdict_no": "No specific finding of significant TS",
+   "lean_one": "Consider significant tricuspid stenosis",
    "findings": [
     {
      "t": "Mean pressure gradient ≥5 mmHg",
@@ -5987,7 +5966,7 @@
     }
    ],
    "notes": [],
-   "issue": "The image has no title. Any one specific finding is reported as consistent with significant TS. “Dilated IVC” is taken as >2.1 cm, as in the IVC/RA pressure table.",
+   "issue": "The image has no title. One specific finding alone reads “Consider significant tricuspid stenosis”, two or more with none against it are consistent with significant TS, and a value on the other side of its limit gives no grade (EchoGuide’s own rule; Atul, Dec 25, 2026). “Dilated IVC” is taken as >2.1 cm, as in the IVC/RA pressure table.",
    "rows": []
   },
   {
