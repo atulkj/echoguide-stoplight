@@ -28,8 +28,10 @@ LINK_FIX = {
     "tricuspid-stenosis": "https://www.asecho.org/wp-content/uploads/2014/05/2009_Echo-Assessment-of-Valve-Stenosis.pdf",
 }
 # Version shown on the About page, the Stoplight footer and in copied reading details. Change it with each deploy.
-VERSION = "beta 2026-12-26a"
+VERSION = "beta 2026-12-28a"
 WHATS_NEW = [
+    "Echo Stoplight: the built-in reader is version 4.1 on every page and in the download. It reads many more ways of wording a report, from the UK, Europe, the US, the Middle East, Asia, Africa and Australia, and still leaves a sentence unread when two findings in it could be mixed up. No threshold or grade changes, but the colour of a row can, because more of the text is read.",
+    "Echo Stoplight, on the unlisted reading test page only: the built-in reader V4 is corrected (version 4.1). It has the corrections the download got on December 25, reads more sentences (\"LA diameter 42 mm, mildly dilated\"), leaves replaced and repaired valves unread for now, and is faster. No threshold or grade changes.",
     "Grading changes, in the calculator and in Echo Stoplight: the same measurements, or the same report, can read differently than before. The next lines list each change. These rules are EchoGuide's own and are labelled where they are used.",
     "Valves: one value in the severe range now reads \"Consider severe …\" also when nothing else was measured. An aortic valve area of 0.8 cm² alone reads \"Consider severe AS\"; before, it was not enough information to grade. One tricuspid finding alone, such as a mean gradient of 6 mmHg, reads \"Consider significant tricuspid stenosis\". With a normal value beside it there is no result, and both are named.",
     "Mitral stenosis is flagged and no longer graded. A valve area of 1.5 cm² or less, or a pressure half-time of 150 ms or more, reads \"Consider severe mitral stenosis\". Otherwise a mean gradient of 5 mmHg or more reads \"Consider mitral stenosis\". The columns of the 2009 table are still shown but no longer used, and the pulmonary artery pressure no longer counts.",
@@ -279,13 +281,10 @@ bmi = open(os.path.join(repo, "tools", "bookmarklet", "copy-for-echo-stoplight-i
 ase_images = sorted(f for f in os.listdir(os.path.join(site, "images")) if re.match(r"^[a-z0-9-]+-\d+\.(png|jpe?g|webp)$", f))
 sl_data = serve_data("stoplight-data.js", {"inputs": compact("inputs.json"), "ref": compact("reference.json"), "sample": sample,
                                            "bookmark": bm, "bookmarkISCV": bmi, "images": ase_images})
-def stoplight_scripts(ws, tour=True, intake=False, diasteps=False, efstep=False, reader4=False):
+def stoplight_scripts(ws, tour=True, intake=False, diasteps=False, efstep=False):
     files = CALC_JS + ["calc/summary.js", "calc/sanitize.js", "src/terms.js", "calc/structured.js", "calc/freetext.js",
-             "calc/reporttext.js", "calc/treated-valves.js", "calc/reader2/guard.js", "calc/reader2/measures.js", "calc/reader2/lexicon.js", "calc/reader2/reader.js",
+             "calc/reporttext.js", "calc/treated-valves.js", "calc/reader2/guard.js", "calc/reader2/measures.js", "calc/reader4/lexicon.js", "calc/reader4/reader.js",
              "calc/othercalcs.js", "src/ocpop.js", "calc/stoplight.js", "calc/corrections.js", "calc/grade-choice.js", "calc/matching.js", "calc/recalc-check.js", "src/count.js"]
-    # the built-in reader V4 (Atul, Dec 24, 2026: "Put it to the reading test page"): it takes V2's place, with its own copy of the
-    # shared text file. The guard list and the measurement names stay V2's.
-    if reader4: files = [{"calc/reporttext.js": "calc/reader4/reporttext.js", "calc/reader2/lexicon.js": "calc/reader4/lexicon.js", "calc/reader2/reader.js": "calc/reader4/reader.js"}.get(f, f) for f in files]
     files += ["calc/summary-statements.js", "src/stoplight-physician.js"]
     if intake: files += ["src/stoplight-intake.js"]  # before the workspace, which calls window.EchoSLIntake
     if diasteps: files += ["src/stoplight-diasteps.js"]  # the diastolic chart step by step (Dec 15, 2026): src/stoplight.js calls window.EchoSLDiaSteps when it is there
@@ -340,10 +339,10 @@ if HAS_PHYS:
   # netlify.toml sends its address to /stoplight/. To build it again: for_page(sl) with stoplight_scripts(False) and the
   # testbar, as in commit e22d576 (project files ui-versions/HANDOVER.md).
   # /stoplight/reading/ (unlisted): the page for experimental features and drastic UI changes (Atul, Dec 9, 2026). No tour.
-  # Today it is the /stoplight/ page without the tour, with the built-in reader V4 (calc/reader4/) in place of V2.
+  # Today it is the /stoplight/ page without the tour. Both have the built-in reader V4 (calc/reader4/).
   os.makedirs(os.path.join(site, "stoplight", "reading"), exist_ok=True)
   open(os.path.join(site, "stoplight", "reading", "index.html"), "w").write(
-      with_ws(testbar(for_page(sl), "READING WORKSPACE · TESTING", "Built-in reader V4, for reports from many centres. The Echo Stoplight download uses V2. Unlisted.").replace("__SCRIPTS__", stoplight_scripts(True, False, True, True, True, reader4=True)).replace("__VERSION__", VERSION + " · built-in reader V4"), "<title>Echo Stoplight, reading workspace (test) — EchoGuide</title>",
+      with_ws(testbar(for_page(sl), "READING WORKSPACE · TESTING", "A test page for new layouts and features. Unlisted.").replace("__SCRIPTS__", stoplight_scripts(True, False, True, True, True)).replace("__VERSION__", VERSION), "<title>Echo Stoplight, reading workspace (test) — EchoGuide</title>",
               IN_CSS + DS_CSS + EF_CSS))
 # Get Echo Stoplight (Atul, Dec 12, 2026: "an intermediate step between the main site and the GitHub"): the download page,
 # built into site/stoplight/get/ and shown at /stoplight/ by netlify.toml (a rewrite: site/stoplight/index.html is still

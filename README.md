@@ -69,8 +69,8 @@ figure, which may hold more rows and footnotes.
 ## Source
 
 This repository is generated from EchoGuide's main repository by its release script; changes are made there and
-published here with each release. `src/` and `calc/` hold the page and the calculator (`calc/reader2/PROVENANCE.md`
-lists every word source of the built-in reader), `src/refcards.js` draws the reference cards, `dist/` holds the files
+published here with each release. `src/` and `calc/` hold the page and the calculator (`PROVENANCE.md` in
+`calc/reader4/` and `calc/reader2/` list every word source of the built-in reader), `src/refcards.js` draws the reference cards, `dist/` holds the files
 of the current release, and `.github/workflows/` builds and checks each release. Tests: `bash tools/release/test-release.sh`.
 
 ## Feedback and licence

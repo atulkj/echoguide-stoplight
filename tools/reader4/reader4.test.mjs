@@ -1,15 +1,17 @@
-// Reader V2 tests (Dec 1, 2026). Run: node tools/reader2/reader2.test.mjs
+// Tests of the built-in reader V4 (Dec 24, 2026), from V2's tests. Run: node tools/reader4/reader4.test.mjs
 // Every sentence here is made up from the word lists; none is copied from a report or a guideline.
-// 1) provenance: every lexicon entry names a known source   2) clean room: V2 never loads V1
+// 1) provenance: every lexicon entry names a known source   2) clean room: V4 never loads V1
 // 3) sentences that must be read, with their reading          4) near misses that must NOT be read
+// 5) a grade is never borrowed from the finding beside it      6) what the page may read in part
+// Findings mixed at random: mix.test.mjs. The score on many reporting styles: bench.test.mjs
 import fs from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 const require = createRequire(import.meta.url);
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
-const LEX = require(path.join(ROOT, 'calc/reader2/lexicon.js')),
-  R = require(path.join(ROOT, 'calc/reader2/reader.js')),
+const LEX = require(path.join(ROOT, 'calc/reader4/lexicon.js')),
+  R = require(path.join(ROOT, 'calc/reader4/reader.js')),
   RT = require(path.join(ROOT, 'calc/reporttext.js'));
 let fail = 0,
   n = 0;
@@ -22,7 +24,8 @@ const check = (ok, msg) => {
 };
 
 // 1) provenance
-const prov = fs.readFileSync(path.join(ROOT, 'calc/reader2/PROVENANCE.md'), 'utf8');
+// V2's sources and conventions are described with V2, the ones V4 added with V4
+const prov = ['calc/reader2/PROVENANCE.md', 'calc/reader4/PROVENANCE.md'].map(f => fs.readFileSync(path.join(ROOT, f), 'utf8')).join('\n');
 for (const e of LEX.ENTRIES) {
   check(e.src.length > 0, 'entry with no source: ' + e.words[0]);
   for (const s of e.src) check(!!LEX.SOURCES[s], `unknown source "${s}" on ${e.words[0]}`);
@@ -31,9 +34,9 @@ for (const id of Object.keys(LEX.SOURCES)) check(prov.includes('`' + id + '`'), 
 for (const e of LEX.ENTRIES)
   if (e.data && e.data.convention) check(prov.includes(e.words[0]), `convention on "${e.words[0]}" is not listed in PROVENANCE.md`);
 
-// 2) clean room: no V2 file loads the V1 pattern file
-for (const f of fs.readdirSync(path.join(ROOT, 'calc/reader2')).filter(f => f.endsWith('.js')))
-  check(!/require\([^)]*phrases/.test(fs.readFileSync(path.join(ROOT, 'calc/reader2', f), 'utf8')), f + ' loads calc/phrases.js');
+// 2) clean room: no V4 file loads the V1 pattern file
+for (const f of fs.readdirSync(path.join(ROOT, 'calc/reader4')).filter(f => f.endsWith('.js')))
+  check(!/require\([^)]*phrases/.test(fs.readFileSync(path.join(ROOT, 'calc/reader4', f), 'utf8')), f + ' loads calc/phrases.js');
 
 // 3) must read
 // a range for a chamber, its function, a wall, the aorta or the RVSP is written with both ends: "mild~moderate" (lo ~ v)
@@ -42,6 +45,14 @@ const key = s =>
     .filter(x => x !== undefined && x !== '')
     .join(':');
 const READ = [
+  // Dec 24, second round: pericardium, IVC, diastolic function, prostheses
+  ['Large circumferential pericardial effusion, 28 mm posteriorly, with features of tamponade.', 'peri_eff:large | tamponade:present'],
+  ['Moderate pericardial effusion without haemodynamic compromise.', 'peri_eff:moderate | tamponade:absent'],
+  ['The IVC is plethoric.', 'rap:elevated'],
+  ['Diastolic function: grade I dysfunction', 'lv_dd:grade1'],
+  ['Grade II LVDD with normal LV cavity size.', 'lv_dd:grade2 | lv_size:normal'],
+  // Dec 24: left unread until the grade stopped carrying over to a finding that names itself
+  ['LV is severely dilated and globally hypokinetic.', 'lv_size:severe | lv_fn:reduced'],
   ['Borderline mild aortic stenosis.', 'valve:aortic:stenosis:mild'],
   ['There is borderline mild mitral stenosis.', 'valve:mitral:stenosis:mild'], // Atul, Dec 10: borderline mild = mild, stenosis only
   // Atul, Dec 12: borderline dilated / enlarged = borderline, aorta only
@@ -464,10 +475,8 @@ const NOT = [
   'No longer dilated left ventricle.',
   'Grade I (moderate) diastolic dysfunction.',
   'Moderate (grade I) diastolic dysfunction.', // Dec 7: a bracket that disagrees stays unread
-  'Good LV function.',
   'Good mitral valve.',
   'No good.',
-  'LV function is good.',
   'Mild good.',
   'Rhythm: Sinus of Valsalva is dilated.',
   'Mitral valve prolapse cannot be excluded.',
@@ -501,7 +510,6 @@ const NOT = [
   'Mitral regurgitation.',
   'Mild prosthetic mitral regurgitation.',
   'Mild MR previously, now moderate.',
-  'LV is severely dilated and globally hypokinetic.',
   'Mild mitral regurgitation if any.',
   'Trace aortic stenosis.',
   'Mild MR mild.',
@@ -516,6 +524,12 @@ const NOT = [
   'Bioprosthetic aortic valve with no stenosis.',
   'Bioprosthetic aortic valve and mild mitral regurgitation.',
   'IVC is dilated.',
+  'Bioprosthetic MVR with mild paravalvular leak.',
+  'Status post AVR.',
+  'Previous MVR.',
+  'Pericardial effusion with haemodynamic compromise.',
+  'Cannot exclude tamponade.',
+  'IVC not dilated, not collapsing, suspected high RAP.',
   'Poor inspiratory collapse of the IVC.',
   'Possible mitral valve prolapse.',
   'No prosthesis.',
@@ -542,7 +556,6 @@ const NOT = [
   'No significant change.',
   'Tricuspid valve is tricuspid.',
   'Mitral valve is tricuspid.',
-  'IVC collapses normally with inspiration.',
   'Grade 2 LV function.',
   'Mild to moderate diastolic dysfunction.',
   'Mild pericardial effusion (greater than 20 mm) with tamponade.',
@@ -622,10 +635,134 @@ for (const t of [
     'AS grade with a peak/mean pair: ' + JSON.stringify(o.reply.statements)
   );
 }
+
+// 5) Dec 24: a finding never takes the grade of the one beside it, and nothing is lost on the way. "" = left unread
+const said = t => {
+  const o = R.read(t);
+  return o.rest.length ? '' : o.reply.statements.map(key).join(' | ');
+};
+for (const [t, want] of [
+  // the next finding's grade ("AR none"): V2 reads the first as normal LV function, the second as moderate LVH
+  ['Global hypokinesis, AR none.', 'lv_fn:reduced | valve:aortic:regurgitation:none'],
+  ['LVH, MR moderate.', 'lv_wall:lvh | valve:mitral:regurgitation:moderate'],
+  ['Pulmonary hypertension, AR none.', 'rvsp:elevated | valve:aortic:regurgitation:none'],
+  ['Diastolic dysfunction and MR severe.', 'lv_dd:abnormal | valve:mitral:regurgitation:severe'],
+  ['LVH and diastolic dysfunction are mild.', ''],
+  ['MR, AS severe.', ''],
+  ['MR and TR are mild.', 'valve:mitral:regurgitation:mild | valve:tricuspid:regurgitation:mild'],
+  ['LV size and systolic function are normal.', 'lv_size:normal | lv_fn:normal'],
+  // the grade of the finding before
+  ['Mildly dilated aortic root, LV size and systolic function are normal.', 'aorta:root:mild | lv_size:normal | lv_fn:normal'],
+  ['Mildly dilated LA, LV size and function normal.', 'la_size:mild | lv_size:normal | lv_fn:normal'],
+  [
+    'Severe aortic stenosis, MR and TR are mild.',
+    'valve:aortic:stenosis:severe | valve:mitral:regurgitation:mild | valve:tricuspid:regurgitation:mild'
+  ],
+  ['Severe AS, MR.', ''],
+  ['Mild AR RV dysfunction.', ''],
+  ['Mild MR, TR and AR.', 'valve:mitral:regurgitation:mild | valve:tricuspid:regurgitation:mild | valve:aortic:regurgitation:mild'],
+  // "no" goes through a list of what is absent, not into the finding after it
+  ['No regional wall motion abnormality, global hypokinesis.', ''],
+  ['No LVH global hypokinesis.', ''],
+  ['No ASD or PFO, and global hypokinesis.', ''],
+  ['No LVH, diastolic dysfunction or pericardial effusion.', 'lv_wall:normal | lv_dd:normal | peri_eff:none'],
+  ['No clot, vegetation and pericardial effusion.', 'other:stated | peri_eff:none'],
+  ['No thrombus, small pericardial effusion.', 'other:stated | peri_eff:small'],
+  // a number with the word beside it, and an EF after the right ventricle
+  ['Normal RV size LVEF 30%.', ''],
+  ['LV normal in size LVEF 30%.', ''],
+  ['Normal ascending aorta RVSP 55 mmHg.', ''],
+  ['LVEF is mildly reduced at 45%.', 'lv_fn:mild:45'],
+  ['RV dilated, EF preserved.', ''],
+  ['RV dilated, LVEF preserved.', 'rv_size:dilated | lv_fn:normal'],
+  ['Biatrial enlargement aortic root 42 mm.', ''],
+  // a study limitation in the same sentence never hides the finding
+  ['The LV is mildly dilated on limited views.', ''],
+  ['LV mildly dilated, poor windows.', 'lv_size:mild | limitation:stated'],
+  ['Moderate aortic stenosis, suboptimal image quality.', 'valve:aortic:stenosis:moderate | limitation:stated'],
+  ['Severely limited views.', 'limitation:stated']
+])
+  check(said(t) === want, `${JSON.stringify(t)} should be ${want || 'left unread'}, not ${said(t) || 'left unread'}`);
+
+// 6) Dec 24: what the page adds as "Read in part" (Atul, Dec 12: a finding first, and the sentence goes on to describe more)
+const part = t => {
+  const [sec, text] = t.includes(' // ') ? t.split(' // ') : ['', t];
+  const o = R.read((sec ? sec + ':\n' : '') + text);
+  if (!o.rest.length) return 'read whole';
+  const g = R.suggest(text, sec);
+  return g ? g.statements.map(key).join(' | ') : '';
+};
+for (const [t, want] of [
+  ['There is concentric left ventricular hypertrophy in keeping with hypertensive heart disease.', 'lv_wall:lvh'],
+  ['Severely reduced LV systolic function due to tachycardiomyopathy.', 'lv_fn:severe'],
+  ['Moderate mitral regurgitation with a jet hugging the lateral wall.', 'valve:mitral:regurgitation:moderate'],
+  ['Severe aortic stenosis with rock-hard cusps.', 'valve:aortic:stenosis:severe'],
+  ['Normal LA size, huge RA.', 'la_size:normal'], // V2: both atria normal
+  // a word of strength is no grade, and after a "no" it may still be mild
+  ['LA is markedly dilated.', 'la_size:dilated'],
+  ['Significant LA enlargement, no MR.', 'la_size:dilated | valve:mitral:regurgitation:none'],
+  ['Severe AS with significantly reduced LV function.', 'valve:aortic:stenosis:severe | lv_fn:reduced'],
+  ['LV function not significantly impaired.', ''], // V2: reduced
+  ['Not clearly severe AS.', ''], // V2: severe
+  ['No markedly dilated chambers.', ''],
+  ['Previously markedly dilated LA.', ''],
+  ['Dilated right atrial size [45m/m²].', 'ra_size:dilated'],
+  ['The right ventricle appears mildly enlarged on subcostal views.', 'rv_size:mild'],
+  // hedged, past, someone else's, a limit, under stress, taken back
+  ['The left ventricle may be mildly dilated.', ''],
+  ['Low echocardiographic probability of pulmonary hypertension.', ''],
+  ['?LV apical clot', ''],
+  ['Suggest repeat echocardiogram in 12 months to follow the moderate aortic stenosis.', ''],
+  ['LVEF was 35% in the last echo done elsewhere.', ''],
+  ['Previous examination // Severely reduced LV function due to tachycardiomyopathy.', ''],
+  ['Reference ranges // Mildly dilated LV, bulky.', ''],
+  ['At least moderate tricuspid regurgitation.', ''],
+  ['The LV has gone from mildly to severely dilated since the last study.', ''],
+  ['At peak dobutamine dose the anterior wall becomes akinetic.', ''],
+  ['Moderate mitral regurgitation abolished by the ring.', ''],
+  ['Moderate tricuspid regurgitation, overestimated by the aliasing velocity.', ''],
+  ['Severe aortic stenosis is refuted by the CT calcium score.', ''],
+  // an exception to something normal or absent
+  ['Normal LV systolic function with a lazy septum.', ''],
+  ['No pericardial effusion, thin rim.', ''],
+  ['No aortic stenosis murmur heard.', ''],
+  // a second grade in the part passed over, or a part about another structure before the next finding
+  ['Moderate mitral regurgitation, severe in the parasternal view.', ''],
+  ['Prosthetic mitral valve with moderate transvalvular regurgitation and a mean gradient of 9 mmHg.', ''],
+  ['LV severely impaired with a bulky RV, mildly dilated.', ''],
+  // a lesion that takes its valve from the heading may be a prosthesis's
+  ['Mitral valve // Moderate regurgitation with a jet hugging the wall.', '']
+])
+  check(part(t) === want, `read in part: ${JSON.stringify(t)} should be ${want || 'nothing'}, not ${part(t) || 'nothing'}`);
+
+// ---------- wordings that wait for Atul's yes (ASKED in lexicon.js): left unread until he gives it, read after ----------
+for (const [no, text, want] of [
+  [1, 'Good LV systolic function.', 'lv_fn:normal'],
+  [1, 'RV function is satisfactory.', 'rv_fn:normal'],
+  [1, 'LV systolic function is well maintained.', 'lv_fn:normal'],
+  [22, 'Mitral valve: thickened leaflets. Mild regurgitation.', 'mitral:structure:abnormal | mitral:regurgitation:mild'],
+  [22, 'Mitral Valve\nMild regurgitation.', 'mitral:regurgitation:mild'],
+  [22, 'LV: Normal size. Normal function.', 'lv_size:normal | lv_fn:normal'],
+  [24, 'Rhythm: AF.', 'rhythm:af'],
+  [24, 'AF throughout the study.', 'rhythm:af'],
+  [24, 'Measurements averaged over 5 beats in AF.', 'rhythm:af'],
+  [32, 'IVC is normal in size.', '']
+]) {
+  const r = R.read(text),
+    got = r.reply.statements.map(s => [s.valve || s.d, s.lesion, s.v].filter(Boolean).join(':')).join(' | '),
+    whole = got === want && !r.rest.length;
+  check(
+    whole === LEX.ASKED[no],
+    `wording ${no} is ${LEX.ASKED[no] ? 'on' : 'off'}, but ${JSON.stringify(text)} gives ${got || 'nothing'}, ${r.rest.length} unread`
+  );
+}
+for (const t of ['Rhythm: atrial fibrillation.', 'Atrial fibrillation throughout the study.'])
+  check(R.read(t).reply.statements[0]?.v === 'af', `${t} is read whatever wording 24 is`);
+
 console.log(
   `${n - fail} of ${n} checks passed; ${blocked} of ${GUARD.length} guard words block a readable sentence; lexicon: ${LEX.ENTRIES.length} entries, ${LEX.ENTRIES.reduce((a, e) => a + e.words.length, 0)} word forms`
 );
 if (fail) {
-  console.log('READER V2 TESTS FAILED');
+  console.log('READER V4 TESTS FAILED');
   process.exit(1);
-} else console.log('READER V2 TESTS PASSED');
+} else console.log('READER V4 TESTS PASSED');

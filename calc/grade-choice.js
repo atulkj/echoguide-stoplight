@@ -21,7 +21,7 @@
   const node = typeof module !== 'undefined' && module.exports;
   const RT = node ? require('./reporttext.js') : root.EchoReportText;
   const SL = node ? require('./stoplight.js') : root.EchoStoplight;
-  const PH = node ? require('./reader2/reader.js') : root.EchoReader2;
+  const PH = node ? require('./reader4/reader.js') : root.EchoReader2;
   const CO = node ? require('./corrections.js') : root.EchoCorrections;
 
   const cap = s => s.charAt(0).toUpperCase() + s.slice(1);

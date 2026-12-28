@@ -1,6 +1,6 @@
 /* Echo Stoplight page (Atul, Nov 24, 2026). echoguide.ca/stoplight/
    Measurements: read in the browser by the report-export reader (calc/structured.js); typed measurement lines are read in the browser too (calc/freetext.js), with no AI.
-   Report text: the built-in reader (calc/reader2/) reads what it can here; sentences it can't read are listed as not read.
+   Report text: the built-in reader (calc/reader4/) reads what it can here; sentences it can't read are listed as not read.
    Everything runs in the browser: nothing from the report is sent anywhere.
    Comparison and colours: fixed code (calc/stoplight.js) against EchoGuide's own grades (calc/engine.js, calc/summary.js). */
 (function () {
@@ -803,7 +803,7 @@
     if (PX) PX.recomputed();
     render();
   }
-  // the built-in reader (calc/reader2/) reads the report text in the browser; sentences it can't read are listed as not read
+  // the built-in reader (calc/reader4/) reads the report text in the browser; sentences it can't read are listed as not read
   function readLib(t) {
     const lib = PH.read(t),
       lv = RT.validate(lib.reply, t),

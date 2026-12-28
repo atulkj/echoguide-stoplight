@@ -1,6 +1,8 @@
 # Reader V2: provenance log
 
-Every word the V2 reader knows names one of the sources below (the `src` field of each entry in `lexicon.js`; the generated lists name theirs in their headers). `tools/reader2/reader2.test.mjs` fails if an entry has no source, names one not listed here, or carries a convention not listed here.
+V2 is archived. Its word list went into V4 (`calc/reader4/`), and everything below still applies there; `guard.js` and `measures.js` here are still used.
+
+Every word taken from V2 names one of the sources below (the `src` field of each entry in `calc/reader4/lexicon.js`; the generated lists name theirs in their headers). `tools/reader4/reader4.test.mjs` fails if an entry has no source, names one not listed here, or carries a convention not listed here.
 
 **Rule (Atul, Dec 1, 2026):** no V2 word or frame comes from Atul's uploaded reports or from the V1 patterns (`calc/phrases.js`). His reports are a sealed scoring set: counts only; a sentence is opened only where two readers both read it and disagree.
 

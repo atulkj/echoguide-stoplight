@@ -24,7 +24,7 @@ reports only as your institution permits, and never enter patient identifiers.
 
 - **Everything runs in the visitor's browser.** The report text and measurements are read, graded and compared by the
   scripts in `site/js/`. Nothing from a report is sent to a server or stored.
-- **No AI.** The report text is read by a fixed, rule-based reader (`calc/reader2/`); grading is fixed code applying
+- **No AI.** The report text is read by a fixed, rule-based reader (`calc/reader4/`); grading is fixed code applying
   the ASE tables and flowcharts (`calc/`).
 - **No outside code.** The pages load only their own files. The Content-Security-Policy in `site/_headers` allows
   scripts and connections from the site itself only (`script-src 'self'`, `connect-src 'self'`), and the pages have
@@ -40,8 +40,9 @@ reports only as your institution permits, and never enter patient identifiers.
 |---|---|
 | `site/` | The built website, exactly as served: the pages, `site/js/` (every script, copied unchanged from its source file, so `site/js/calc/engine.js` is `calc/engine.js`), `site/js/data/` (the pages' data), the images, `_headers` |
 | `src/` | The pages' templates and scripts: main page (`index.tpl.html`, `main.js`, `main-calc.js`), Echo Stoplight (`stoplight.tpl.html`, `stoplight.js`, `stoplight-physician.js` for Approve and the summary statements, `stoplight-workspace.js` and `.css` for the Findings layout and review bar), terms, tours, the calculator pop-up, the usage counter, and `build.py`, which writes `site/` |
-| `calc/` | The calculator: grading (`classify.js`, `engine.js`, `valves.js`, `summary.js`, `othercalcs.js`), reading measurements (`structured.js`, `freetext.js`, `sanitize.js`), reading and comparing report text (`reader2/`, `reporttext.js`, `stoplight.js`, `corrections.js`, `matching.js`), and the reference data (`refdata.py`, `valvedata.py`, `inputs.py`, which write `reference.json` and `inputs.json`) |
-| `calc/reader2/` | The built-in reader. `PROVENANCE.md` lists every word source and its licence; `DEVLOG.md` is its dated record |
+| `calc/` | The calculator: grading (`classify.js`, `engine.js`, `valves.js`, `summary.js`, `othercalcs.js`), reading measurements (`structured.js`, `freetext.js`, `sanitize.js`), reading and comparing report text (`reader4/`, `reporttext.js`, `stoplight.js`, `corrections.js`, `matching.js`), and the reference data (`refdata.py`, `valvedata.py`, `inputs.py`, which write `reference.json` and `inputs.json`) |
+| `calc/reader4/` | The built-in reader. `PROVENANCE.md` lists the word sources and their licences; `DEVLOG.md` is its dated record |
+| `calc/reader2/` | The reader before it: its list of doubtful words and of measurement names, still used, with the sources and record that apply to both |
 | `tools/bookmarklet/` | The two bookmarks a user clicks on their own echo report to copy it (source, built one-line form, and a browser test) |
 | `netlify/functions/` | The only server code: the usage counter (`hit.mjs`) and its key-protected totals (`stats.mjs`) |
 | `standalone/` | The two pages as single files that open without a web server (see below) |

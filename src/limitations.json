@@ -327,14 +327,14 @@
    "area": "Built-in reader",
    "title": "Every word must be known",
    "text": "The reader has no AI. It reads a sentence only when it knows every word, from published reporting vocabularies and template phrases. Anything else is listed as unread for you to check, or marked \"Read in part\" when a few words were passed over.",
-   "src": "ASE 2002 and 2025 reporting documents; open negation and hedge lists; the author's own template phrases"
+   "src": "ASE reporting documents and guidelines; British, European and other published echo guidelines and blank report forms; open negation and hedge lists; the author's own template phrases"
   },
   {
    "id": "C34",
    "kind": "own",
    "area": "Built-in reader",
    "title": "How some common wordings are read",
-   "text": "\"Trace to mild\" is mild. \"Upper limit of normal\" is normal. \"Massive\" and \"critical\" are severe. Mild, moderate and severe diastolic dysfunction are Grade I, II and III. \"No significant\" regurgitation or stenosis is none. \"Not dilated\" is normal size. \"LVEF greater than 55%\" agrees when the measured LVEF is above 55.",
+   "text": "\"Trace to mild\" is mild. \"Upper limit of normal\" is normal. \"Massive\" and \"critical\" are severe. Mild, moderate and severe diastolic dysfunction are Grade I, II and III. \"No significant\" regurgitation or stenosis is none. \"Not dilated\" is normal size. \"LVEF greater than 55%\" agrees when the measured LVEF is above 55. A \"mild\" pericardial effusion is small and a \"severe\" one large. \"Very severe\" stenosis is severe. Pulmonary hypertension (PH, PAH) is an elevated RVSP. An aortic aneurysm is a dilated aorta, with no grade. Diffuse or global hypokinesis is reduced LV systolic function, with no grade.",
    "src": "EchoGuide's reading conventions"
   },
   {
@@ -366,7 +366,7 @@
    "kind": "limit",
    "area": "Built-in reader",
    "title": "Hedged and historical sentences stay unread",
-   "text": "\"Cannot exclude\", \"suspected\", \"possible\", \"not reduced\", \"not severe\", and anything after \"history of\", \"status post\" or \"prior\" are left unread. So is a lesion with no valve named (\"Trace regurgitation.\"). They appear in the unread list.",
+   "text": "\"Cannot exclude\", \"suspected\", \"possible\", \"not reduced\", \"not severe\", a finding with an earlier year, and anything after \"history of\", \"status post\" or \"prior\" are left unread. So is a finding in one sentence with a replaced valve or a valve repair. So is a lesion with no valve named (\"Trace regurgitation.\"). They appear in the unread list.",
    "src": ""
   },
   {

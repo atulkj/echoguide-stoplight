@@ -1,6 +1,6 @@
 // Echo Stoplight correction loop (Atul, Dec 1, 2026): proposed wordings and the list of changed sections. Fixed code, no AI.
 const fs = require('fs'), path = require('path');
-const RT = require('./reporttext.js'), SL = require('./stoplight.js'), PH = require('./reader2/reader.js'), CO = require('./corrections.js');
+const RT = require('./reporttext.js'), SL = require('./stoplight.js'), PH = require('./reader4/reader.js'), CO = require('./corrections.js');
 // the summary statements are physician-page code and are not in the audit release: section 4 runs only where the file is
 const SS = fs.existsSync(path.join(__dirname, 'summary-statements.js')) ? require('./summary-statements.js') : null;
 const P = require('./structured.js'), SAN = require('./sanitize.js'), INPUTS = require('./inputs.json');

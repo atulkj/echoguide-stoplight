@@ -23,14 +23,8 @@ done
 opt() { if [ -e "$2" ]; then node "$1"; else echo "(not run here: $1 needs $2, which this release leaves out)"; fi; }
 echo "== grading spot checks";            node calc/test.js | head -1
 echo "== hand-worked cases";              node calc/engine.test.js; node calc/valves.test.js; node calc/summary.test.js; opt calc/structured.test.js tests/reports; node calc/freetext.test.js
-echo "== Echo Stoplight";                  opt calc/stoplight.test.js tests/stoplight/v1-readings.json; node calc/reporttext.test.js; node calc/treated-valves.test.js; node calc/othercalcs.test.js; node calc/corrections.test.js; opt calc/grade-choice.test.js calc/grade-choice.js; node calc/matching.test.js; node calc/recalc-check.test.js; node tools/reader2/reader2.test.mjs; node tools/reader2/wrong.test.mjs; node tools/release/refcards.test.mjs; node calc/diasteps.test.js; node calc/efstep.test.js; node tools/stats-fn.test.mjs
-if [ -e calc/reader4 ]; then # the built-in reader V4, on the reading test page only: the releases leave it out
-echo "== built-in reader V4 (reading test page)"
-python3 -I tools/reader4/build-text.py /tmp/reporttext.check.js && cmp -s /tmp/reporttext.check.js calc/reader4/reporttext.js \
-  || { echo "calc/reader4/reporttext.js is out of date: run python3 -I tools/reader4/build-text.py"; exit 1; }
-node tools/reader4/reader4.test.mjs; node tools/reader4/mix.test.mjs; node tools/reader4/mix.test.mjs 2400 1 2; node tools/reader4/bench.test.mjs
-for t in stoplight treated-valves corrections grade-choice matching; do node -r ./tools/reader4/swap.cjs calc/$t.test.js; done
-fi
+echo "== Echo Stoplight";                  opt calc/stoplight.test.js tests/stoplight/v1-readings.json; node calc/reporttext.test.js; node calc/treated-valves.test.js; node calc/othercalcs.test.js; node calc/corrections.test.js; opt calc/grade-choice.test.js calc/grade-choice.js; node calc/matching.test.js; node calc/recalc-check.test.js; node tools/release/refcards.test.mjs; node calc/diasteps.test.js; node calc/efstep.test.js; node tools/stats-fn.test.mjs
+echo "== the built-in reader (V4)";        node tools/reader4/reader4.test.mjs; node tools/reader4/wrong.test.mjs; node tools/reader4/mix.test.mjs; opt tools/reader4/bench.test.mjs tests/reader-bench
 echo "== independent cut-off oracle";     python3 -I tests/oracle.py && node tests/bands.test.js
 echo "== properties and random patients"; node tests/invariants.test.mjs
 echo "== every flowchart combination";    node tests/flowcharts.test.js

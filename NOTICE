@@ -42,7 +42,7 @@ Figures included as they are
 
 Word lists used by the built-in reader
 --------------------------------------
-Sources, what was taken and how are listed in calc/reader2/PROVENANCE.md.
+Sources, what was taken and how are listed in calc/reader2/PROVENANCE.md and calc/reader4/PROVENANCE.md.
 - VA EchoExtractor (Patterson OV et al., 2017), copy at github.com/wcmc-research-informatics/EchoExtractor.
   Apache License 2.0.
 - medspaCy, resources/en/context_rules.json. MIT License, Copyright (c) 2020 medspacy.
@@ -50,3 +50,9 @@ Sources, what was taken and how are listed in calc/reader2/PROVENANCE.md.
 - Vocabulary (single words and terms, no sentences) from the ASE 2002 standardized report recommendations
   (Gardin JM et al., J Am Soc Echocardiogr 2002) and the ASE 2025 reporting guideline (Taub CC et al.,
   J Am Soc Echocardiogr 2025;38:735).
+- Vocabulary (single words and terms, no sentences) from other published guidelines, blank report forms and terminologies, among them
+  the British Society of Echocardiography, the European Association of Cardiovascular Imaging, further ASE guidelines, DICOM and LOINC.
+- Unified adult transthoracic echocardiographic report (Badran HM et al., Egypt Heart J 2024;76:88). CC BY 4.0. Single terms were taken.
+- Word lists in open-source projects, single terms only: Heart Portal (MIT License, Copyright (c) 2026 CHTH), ClinForge (MIT License,
+  Copyright (c) 2026 ClinForge contributors), EchoSim (MIT License), Structured Extraction of Echocardiography Reports (Apache License 2.0,
+  Copyright 2026 The Johns Hopkins University), CarePulse (Apache License 2.0).

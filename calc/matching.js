@@ -1,7 +1,7 @@
 /* Echo Stoplight: matching the sentences the built-in reader couldn't read (Atul, Dec 2, 2026; mockup approved in the thread
    "Let users match unread sentences"). Fixed code only, never the AI, nothing stored or sent.
    For each unread sentence the page offers:
-   - a suggestion: the built-in reader (V2, calc/reader2/) reads the sentence again passing over the words it doesn't know
+   - a suggestion: the built-in reader (calc/reader4/) reads the sentence again passing over the words it doesn't know
      (EchoReader2.suggest). It is offered only when it rests on words written in the sentence, no guard word (possible,
      cannot exclude…) is there, and no word passed over could turn the meaning (without, absent, prior, history…). It never adds a
      grade that isn't written ("Increased RV size" → RV size · dilated, no grade written).
@@ -14,7 +14,7 @@
   'use strict';
   const node = typeof module !== 'undefined' && module.exports;
   const RT = node ? require('./reporttext.js') : root.EchoReportText;
-  const R2 = node ? require('./reader2/reader.js') : root.EchoReader2;
+  const R2 = node ? require('./reader4/reader.js') : root.EchoReader2;
 
   // words that can turn a sentence's meaning: if the suggestion passed over one of them, nothing is suggested
   // Dec 7 (Gemini review; Atul: "Do 1 and 2"): "not", "non", "no longer", "probably" and similar were missing, so "The left ventricle is not

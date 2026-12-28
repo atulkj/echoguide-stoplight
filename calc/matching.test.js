@@ -1,7 +1,7 @@
 // Tests for calc/matching.js (matching unread sentences; Atul, Dec 2, 2026). Run: node calc/matching.test.js
 // The sentences are made up (or Atul's own template wording), never from a patient report.
 const assert = require('assert');
-const M = require('./matching.js'), RT = require('./reporttext.js'), R2 = require('./reader2/reader.js');
+const M = require('./matching.js'), RT = require('./reporttext.js'), R2 = require('./reader4/reader.js');
 let n = 0;
 const t = (name, f) => { f(); n++; };
 const labels = s => M.suggest(s, '').statements.map(M.label);

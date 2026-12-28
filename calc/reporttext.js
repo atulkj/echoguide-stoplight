@@ -2,7 +2,7 @@
    A reading says only WHAT THE TEXT STATES, in a fixed vocabulary, quoting the words it read. This file holds:
    - the vocabulary (DOMAINS),
    - validate(): keeps only statements whose quote is really in the text and whose values are in the vocabulary
-     (applied to the built-in reader's output, calc/reader2/),
+     (applied to the built-in reader's output, calc/reader4/),
    - phi(): a browser-side check for possible identifiers in what was pasted,
    - split(): separates a "Copy for Echo Stoplight" paste into measurements and report text,
    - sections() / sentences(): section titles and sentences, for highlighting and the "not read" list.
@@ -148,7 +148,7 @@
 
   // "[SECTION TITLE]" lines (from the bookmark) or "TITLE:" lines on their own
   // a title needs brackets or a closing colon, so an all-capitals sentence ("NORMAL LV SIZE") is still read as text
-  const HEAD = /^\s*\[([^\]\n]{1,80})\]\s*$|^\s*([A-Za-z][A-Za-z0-9 /&()'-]{1,40}):\s*$/;
+  const HEAD = /^\s*\[([^\]\n]{1,80})\]\s*$|^\s*((?:[A-Za-z]|[23][- ]?D\b)[A-Za-z0-9 /&()'-]{1,40}):\s*$/;
   function sections(text) {
     const out = [];
     let pos = 0,
@@ -192,6 +192,7 @@
     const cuts = [];
     for (let i = 0; i < text.length; i++) {
       const c = text[i];
+      if (c === '.' && /(?:^|[^a-z])(?:approx|est)$/i.test(text.slice(Math.max(0, i - 8), i))) continue; // "approx. 60%" is one sentence
       if (c === '\n' || ((c === '.' || c === ';') && !(/\d/.test(text[i - 1] || '') && /\d/.test(text[i + 1] || '')))) cuts.push(i);
     }
     cuts.push(text.length);

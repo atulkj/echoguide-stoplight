@@ -56,7 +56,7 @@ OUT = [  # tracked files that are not part of the public release (same as the au
     r"^tests/reports/", r"^tests/stoplight/(?!sample-(meas|text)\.txt$)", r"^calc/(structured|stoplight)\.test\.js$",
     r"^tools/reader-compare\.mjs$", r"^tools/make_", r"^tools/reader2/prep-",
     r"^tools/principles/",  # the check of EchoGuide's own principles, with the questions that are still open
-    r"^calc/reader4/", r"^tools/reader4/", r"^tests/reader-bench/",  # the built-in reader V4 is on the reading test page only
+    r"^calc/reader4/sources/", r"^tools/reader4/bench", r"^tests/reader-bench/",  # the built-in reader's working notes on its sources, and its scoring sentences
     r"^docs/(?!code-review-2026-12-05\.md$)", r"^tools/release/public/",
 ]
 files = [f for f in run(["git", "ls-files"]).split("\n") if f and not any(re.search(p, f) for p in OUT)]

@@ -12,7 +12,7 @@
   const node = typeof module !== 'undefined' && module.exports;
   const RT = node ? require('./reporttext.js') : root.EchoReportText;
   const SL = node ? require('./stoplight.js') : root.EchoStoplight;
-  const PH = node ? require('./reader2/reader.js') : root.EchoReader2; // the built-in reader (calc/reader2/)
+  const PH = node ? require('./reader4/reader.js') : root.EchoReader2; // the built-in reader (calc/reader4/)
 
   const ADV = { 1: 'mildly', 2: 'moderately', 3: 'severely' },
     ADJ = { 1: 'mild', 1.5: 'mild to moderate', 2: 'moderate', 2.5: 'moderate to severe', 3: 'severe' };
